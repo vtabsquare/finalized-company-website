@@ -6,12 +6,15 @@ import TypewriterHeadline from './TypewriterHeadline';
 import { Product } from '../types';
 import { PRODUCTS_DATA } from '../data/contentData';
 import { ReportingAnnouncementBanner } from './ReportingAnnouncementBanner';
+import { isSupabaseConfigured, supabase } from '../lib/supabaseClient';
+import { formatSupabaseProduct } from '../hooks/useProjects';
 
 interface HeroSectionProps {
   onExploreProducts: () => void;
   onScheduleDemo: (interest?: string) => void;
   onOpenSandbox: () => void;
   onSelectProduct?: (product: Product) => void;
+  products?: Product[];
   isLightMode?: boolean;
   isBannerVisible?: boolean;
   onDismissBanner?: () => void;
@@ -148,14 +151,51 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   onScheduleDemo,
   onOpenSandbox,
   onSelectProduct,
+  products,
   isLightMode = false,
   isBannerVisible = true,
   onDismissBanner,
 }) => {
-  const handleSelectBannerProduct = (productId: string) => {
-    const prod = PRODUCTS_DATA.find(p => p.id === productId);
+  const productCatalog = products && products.length > 0 ? products : PRODUCTS_DATA;
+
+  const handleSelectBannerProduct = async (productId: string) => {
+    const normalizedTarget = productId.trim().toLowerCase();
+    let prod = productCatalog.find(
+      p => p.id === productId || p.id.toLowerCase() === normalizedTarget
+    );
+
+    if ((!prod || !prod.embedUrl) && isSupabaseConfigured) {
+      try {
+        const { data } = await supabase
+          .from('products')
+          .select('*')
+          .eq('id', productId)
+          .maybeSingle();
+        if (data) {
+          prod = formatSupabaseProduct(data);
+        }
+      } catch (err) {
+        console.warn('Could not fetch banner product from Supabase:', err);
+      }
+    }
+
     if (prod && onSelectProduct) {
       onSelectProduct(prod);
+    } else if (onSelectProduct) {
+      onSelectProduct({
+        id: productId,
+        title: productId.replace(/[-_]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase()),
+        shortDescription: 'Enterprise architecture and system specification overview.',
+        fullDescription: 'Comprehensive system architecture, capabilities, and deployment specifications.',
+        category: 'Enterprise Automation',
+        tags: ['Architecture', 'Enterprise', 'AI'],
+        impactMetric: '10x Faster Deployment',
+        keyFeatures: ['Architecture Deep Dive', 'Pipeline Stages', 'Studio Capabilities'],
+        techStack: ['React', 'Node.js', 'TypeScript'],
+        iconName: 'Cpu',
+        featured: true,
+        imageUrl: '/src/assets/images/ai_reporting_dashboard_1784778548313.jpg',
+      });
     } else {
       const fallbackTitle = productId === 'ai-migration-factory-databricks-control-plane'
         ? 'AI Migration Factory & Databricks Control Plane'

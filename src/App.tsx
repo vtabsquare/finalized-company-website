@@ -385,6 +385,7 @@ export default function App() {
               onScheduleDemo={handleOpenDemoModal}
               onOpenSandbox={() => { setIsSandboxModalOpen(true); trackClick('Open Sandbox (Hero)'); }}
               onSelectProduct={handleSelectProduct}
+              products={allProducts}
               isLightMode={isLightMode}
               isBannerVisible={isBannerVisible}
               onDismissBanner={handleDismissReportingBanner}

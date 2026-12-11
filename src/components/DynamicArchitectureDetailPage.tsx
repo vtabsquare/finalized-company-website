@@ -341,7 +341,7 @@ export const DynamicArchitectureDetailPage: React.FC<DynamicArchitectureDetailPa
           </>
         )}
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 relative z-20">
           {isBiDashboard ? (
             <>
               {/* Centered BI Dashboard Hero Content */}
@@ -526,7 +526,7 @@ export const DynamicArchitectureDetailPage: React.FC<DynamicArchitectureDetailPa
           {/* Ambient Glow */}
           <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[700px] h-[300px] bg-cyan-500/5 blur-[120px] rounded-full pointer-events-none" />
 
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+          <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 relative z-20">
             {/* Section Header */}
             <div className="max-w-3xl mb-14">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-cyan-500/30 bg-cyan-950/20 text-cyan-400 text-xs font-mono mb-4">
@@ -676,7 +676,7 @@ export const DynamicArchitectureDetailPage: React.FC<DynamicArchitectureDetailPa
           {/* Radial glow */}
           <div className="absolute top-1/3 right-1/4 w-[600px] h-[350px] bg-blue-500/5 blur-[140px] rounded-full pointer-events-none" />
 
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+          <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 relative z-20">
             {/* Section Header */}
             <div className="max-w-3xl mb-12">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-cyan-500/30 bg-cyan-950/20 text-cyan-400 text-xs font-mono mb-4">
@@ -963,7 +963,7 @@ export const DynamicArchitectureDetailPage: React.FC<DynamicArchitectureDetailPa
           {/* Radial Glow */}
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[400px] bg-cyan-500/5 blur-[160px] rounded-full pointer-events-none" />
 
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+          <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 relative z-20">
             {/* Section Header */}
             <div className="max-w-3xl mb-16">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-cyan-500/30 bg-cyan-950/20 text-cyan-400 text-xs font-mono mb-4">

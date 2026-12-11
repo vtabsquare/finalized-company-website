@@ -4,6 +4,55 @@ import { Product } from '../types';
 import { PRODUCTS_DATA } from '../data/contentData';
 import { getValidImageUrl } from '../utils/imageFallback';
 
+export function formatSupabaseProduct(item: any): Product {
+  // Ensure AI Reporting Platform is always categorized under Enterprise Automation in the Applications section
+  if (item.id === 'ai-reporting-platform') {
+    item.category = 'Enterprise Automation';
+    item.subcategory = null;
+  }
+
+  let demoSnippet: any = item.demo_snippet || item.demoSnippet;
+  if (typeof demoSnippet === 'string') {
+    try { demoSnippet = JSON.parse(demoSnippet); } catch(e) {}
+  }
+
+  let detailContent: any = item.detail_content || item.detailContent;
+  if (typeof detailContent === 'string') {
+    try { detailContent = JSON.parse(detailContent); } catch(e) {}
+  }
+
+  // Extract detailContent from demoSnippet if it was stored there
+  if (!detailContent && demoSnippet && demoSnippet.type === 'detailContent') {
+    detailContent = { ...demoSnippet };
+    delete detailContent.type;
+    demoSnippet = undefined;
+  }
+
+  const embedUrl = item.embed_url || detailContent?.embedUrl || demoSnippet?.embedUrl || '';
+  if (detailContent && embedUrl && !detailContent.embedUrl) {
+    detailContent.embedUrl = embedUrl;
+  }
+
+  return {
+    id: item.id,
+    title: item.title,
+    shortDescription: item.short_description || item.shortDescription || '',
+    fullDescription: item.full_description || item.fullDescription || '',
+    category: item.category,
+    subcategory: item.subcategory,
+    tags: typeof item.tags === 'string' ? JSON.parse(item.tags) : item.tags || [],
+    impactMetric: item.impact_metric || item.impactMetric || '',
+    keyFeatures: typeof item.key_features === 'string' ? JSON.parse(item.key_features) : item.keyFeatures || item.key_features || [],
+    techStack: typeof item.tech_stack === 'string' ? JSON.parse(item.tech_stack) : item.techStack || item.tech_stack || [],
+    iconName: item.icon_name || item.iconName || 'Package',
+    featured: item.featured ?? true,
+    imageUrl: getValidImageUrl(item.image_url || item.imageUrl, item.category, item.title, item.id),
+    embedUrl,
+    demoSnippet,
+    detailContent
+  };
+}
+
 export function useProjects() {
   const [projects, setProjects] = useState<Product[]>(() =>
     PRODUCTS_DATA
@@ -60,54 +109,7 @@ export function useProjects() {
               if (id === 'insight-ai' || title.includes('vtab reporting tool')) return false;
               return true;
             })
-            .map((item: any) => {
-              // Ensure AI Reporting Platform is always categorized under Enterprise Automation in the Applications section
-              if (item.id === 'ai-reporting-platform') {
-                item.category = 'Enterprise Automation';
-                item.subcategory = null;
-              }
-
-              let demoSnippet: any = item.demo_snippet || item.demoSnippet;
-            if (typeof demoSnippet === 'string') {
-              try { demoSnippet = JSON.parse(demoSnippet); } catch(e) {}
-            }
-
-            let detailContent: any = item.detail_content || item.detailContent;
-            if (typeof detailContent === 'string') {
-              try { detailContent = JSON.parse(detailContent); } catch(e) {}
-            }
-
-            // Extract detailContent from demoSnippet if it was stored there
-            if (!detailContent && demoSnippet && demoSnippet.type === 'detailContent') {
-              detailContent = { ...demoSnippet };
-              delete detailContent.type;
-              demoSnippet = undefined;
-            }
-
-            const embedUrl = item.embed_url || detailContent?.embedUrl || demoSnippet?.embedUrl || '';
-            if (detailContent && embedUrl && !detailContent.embedUrl) {
-              detailContent.embedUrl = embedUrl;
-            }
-
-            return {
-              id: item.id,
-              title: item.title,
-              shortDescription: item.short_description || item.shortDescription || '',
-              fullDescription: item.full_description || item.fullDescription || '',
-              category: item.category,
-              subcategory: item.subcategory,
-              tags: typeof item.tags === 'string' ? JSON.parse(item.tags) : item.tags || [],
-              impactMetric: item.impact_metric || item.impactMetric || '',
-              keyFeatures: typeof item.key_features === 'string' ? JSON.parse(item.key_features) : item.keyFeatures || item.key_features || [],
-              techStack: typeof item.tech_stack === 'string' ? JSON.parse(item.tech_stack) : item.techStack || item.tech_stack || [],
-              iconName: item.icon_name || item.iconName || 'Package',
-              featured: item.featured ?? true,
-              imageUrl: getValidImageUrl(item.image_url || item.imageUrl, item.category, item.title, item.id),
-              embedUrl,
-              demoSnippet,
-              detailContent
-            };
-          });
+            .map(formatSupabaseProduct);
           setProjects(formattedData);
         }
       } catch (err: any) {
