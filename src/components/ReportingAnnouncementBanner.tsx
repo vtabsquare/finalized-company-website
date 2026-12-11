@@ -1,5 +1,5 @@
 import React, { useRef, useState, useEffect, useCallback } from 'react';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import { supabase } from '../lib/supabaseClient';
 import {
   fetchLiveAnnouncementBanners,
@@ -321,27 +321,49 @@ export const ReportingAnnouncementBanner: React.FC<
         </div>
 
         {/* Right CTA and Rotation Indicators */}
-        <div className="flex items-center gap-3 sm:gap-4 shrink-0">
-          {/* Carousel Dots / Progress Pills */}
+        <div className="flex items-center gap-2.5 sm:gap-3.5 shrink-0">
+          {/* Carousel Prev/Next Arrows & Progress Pills */}
           {items.length > 1 && (
-            <div className="hidden lg:flex items-center gap-1.5 bg-black/40 px-2.5 py-1.5 rounded-full border border-white/10 backdrop-blur-md">
-              {items.map((item, idx) => {
-                const active = idx === currentIndex;
-                return (
-                  <button
-                    key={`dot-${item.id}-${idx}`}
-                    type="button"
-                    onClick={() => setCurrentIndex(idx)}
-                    className={`transition-all duration-300 rounded-full cursor-pointer ${
-                      active
-                        ? 'w-6 h-1.5 bg-cyan-400 shadow-[0_0_8px_#22d3ee]'
-                        : 'w-1.5 h-1.5 bg-white/30 hover:bg-white/60'
-                    }`}
-                    aria-label={`Switch to ${item.headlineHighlight}`}
-                    title={item.headlineHighlight}
-                  />
-                );
-              })}
+            <div className="flex items-center gap-1 bg-black/40 px-1.5 py-1 rounded-full border border-white/10 backdrop-blur-md">
+              <button
+                type="button"
+                onClick={() => setCurrentIndex(prev => (prev - 1 + items.length) % items.length)}
+                className="p-1 rounded-full text-white/60 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+                aria-label="Previous announcement"
+                title="Previous banner"
+              >
+                <ChevronLeft className="w-3.5 h-3.5" />
+              </button>
+
+              <div className="hidden lg:flex items-center gap-1.5 px-1">
+                {items.map((item, idx) => {
+                  const active = idx === currentIndex;
+                  return (
+                    <button
+                      key={`dot-${item.id}-${idx}`}
+                      type="button"
+                      onClick={() => setCurrentIndex(idx)}
+                      className={`transition-all duration-300 rounded-full cursor-pointer ${
+                        active
+                          ? 'w-6 h-1.5 bg-cyan-400 shadow-[0_0_8px_#22d3ee]'
+                          : 'w-1.5 h-1.5 bg-white/30 hover:bg-white/60'
+                      }`}
+                      aria-label={`Switch to ${item.headlineHighlight}`}
+                      title={item.headlineHighlight}
+                    />
+                  );
+                })}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setCurrentIndex(prev => (prev + 1) % items.length)}
+                className="p-1 rounded-full text-white/60 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+                aria-label="Next announcement"
+                title="Next banner"
+              >
+                <ChevronRight className="w-3.5 h-3.5" />
+              </button>
             </div>
           )}
 
