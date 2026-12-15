@@ -19,7 +19,7 @@ export function getVtab365DemoUrl(customUrl?: string): string {
       return 'http://127.0.0.1:8003/demo?theme=dark';
     }
   }
-  return 'https://office.vtabsquare.com/demo?theme=dark';
+  return 'https://vtab360.vtabsquare.com/demo?theme=dark';
 }
 
 export const Vtab365DetailPage: React.FC<Vtab365DetailPageProps> = ({
