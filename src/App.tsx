@@ -13,7 +13,7 @@ import { SeoServicePage, SeoServiceSlug } from './components/SeoServicePage';
 import { MigrationFactoryCaseStudy } from './components/MigrationFactoryCaseStudy';
 import { useProjects } from './hooks/useProjects';
 
-const VisionMission = lazy(() => import('./components/VisionMission').then(m => ({ default: m.VisionMission })));
+const Vtab365HomeSection = lazy(() => import('./components/Vtab365HomeSection').then(m => ({ default: m.Vtab365HomeSection })));
 const AiEmployeesBanner = lazy(() => import('./components/AiEmployeesBanner').then(m => ({ default: m.AiEmployeesBanner })));
 const PortfolioSection = lazy(() => import('./components/PortfolioSection').then(m => ({ default: m.PortfolioSection })));
 const BiDashboardsSection = lazy(() => import('./components/BiDashboardsSection').then(m => ({ default: m.BiDashboardsSection })));
@@ -284,6 +284,54 @@ export default function App() {
     trackClick('Explore Architecture', { product: prod.title });
   };
 
+  useEffect(() => {
+    const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+    const handleEmbedMessage = (event: MessageEvent) => {
+      const data = event.data;
+      if (!data || data.type !== 'VTAB365_OPEN_PRODUCT') return;
+      const pid = String(data.productId || '').trim();
+      const slug = String(data.slug || '').trim();
+      const appName = String(data.appName || '').trim();
+      const pool = [...allProducts, ...PRODUCTS_DATA];
+
+      const matched =
+        (pid && pool.find(p => p.id.toLowerCase() === pid.toLowerCase())) ||
+        (slug && pool.find(p => p.id.toLowerCase() === slug.toLowerCase())) ||
+        (slug && pool.find(p => norm(p.id) === norm(slug))) ||
+        (appName && pool.find(p => p.title.toLowerCase() === appName.toLowerCase())) ||
+        (appName && appName.length >= 4 && pool.find(p => norm(p.title) === norm(appName))) ||
+        (slug && slug.length >= 4 && pool.find(p => norm(p.id).includes(norm(slug)) || norm(slug).includes(norm(p.id))));
+
+      if (!matched) {
+        if (event.source && 'postMessage' in event.source) {
+          (event.source as Window).postMessage({ type: 'VTAB365_SHOW_DEMO_MODAL', appName }, '*');
+        }
+        return;
+      }
+
+      handleSelectProduct(matched);
+      let attempts = 0;
+      const scrollToEmbed = () => {
+        const target =
+          document.querySelector('#interactive-sandbox iframe, #dashboards iframe, main iframe') ||
+          document.getElementById('interactive-sandbox') ||
+          document.getElementById('dashboards');
+        if (target) {
+          const y = target.getBoundingClientRect().top + window.scrollY - 76;
+          window.scrollTo({ top: Math.max(0, y), behavior: 'instant' });
+          return;
+        }
+        if (attempts < 30) {
+          attempts += 1;
+          setTimeout(scrollToEmbed, 80);
+        }
+      };
+      setTimeout(scrollToEmbed, 60);
+    };
+    window.addEventListener('message', handleEmbedMessage);
+    return () => window.removeEventListener('message', handleEmbedMessage);
+  }, [allProducts]);
+
   const handleBackFromDetail = () => {
     if (window.history.state?.view === 'architecture') {
       window.history.back();
@@ -393,7 +441,9 @@ export default function App() {
             </div>
 
             <Suspense fallback={<div className="min-h-screen"></div>}>
-              <div id="section-vision"><VisionMission isLightMode={isLightMode} /></div>
+              <div id="section-vision">
+                <Vtab365HomeSection isLightMode={isLightMode} />
+              </div>
 
               {/* AI Portfolio (Accelerators) */}
               <div id="section-portfolio">

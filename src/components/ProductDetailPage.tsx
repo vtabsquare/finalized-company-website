@@ -31,6 +31,7 @@ import { PostgresMigrationDetailPage } from './PostgresMigrationDetailPage';
 import { BuildsmartEstimatorDetailPage } from './BuildsmartEstimatorDetailPage';
 import { InvoiceFlowDetailPage } from './InvoiceFlowDetailPage';
 import { QATestingDetailPage } from './QATestingDetailPage';
+import { Vtab365DetailPage } from './Vtab365DetailPage';
 import { DynamicArchitectureDetailPage } from './DynamicArchitectureDetailPage';
 import { FiveScreenArchitectureData } from '../types/architecture';
 import { SmartVideo } from './SmartVideo';
@@ -85,6 +86,21 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
       )}
     </>
   );
+  if (
+    product.id === 'vtab-office-suite-365' ||
+    product.id === 'vtab-365' ||
+    product.id === 'vtab365'
+  ) {
+    return (
+      <Vtab365DetailPage
+        onBack={onBack}
+        onScheduleDemo={onScheduleDemo}
+        embedUrl={effectiveEmbedUrl || undefined}
+        isLightMode={isLightMode}
+      />
+    );
+  }
+
   if (product.id === 'ai-reporting-platform') {
     return (
       <VTABReportingDetailPage
