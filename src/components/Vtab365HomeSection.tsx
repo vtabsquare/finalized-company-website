@@ -4,6 +4,8 @@ import {
   ExternalLink,
   Loader2,
   Sparkles,
+  Sun,
+  Moon,
 } from 'lucide-react';
 import { ScrollReveal } from './animations/ScrollReveal';
 import { getVtab365DemoUrl } from './Vtab365DetailPage';
@@ -12,12 +14,24 @@ interface Vtab365HomeSectionProps {
   isLightMode?: boolean;
 }
 
+function withEmbedTheme(url: string, theme: 'dark' | 'light'): string {
+  try {
+    const parsed = new URL(url);
+    parsed.searchParams.set('theme', theme);
+    return parsed.toString();
+  } catch {
+    const cleaned = url.replace(/([?&])theme=[^&]*(&|$)/i, (_, p1, p2) => (p2 ? p1 : '')).replace(/[?&]$/, '');
+    return `${cleaned}${cleaned.includes('?') ? '&' : '?'}theme=${theme}`;
+  }
+}
+
 export const Vtab365HomeSection: React.FC<Vtab365HomeSectionProps> = ({
   isLightMode = false,
 }) => {
   const [iframeLoading, setIframeLoading] = useState(true);
   const [iframeKey, setIframeKey] = useState(0);
-  const embedUrl = getVtab365DemoUrl();
+  const [embedTheme, setEmbedTheme] = useState<'dark' | 'light'>('dark');
+  const embedUrl = withEmbedTheme(getVtab365DemoUrl(), embedTheme);
 
   return (
     <section id="interactive-sandbox" className="relative py-20 lg:py-28 bg-[#020716] border-t border-b border-white/10 overflow-hidden">
@@ -172,6 +186,50 @@ export const Vtab365HomeSection: React.FC<Vtab365HomeSectionProps> = ({
                 </div>
 
                 <div className="flex items-center gap-2.5">
+                  <div
+                    className="inline-flex items-center p-0.5 rounded-lg bg-slate-950/90 border border-white/10"
+                    role="group"
+                    aria-label="Workspace theme"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (embedTheme !== 'light') {
+                          setEmbedTheme('light');
+                          setIframeLoading(true);
+                          setIframeKey((k) => k + 1);
+                        }
+                      }}
+                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold transition-all cursor-pointer ${
+                        embedTheme === 'light'
+                          ? 'bg-white text-slate-900 shadow-sm'
+                          : 'text-slate-400 hover:text-white'
+                      }`}
+                      title="Switch embedded workspace to Light theme"
+                    >
+                      <Sun className="w-3 h-3 text-amber-400" />
+                      <span>Light</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (embedTheme !== 'dark') {
+                          setEmbedTheme('dark');
+                          setIframeLoading(true);
+                          setIframeKey((k) => k + 1);
+                        }
+                      }}
+                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold transition-all cursor-pointer ${
+                        embedTheme === 'dark'
+                          ? 'bg-indigo-600 text-white shadow-sm'
+                          : 'text-slate-400 hover:text-white'
+                      }`}
+                      title="Switch embedded workspace to Dark theme"
+                    >
+                      <Moon className="w-3 h-3 text-cyan-300" />
+                      <span>Dark</span>
+                    </button>
+                  </div>
                   <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 font-bold text-[10px] tracking-wider uppercase">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                     LIVE WORKSPACE

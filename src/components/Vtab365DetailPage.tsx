@@ -13,12 +13,6 @@ export function getVtab365DemoUrl(customUrl?: string): string {
   if (customUrl) return customUrl;
   const envUrl = (import.meta as any).env?.VITE_VTAB365_EMBED_URL;
   if (envUrl) return envUrl;
-  if (typeof window !== 'undefined') {
-    const host = window.location.hostname;
-    if (host === 'localhost' || host === '127.0.0.1') {
-      return 'http://127.0.0.1:8003/demo?theme=dark';
-    }
-  }
   return 'https://vtab360.vtabsquare.com/demo?theme=dark';
 }
 

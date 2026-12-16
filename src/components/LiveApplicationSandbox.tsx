@@ -3,7 +3,9 @@ import {
   RotateCcw,
   ExternalLink,
   Loader2,
-  Sparkles
+  Sparkles,
+  Sun,
+  Moon
 } from 'lucide-react';
 
 export interface LiveApplicationSandboxProps {
@@ -12,6 +14,30 @@ export interface LiveApplicationSandboxProps {
   subtitle?: string;
   themeColor?: 'cyan' | 'amber' | 'blue' | 'emerald';
   isLightMode?: boolean;
+}
+
+function isVtab365DemoUrl(url: string): boolean {
+  const trimmed = (url || '').trim();
+  return (
+    /\/demo(\?|$)/i.test(trimmed) &&
+    /(vtab360\.vtabsquare\.com|office\.vtabsquare\.com|127\.0\.0\.1:8003)/i.test(trimmed)
+  );
+}
+
+function normalizeSandboxEmbedUrl(url: string, theme: 'dark' | 'light'): string {
+  if (!url) return url;
+  const trimmed = url.trim();
+  if (isVtab365DemoUrl(trimmed)) {
+    try {
+      const parsed = new URL(trimmed);
+      parsed.searchParams.set('theme', theme);
+      return parsed.toString();
+    } catch {
+      const cleaned = trimmed.replace(/([?&])theme=[^&]*(&|$)/i, (_, p1, p2) => (p2 ? p1 : '')).replace(/[?&]$/, '');
+      return `${cleaned}${cleaned.includes('?') ? '&' : '?'}theme=${theme}`;
+    }
+  }
+  return trimmed;
 }
 
 export const LiveApplicationSandbox: React.FC<LiveApplicationSandboxProps> = ({
@@ -23,8 +49,12 @@ export const LiveApplicationSandbox: React.FC<LiveApplicationSandboxProps> = ({
 }) => {
   const [iframeLoading, setIframeLoading] = useState(true);
   const [iframeKey, setIframeKey] = useState(0);
+  const [embedTheme, setEmbedTheme] = useState<'dark' | 'light'>('dark');
 
   if (!embedUrl) return null;
+
+  const showThemeToggle = isVtab365DemoUrl(embedUrl);
+  const resolvedEmbedUrl = normalizeSandboxEmbedUrl(embedUrl, embedTheme);
 
   const isAmber = themeColor === 'amber';
 
@@ -59,7 +89,53 @@ export const LiveApplicationSandbox: React.FC<LiveApplicationSandboxProps> = ({
           </div>
 
           {/* Action Buttons */}
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
+            {showThemeToggle && (
+              <div
+                className="inline-flex items-center p-1 rounded-xl bg-slate-950/90 border border-white/10 shadow-lg"
+                role="group"
+                aria-label="Workspace theme"
+              >
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (embedTheme !== 'light') {
+                      setEmbedTheme('light');
+                      setIframeLoading(true);
+                      setIframeKey(k => k + 1);
+                    }
+                  }}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                    embedTheme === 'light'
+                      ? 'bg-white text-slate-900 shadow-sm'
+                      : 'text-slate-400 hover:text-white'
+                  }`}
+                  title="Switch embedded workspace to Light theme"
+                >
+                  <Sun className="w-3.5 h-3.5 text-amber-400" />
+                  <span>Light</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (embedTheme !== 'dark') {
+                      setEmbedTheme('dark');
+                      setIframeLoading(true);
+                      setIframeKey(k => k + 1);
+                    }
+                  }}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                    embedTheme === 'dark'
+                      ? 'bg-cyan-600 text-white shadow-sm'
+                      : 'text-slate-400 hover:text-white'
+                  }`}
+                  title="Switch embedded workspace to Dark theme"
+                >
+                  <Moon className="w-3.5 h-3.5 text-cyan-200" />
+                  <span>Dark</span>
+                </button>
+              </div>
+            )}
             <button
               type="button"
               onClick={() => {
@@ -74,7 +150,7 @@ export const LiveApplicationSandbox: React.FC<LiveApplicationSandboxProps> = ({
             </button>
 
             <a
-              href={embedUrl}
+              href={resolvedEmbedUrl}
               target="_blank"
               rel="noopener noreferrer"
               className={`inline-flex items-center gap-2 px-4.5 py-2.5 rounded-xl text-xs font-bold text-white ${
@@ -101,7 +177,7 @@ export const LiveApplicationSandbox: React.FC<LiveApplicationSandboxProps> = ({
               <span className="w-2.5 h-2.5 rounded-full bg-amber-500/80" />
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-500/80" />
               <span className="ml-2 text-slate-400 text-[11px] truncate max-w-xs sm:max-w-md">
-                {embedUrl}
+                {resolvedEmbedUrl}
               </span>
             </div>
             <div className="flex items-center gap-2">
@@ -122,7 +198,7 @@ export const LiveApplicationSandbox: React.FC<LiveApplicationSandboxProps> = ({
             )}
             <iframe
               key={iframeKey}
-              src={embedUrl}
+              src={resolvedEmbedUrl}
               title={`${productTitle} Live Interactive Sandbox`}
               className="w-full h-full border-0"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
