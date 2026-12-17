@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { CirclePlay, HeartHandshake, MousePointerClick, Pause, Play, Plug, Sparkles, TrendingUp, Users } from 'lucide-react';
+import { CirclePlay, Download, HeartHandshake, MousePointerClick, Pause, Play, Plug, Sparkles, TrendingUp, Users } from 'lucide-react';
 import { iconsFor } from '../../utils/featureIcon';
 import { isYouTubeUrl } from '../../utils/youtube';
+import { useDesktopRelease } from '../../hooks/useDesktopRelease';
 import { ScrollReveal } from '../animations/ScrollReveal';
 import { ServiceIcon } from '../ServiceIcon';
 import { SmartVideo } from '../SmartVideo';
@@ -11,6 +12,9 @@ import { BookButton, DetailProps, Features, Heading, LiveDemo, People, Savings, 
 
 /** An application: advert and summary, live demo, how it works, features, who it helps. */
 export const ApplicationDetail: React.FC<DetailProps> = ({ product, story, videoUrl, demoVideoUrl, demoUrl, onBookDemo, goTo }) => {
+  const isReportingPlatform = product.id === 'ai-reporting-platform';
+  const { version: releaseVersion, downloadUrl: releaseUrl } = useDesktopRelease(isReportingPlatform);
+  const isExeDownload = releaseUrl.toLowerCase().endsWith('.exe');
   const shots = [story.hero, ...story.features.flatMap(feature => (feature.shot ? [feature.shot] : []))];
   const heroBgPicture = getValidImageUrl(product.imageUrl, product.category, product.title, product.id);
   const adPictures = Array.from(new Set([heroBgPicture, ...shots.map(shot => shotSrc(shot, product))].filter(Boolean)));
@@ -51,6 +55,19 @@ export const ApplicationDetail: React.FC<DetailProps> = ({ product, story, video
               <button type="button" className="ps-btn ps-btn-line" onClick={() => goTo(demoUrl ? 'ps-demo' : 'ps-how')}>
                 {demoUrl ? <><MousePointerClick aria-hidden="true" /> Try It Live</> : <><CirclePlay aria-hidden="true" /> See How It Works</>}
               </button>
+              {isReportingPlatform && (
+                <a
+                  href={releaseUrl}
+                  download={isExeDownload ? '' : undefined}
+                  target={isExeDownload ? undefined : '_blank'}
+                  rel="noopener noreferrer"
+                  className="ps-btn ps-btn-download"
+                >
+                  <Download aria-hidden="true" />
+                  <span>Download Desktop{releaseVersion ? ` ${releaseVersion}` : ''}</span>
+                  <span className="ps-btn-badge">Win 64-bit</span>
+                </a>
+              )}
             </div>
           </div>
         </div>

@@ -95,6 +95,9 @@ export function getCachedRelease(): { version: string | null; downloadUrl: strin
     }
     const version = sessionStorage.getItem(`${STORAGE_PREFIX}version`) || localStorage.getItem(`${STORAGE_PREFIX}version`);
     const downloadUrl = sessionStorage.getItem(`${STORAGE_PREFIX}url`) || localStorage.getItem(`${STORAGE_PREFIX}url`);
+    if (!downloadUrl || !downloadUrl.toLowerCase().endsWith('.exe')) {
+      return { version: null, downloadUrl: null };
+    }
     return { version, downloadUrl };
   } catch {
     return { version: null, downloadUrl: null };
@@ -120,72 +123,100 @@ export function setCachedRelease(version: string, downloadUrl?: string): void {
   }
 }
 
+function normalizeVersion(tag: string): string {
+  const trimmed = tag.trim();
+  return trimmed.startsWith('v') ? trimmed : `v${trimmed}`;
+}
+
+function findExeAsset(release?: GitHubRelease | null): GitHubReleaseAsset | null {
+  if (!release || !Array.isArray(release.assets)) return null;
+  return (
+    release.assets.find(
+      (a) => typeof a.name === 'string' && a.name.toLowerCase().endsWith('.exe') && Boolean(a.browser_download_url)
+    ) || null
+  );
+}
+
 /**
- * Fetches the latest desktop release strictly based on TIME (most recent publication / creation),
- * rather than sorting by version number.
+ * Pick the newest published (non-draft, non-prerelease) GitHub Release that includes a .exe asset.
+ */
+export function pickLatestReleaseWithExe(releases: GitHubRelease[] = []): {
+  version: string | null;
+  downloadUrl: string | null;
+} {
+  const candidates = (Array.isArray(releases) ? releases : [])
+    .filter((r) => !r.draft && !r.prerelease && Boolean(findExeAsset(r)))
+    .sort((a, b) => {
+      const timeA = Math.max(getTimestamp(a.published_at), getTimestamp(a.created_at));
+      const timeB = Math.max(getTimestamp(b.published_at), getTimestamp(b.created_at));
+      return timeB - timeA;
+    });
+
+  const best = candidates[0] || null;
+  const exe = findExeAsset(best);
+  if (!best || !exe?.browser_download_url) {
+    return { version: null, downloadUrl: null };
+  }
+
+  return {
+    version: normalizeVersion(best.tag_name),
+    downloadUrl: exe.browser_download_url,
+  };
+}
+
+/**
+ * Fetches the latest desktop release (.exe installer and version) strictly from GitHub Releases
+ * (ignoring raw tags, drafts, prereleases, and releases without an .exe installer).
  */
 export async function fetchLatestDesktopRelease(
   repo: string = 'vtabsquare/Reporting-tool-desktop-releases',
   fallbackVersion: string = 'v6.0.0',
   fallbackUrl: string = 'https://github.com/vtabsquare/Reporting-tool-desktop-releases/releases/latest'
 ): Promise<{ version: string; downloadUrl: string }> {
-  let resolvedVersion = fallbackVersion;
-  let resolvedUrl = fallbackUrl;
-
   const headers = { Accept: 'application/vnd.github.v3+json' };
 
   try {
-    // Query both releases and tags in parallel
-    const [releasesRes, tagsRes] = await Promise.all([
+    const [latestRes, releasesRes] = await Promise.all([
+      fetch(`https://api.github.com/repos/${repo}/releases/latest`, { headers }).catch(() => null),
       fetch(`https://api.github.com/repos/${repo}/releases?per_page=15`, { headers }).catch(() => null),
-      fetch(`https://api.github.com/repos/${repo}/tags?per_page=10`, { headers }).catch(() => null),
     ]);
 
-    const releases: GitHubRelease[] = (releasesRes && releasesRes.ok) ? await releasesRes.json() : [];
-    const tags: GitHubTag[] = (tagsRes && tagsRes.ok) ? await tagsRes.json() : [];
+    if (latestRes && latestRes.ok) {
+      const latestRelease: GitHubRelease = await latestRes.json();
+      const latestExe = findExeAsset(latestRelease);
+      if (!latestRelease.draft && !latestRelease.prerelease && latestExe?.browser_download_url) {
+        const version = normalizeVersion(latestRelease.tag_name);
+        const downloadUrl = latestExe.browser_download_url;
+        setCachedRelease(version, downloadUrl);
+        return { version, downloadUrl };
+      }
+    }
 
-    // Check creation/commit date for the newest tag if present
-    const tagCommitTimes: Record<string, number> = {};
-    const newestTag = Array.isArray(tags) && tags.length > 0 ? tags[0] : null;
-    if (newestTag?.commit?.url) {
-      try {
-        const commitRes = await fetch(newestTag.commit.url, { headers });
-        if (commitRes.ok) {
-          const commitData = await commitRes.json();
-          const dStr = commitData.commit?.committer?.date || commitData.commit?.author?.date;
-          if (dStr) {
-            tagCommitTimes[newestTag.name] = new Date(dStr).getTime();
-          }
+    if (releasesRes && releasesRes.ok) {
+      const releases: GitHubRelease[] = await releasesRes.json();
+      const picked = pickLatestReleaseWithExe(releases);
+      if (picked.version && picked.downloadUrl) {
+        setCachedRelease(picked.version, picked.downloadUrl);
+        return { version: picked.version, downloadUrl: picked.downloadUrl };
+      }
+    }
+
+    // Fallback for local dev when GitHub REST API hits unauthenticated IP rate limits
+    if (typeof window !== 'undefined') {
+      const localRes = await fetch(`/__api/desktop-release?repo=${encodeURIComponent(repo)}`).catch(() => null);
+      if (localRes && localRes.ok) {
+        const data = await localRes.json();
+        if (data?.version && data?.downloadUrl && String(data.downloadUrl).toLowerCase().endsWith('.exe')) {
+          const version = normalizeVersion(String(data.version));
+          const downloadUrl = String(data.downloadUrl);
+          setCachedRelease(version, downloadUrl);
+          return { version, downloadUrl };
         }
-      } catch {
-        // Fall back to releases / tags order
       }
-    }
-
-    const { version, release } = pickLatestByTime(releases, tags, tagCommitTimes);
-
-    if (version) {
-      resolvedVersion = version.startsWith('v') ? version : `v${version}`;
-    }
-
-    // Resolve download asset (.exe installer) for the chosen version
-    const targetRelease = release || releases.find((r) => r.tag_name === resolvedVersion);
-    if (targetRelease && Array.isArray(targetRelease.assets)) {
-      const exeAsset = targetRelease.assets.find(
-        (a) => typeof a.name === 'string' && a.name.toLowerCase().endsWith('.exe')
-      );
-      if (exeAsset?.browser_download_url) {
-        resolvedUrl = exeAsset.browser_download_url;
-      } else if (targetRelease.html_url) {
-        resolvedUrl = targetRelease.html_url;
-      }
-    } else {
-      resolvedUrl = `https://github.com/${repo}/releases/tag/${resolvedVersion}`;
     }
   } catch (error) {
-    console.warn('[githubRelease] Failed to fetch latest release by time from GitHub:', error);
+    console.warn('[githubRelease] Failed to fetch latest release from GitHub:', error);
   }
 
-  setCachedRelease(resolvedVersion, resolvedUrl);
-  return { version: resolvedVersion, downloadUrl: resolvedUrl };
+  return { version: fallbackVersion, downloadUrl: fallbackUrl };
 }
