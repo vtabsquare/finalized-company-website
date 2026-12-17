@@ -37,11 +37,11 @@ export interface QlikEdition {
 }
 
 export const QLIK_MIGRATION_CONFIG = {
-  name: 'VTAB Qlik to Power BI Migration Suite',
-  shortName: 'Qlik to Power BI Migration',
-  topBadge: 'VTAB QLIK TO POWER BI MIGRATION SUITE · V3.2.0 PRODUCTION',
-  tagline: 'Autonomous Qlik Sense & QView to Power BI Fabric Migration Engine.',
-  description: 'Say goodbye to manual, month-long migration projects. Our AI-driven migration engine parses Qlik script files (.qvw, .qvd), interprets complex expressions and set-analysis logic, and automatically synthesizes equivalent Power BI datasets, DAX measures, and star-schema models with 99.4% accuracy.',
+  name: 'VTAB QlikView to Power BI Migration Suite',
+  shortName: 'QlikView to Power BI Migration',
+  topBadge: 'VTAB QLIKVIEW TO POWER BI MIGRATION SUITE · V3.2.0 PRODUCTION',
+  tagline: 'Autonomous QlikView to Power BI Fabric Migration Engine.',
+  description: 'Say goodbye to manual, month-long migration projects. Our AI-driven migration engine parses QlikView script files (.qvw, .qvd), interprets complex expressions and set-analysis logic, and automatically synthesizes equivalent Power BI datasets, DAX measures, and star-schema models with 99.4% accuracy.',
   version: 'Enterprise Cloud · v3.2.0 PRODUCTION',
   categoryLabel: 'DATABASE & BI MIGRATION AUTOMATION',
   impactMetric: '80% Reduction in Migration Cost · 99.4% Accuracy',
@@ -52,29 +52,29 @@ export const QLIK_WORKFLOW_STEPS: QlikWorkflowStep[] = [
   {
     step: '01',
     title: 'Ingest & Deconstruct',
-    subtitle: 'Automated Qlik Script & Variable Extraction',
-    description: 'Parse legacy Qlik scripts (.qvs, .qvw, .qvd), resolving nested variable expansions, hidden script tabs, and mapping load tables into an abstract syntax tree.',
+    subtitle: 'Automated QlikView Script & Variable Extraction',
+    description: 'Parse legacy QlikView scripts (.qvs, .qvw, .qvd), resolving nested variable expansions, hidden script tabs, and mapping load tables into an abstract syntax tree.',
     bullets: [
-      'Multi-tab Qlik script parsing with automated sub-routine and include statement expansion',
+      'Multi-tab QlikView script parsing with automated sub-routine and include statement expansion',
       'Extraction of inline tables, binary loads, mapping tables, and resident load dependencies',
       'Dynamic variable dictionary reconstruction tracking formula and constant definitions'
     ],
     icon: 'FileCode',
-    terminalTitle: 'Pipeline Flow State — Qlik Script Parser & Lexer',
+    terminalTitle: 'Pipeline Flow State — QlikView Script Parser & Lexer',
     terminalLines: [
-      { label: 'Qlik Script Lexer', status: 'LIVE', mode: 'AST Tokenizer Active' },
+      { label: 'QlikView Script Lexer', status: 'LIVE', mode: 'AST Tokenizer Active' },
       { label: 'Variable Expansion Tree', status: 'RESOLVED', mode: '142 Variables Mapped' },
       { label: 'Mapping Load Resolver', status: 'ACTIVE', mode: 'Resident & Inline Tables' },
       { label: 'Synthetic Key Eliminator', status: 'ENGAGED', mode: 'Circular Reference Guard' }
     ],
-    terminalSummary: 'Ingestion Health: 100% of Qlik script statements mapped to structural AST nodes.',
+    terminalSummary: 'Ingestion Health: 100% of QlikView script statements mapped to structural AST nodes.',
     bottomBadges: ['AST Parser', 'Variable Expansion', 'Circular Ref Guard']
   },
   {
     step: '02',
     title: 'Transpile & Model',
     subtitle: 'ETL to Power Query M & Star-Schema Reconstruction',
-    description: 'Translate Qlik procedural data load script into high-performance Power Query M code and synthesize a clean, certified star-schema relationship model.',
+    description: 'Translate QlikView procedural data load script into high-performance Power Query M code and synthesize a clean, certified star-schema relationship model.',
     bullets: [
       'Deterministic step-by-step M code synthesis matching Microsoft Power BI standards',
       'Automatic calendar dimension synthesis with fiscal periods and rolling flags',
@@ -95,7 +95,7 @@ export const QLIK_WORKFLOW_STEPS: QlikWorkflowStep[] = [
     step: '03',
     title: 'Translate & Optimize',
     subtitle: 'Set Analysis to Native DAX Transpilation',
-    description: 'Convert complex Qlik aggregation syntax, set modifiers, and P()/E() element functions into idiomatic, performant DAX CALCULATE statements.',
+    description: 'Convert complex QlikView aggregation syntax, set modifiers, and P()/E() element functions into idiomatic, performant DAX CALCULATE statements.',
     bullets: [
       'Conversion of {<Field = {\'Value\'}>} set modifiers into explicit table-filtered boolean predicates',
       'Automatic detection of distinct counters (Count(distinct ...) ➔ DISTINCTCOUNT())',
@@ -116,9 +116,9 @@ export const QLIK_WORKFLOW_STEPS: QlikWorkflowStep[] = [
     step: '04',
     title: 'Validate & Deploy',
     subtitle: 'Reconciliation Telemetry & Fabric Publishing',
-    description: 'Perform automated row-level and KPI-level data reconciliation between Qlik and Power BI, followed by direct export to Power BI Desktop or Fabric Dataflows.',
+    description: 'Perform automated row-level and KPI-level data reconciliation between QlikView and Power BI, followed by direct export to Power BI Desktop or Fabric Dataflows.',
     bullets: [
-      'Automated reconciliation engine comparing Qlik source KPIs with target Power BI DAX results',
+      'Automated reconciliation engine comparing QlikView source KPIs with target Power BI DAX results',
       'One-click export package with power-query.m, measures.dax, and migration-rulebook.md',
       'Direct deployment readiness for Power BI Desktop Advanced Editor and Fabric Dataflow Gen2'
     ],
@@ -141,7 +141,7 @@ export const QLIK_FEATURE_ITEMS: QlikFeatureItem[] = [
     category: 'Set Analysis Translation',
     shortTag: 'DAX',
     title: 'Set Analysis Translation with Variable Expansion',
-    description: 'Convert complex Qlik aggregation syntax into clean, maintainable DAX. Automatically resolve multi-level nested variable definitions and reconstruct Set Analysis filter modifiers into standard DAX CALCULATE statements.',
+    description: 'Convert complex QlikView aggregation syntax into clean, maintainable DAX. Automatically resolve multi-level nested variable definitions and reconstruct Set Analysis filter modifiers into standard DAX CALCULATE statements.',
     highlightPoints: [
       'Translation of {<Field = {\'Value\'}>} set modifiers into explicit table-filtered boolean predicates',
       'Automatic detection of distinct counters (Count(distinct ...) → DISTINCTCOUNT())',
@@ -154,7 +154,7 @@ export const QLIK_FEATURE_ITEMS: QlikFeatureItem[] = [
     ],
     terminalTitle: 'Set Analysis to DAX Transpiler State',
     terminalLines: [
-      { label: 'Qlik Expression Input', status: 'PARSED', mode: 'Sum({<Year={$(=Max(Year))}>} Sales)' },
+      { label: 'QlikView Expression Input', status: 'PARSED', mode: 'Sum({<Year={$(=Max(Year))}>} Sales)' },
       { label: 'Variable Expansion Pass', status: 'RESOLVED', mode: 'Max(Year) evaluated to 2026' },
       { label: 'DAX Equivalent Output', status: 'COMPILED', mode: 'CALCULATE(SUM(Sales[Amount]), ...)' },
       { label: 'Validation Check', status: 'PASS', mode: 'Exact Semantic Match' }
@@ -165,7 +165,7 @@ export const QLIK_FEATURE_ITEMS: QlikFeatureItem[] = [
     id: 'power-query-m-emitter',
     category: 'Power Query M Emitter',
     shortTag: 'ETL',
-    title: 'High-Fidelity M Code Generation from Qlik ETL',
+    title: 'High-Fidelity M Code Generation from QlikView ETL',
     description: 'Eliminate manual script rewriting and guesswork. The M emitter analyzes surviving data branches, maps connector definitions, buffers mapping tables for fast lookup, and builds typed, executable Power Query blocks ready for Power BI Desktop or Fabric Dataflows.',
     highlightPoints: [
       'Step-by-step lineage tracking from raw file/database connection to final model',
@@ -191,7 +191,7 @@ export const QLIK_FEATURE_ITEMS: QlikFeatureItem[] = [
     category: 'Star-Schema Reconstructor',
     shortTag: 'MODEL',
     title: 'Data Model & Relationship Reconstruction',
-    description: 'Deconstruct Qlik associative data models with multiple tables, circular loops, and synthetic tables into clean, performant Kimball star-schemas with explicit 1:N relationships.',
+    description: 'Deconstruct QlikView associative data models with multiple tables, circular loops, and synthetic tables into clean, performant Kimball star-schemas with explicit 1:N relationships.',
     highlightPoints: [
       'Automatic elimination of circular loops and synthetic table keys',
       'Clean segregation between Fact tables, Dimension tables, and Snowflaked hierarchies',
@@ -216,7 +216,7 @@ export const QLIK_FEATURE_ITEMS: QlikFeatureItem[] = [
     category: 'Variable Resolution Engine',
     shortTag: 'VARS',
     title: 'Multi-Level Variable & Expression Decompiler',
-    description: 'Traverse and de-reference deep nested Qlik variable chains. Distinguishes between configuration constants, parameterized dollar-sign expansions, and dynamic measure definitions.',
+    description: 'Traverse and de-reference deep nested QlikView variable chains. Distinguishes between configuration constants, parameterized dollar-sign expansions, and dynamic measure definitions.',
     highlightPoints: [
       'Recursive evaluation of $(=vExpression) dollar-sign expansion strings',
       'Classification of variables into Model Parameters, Base Measures, or DAX Variables',
@@ -241,7 +241,7 @@ export const QLIK_FEATURE_ITEMS: QlikFeatureItem[] = [
     category: 'KPI Reconciliation Telemetry',
     shortTag: 'AUDIT',
     title: 'Automated Accuracy & Reconciliation Benchmarking',
-    description: 'Run side-by-side verification comparing Qlik calculations against converted Power BI measures. Validates aggregate values, sub-totals, and edge-case filter contexts.',
+    description: 'Run side-by-side verification comparing QlikView calculations against converted Power BI measures. Validates aggregate values, sub-totals, and edge-case filter contexts.',
     highlightPoints: [
       'Automated sample query generation testing all slicer permutations',
       'Visual delta highlighting indicating exact percentage difference (tolerance < 0.01%)',
@@ -254,9 +254,9 @@ export const QLIK_FEATURE_ITEMS: QlikFeatureItem[] = [
     ],
     terminalTitle: 'KPI Parity Telemetry Console',
     terminalLines: [
-      { label: 'Sales YTD Comparison', status: 'PASS', mode: 'Qlik: $14.2M · PBI: $14.2M (Δ 0.00%)' },
-      { label: 'Distinct Customer Count', status: 'PASS', mode: 'Qlik: 12,481 · PBI: 12,481 (Δ 0.00%)' },
-      { label: 'Gross Margin %', status: 'PASS', mode: 'Qlik: 32.4% · PBI: 32.4% (Δ 0.00%)' },
+      { label: 'Sales YTD Comparison', status: 'PASS', mode: 'QlikView: $14.2M · PBI: $14.2M (Δ 0.00%)' },
+      { label: 'Distinct Customer Count', status: 'PASS', mode: 'QlikView: 12,481 · PBI: 12,481 (Δ 0.00%)' },
+      { label: 'Gross Margin %', status: 'PASS', mode: 'QlikView: 32.4% · PBI: 32.4% (Δ 0.00%)' },
       { label: 'Edge-Case Slicer Test', status: 'PASS', mode: '100% Filter Permutations Match' }
     ],
     securityNotice: 'Cryptographically hashed comparison matrices ensure zero data leakage during audit.'

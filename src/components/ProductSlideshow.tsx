@@ -1,18 +1,12 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Product } from '../types';
+import { serviceOrder } from '../data/services';
+import { storyFor } from '../data/productStories';
+import { ServiceIcon } from './ServiceIcon';
 import { ProductVideoStreamingPlayer } from './ProductVideoStreamingPlayer';
 import { getValidImageUrl } from '../utils/imageFallback';
 import { useIsMobile } from '../hooks/useIsMobile';
 import { 
-  BarChart3, 
-  ArrowLeftRight, 
-  Home, 
-  Calculator, 
-  ScanFace, 
-  PackageCheck, 
-  Headphones, 
-  DatabaseZap, 
-  Sparkles, 
   ChevronLeft, 
   ChevronRight, 
   ArrowRight, 
@@ -21,8 +15,7 @@ import {
   CheckCircle2,
   Activity,
   Maximize2,
-  Minimize2,
-  Download
+  Minimize2
 } from 'lucide-react';
 
 interface ProductSlideshowProps {
@@ -31,6 +24,10 @@ interface ProductSlideshowProps {
   onScheduleDemo: (productTitle?: string) => void;
   isLightMode?: boolean;
 }
+
+/** The newest product opens the slideshow. The rest follow the order of the services. */
+const LEAD_PRODUCT = 'ai-reporting-platform';
+const rank = (product: Product) => (product.id === LEAD_PRODUCT ? -1 : serviceOrder(product.category));
 
 export const ProductSlideshow: React.FC<ProductSlideshowProps> = ({
   products,
@@ -41,7 +38,7 @@ export const ProductSlideshow: React.FC<ProductSlideshowProps> = ({
   const isMobile = useIsMobile(1024);
   const isDesktop = !isMobile;
 
-  const featuredProducts = products.filter(p => p.featured === true);
+  const featuredProducts = products.filter(p => p.featured === true).sort((a, b) => rank(a) - rank(b));
   const [currentIndex, setCurrentIndex] = useState(() => {
     const savedId = sessionStorage.getItem('last_selected_product_id');
     if (savedId && featuredProducts.length > 0) {
@@ -72,27 +69,22 @@ export const ProductSlideshow: React.FC<ProductSlideshowProps> = ({
   // Restart animation key when slide changes
   const [animationKey, setAnimationKey] = useState(0);
 
-  // Removed fixed-time setTimeout auto-advance.
-  // The slideshow will now naturally advance when the video finishes playing 
-  // via the onVideoEnded callback passed to ProductVideoStreamingPlayer.
+  // The slideshow only runs while it is on screen and the visitor is not pointing at it.
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [isInView, setIsInView] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
+  const hasProducts = featuredProducts.length > 0;
+
+  useEffect(() => {
+    if (!rootRef.current) return;
+    const observer = new IntersectionObserver(([entry]) => setIsInView(entry.isIntersecting), { threshold: 0.35 });
+    observer.observe(rootRef.current);
+    return () => observer.disconnect();
+  }, [hasProducts]);
 
   if (featuredProducts.length === 0) return null;
 
   const currentProduct = featuredProducts[currentIndex];
-
-  const renderIcon = (iconName: string) => {
-    switch (iconName) {
-      case 'BarChart3': return <BarChart3 className="w-6 h-6 text-blue-400" />;
-      case 'ArrowLeftRight': return <ArrowLeftRight className="w-6 h-6 text-purple-400" />;
-      case 'Home': return <Home className="w-6 h-6 text-cyan-400" />;
-      case 'Calculator': return <Calculator className="w-6 h-6 text-emerald-400" />;
-      case 'ScanFace': return <ScanFace className="w-6 h-6 text-amber-400" />;
-      case 'PackageCheck': return <PackageCheck className="w-6 h-6 text-indigo-400" />;
-      case 'Headphones': return <Headphones className="w-6 h-6 text-rose-400" />;
-      case 'DatabaseZap': return <DatabaseZap className="w-6 h-6 text-teal-400" />;
-      default: return <Sparkles className="w-6 h-6 text-blue-400" />;
-    }
-  };
 
   const handlePrev = () => {
     setCurrentIndex((prev) => (prev - 1 + featuredProducts.length) % featuredProducts.length);
@@ -105,7 +97,11 @@ export const ProductSlideshow: React.FC<ProductSlideshowProps> = ({
   };
 
   return (
-    <div className={`relative w-full overflow-hidden flex flex-col border-y transition-colors duration-300 ${isLightMode ? 'bg-gradient-to-br from-slate-50 via-blue-50/30 to-indigo-50/20 border-slate-200/80 shadow-xl' : 'bg-[#030712] border-white/5'}`}>
+    <div
+      ref={rootRef}
+      onPointerEnter={event => setIsHovered(event.pointerType === 'mouse')}
+      onPointerLeave={() => setIsHovered(false)}
+      className={`relative w-full overflow-hidden flex flex-col border-y transition-colors duration-300 ${isLightMode ? 'bg-gradient-to-br from-slate-50 via-blue-50/30 to-indigo-50/20 border-slate-200/80 shadow-xl' : 'bg-[#030712] border-white/5'}`}>
       
       {/* ─── MOBILE / TABLET LAYOUT (< lg) ─── */}
       {!isDesktop && (
@@ -117,7 +113,7 @@ export const ProductSlideshow: React.FC<ProductSlideshowProps> = ({
             productId={currentProduct.id}
             productTitle={currentProduct.title}
             imageUrl={getValidImageUrl(currentProduct.imageUrl, currentProduct.category, currentProduct.title, currentProduct.id)}
-            videoUrl={currentProduct.detailContent?.videoUrl || (currentProduct.demoSnippet as any)?.videoUrl}
+            videoUrl={storyFor(currentProduct).showVideo === false ? undefined : (currentProduct.detailContent?.videoUrl || (currentProduct.demoSnippet as any)?.videoUrl)}
             compactMode={false}
             isCinematic={false}
             onToggleCinematic={() => {}}
@@ -132,7 +128,7 @@ export const ProductSlideshow: React.FC<ProductSlideshowProps> = ({
         <div key={animationKey} className="px-4 py-5 space-y-4">
           <div className="flex items-center gap-3">
             <div className={`p-3 rounded-xl border shadow-lg backdrop-blur-xl shrink-0 ${isLightMode ? 'bg-gradient-to-br from-blue-700 to-blue-600 border-blue-500/20 text-white' : 'bg-black/60 border-white/15 text-blue-400'}`}>
-              {renderIcon(currentProduct.iconName)}
+              <ServiceIcon service={currentProduct.category} className={`w-6 h-6 ${isLightMode ? 'text-blue-600' : ''}`} />
             </div>
             <div>
               <span className={`text-[10px] uppercase font-bold tracking-[0.2em] block mb-0.5 ${isLightMode ? 'text-blue-600' : 'text-cyan-400'}`}>
@@ -145,7 +141,7 @@ export const ProductSlideshow: React.FC<ProductSlideshowProps> = ({
           </div>
 
           <p className={`text-sm leading-relaxed font-medium line-clamp-3 ${isLightMode ? 'text-slate-700' : 'text-slate-300'}`}>
-            {currentProduct.fullDescription}
+            {currentProduct.shortDescription}
           </p>
 
           {/* Features - 1 col on mobile */}
@@ -172,7 +168,7 @@ export const ProductSlideshow: React.FC<ProductSlideshowProps> = ({
               onClick={() => onSelectProduct(currentProduct)}
               className="w-full px-5 py-3 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-blue-700 via-blue-600 to-cyan-600 shadow-xl shadow-blue-600/25 border border-white/20 active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer"
             >
-              <span className="tracking-wide">Explore Architecture & Specs</span>
+              <span className="tracking-wide">See Details</span>
               <ArrowRight className="w-4 h-4" />
             </button>
             <button
@@ -184,14 +180,14 @@ export const ProductSlideshow: React.FC<ProductSlideshowProps> = ({
               }`}
             >
               <Activity className={`w-4 h-4 ${isLightMode ? 'text-blue-600' : 'text-cyan-400'}`} />
-              <span className="tracking-wide">Book Live Demo</span>
+              <span className="tracking-wide">Book a Demo</span>
             </button>
           </div>
         </div>
 
         {/* Mobile nav: dots + arrows in a bar */}
         <div className={`flex items-center justify-between px-4 py-3 border-t ${isLightMode ? 'border-slate-200 bg-white/60' : 'border-white/5 bg-black/40'}`}>
-          <button onClick={handlePrev} className={`w-10 h-10 shrink-0 rounded-xl border flex items-center justify-center transition-colors cursor-pointer backdrop-blur-md ${isLightMode ? 'bg-white border-slate-200 text-slate-700' : 'bg-black/40 border-white/10 text-slate-300'}`}>
+          <button onClick={handlePrev} aria-label="Previous product" className={`w-10 h-10 shrink-0 rounded-xl border flex items-center justify-center transition-colors cursor-pointer backdrop-blur-md ${isLightMode ? 'bg-white border-slate-200 text-slate-700' : 'bg-black/40 border-white/10 text-slate-300'}`}>
             <ChevronLeft className="w-5 h-5" />
           </button>
           <div className={`flex items-center gap-2 px-3 py-2 rounded-full border backdrop-blur-xl ${isLightMode ? 'bg-white/80 border-slate-300' : 'bg-black/40 border-white/10'}`}>
@@ -207,7 +203,7 @@ export const ProductSlideshow: React.FC<ProductSlideshowProps> = ({
               />
             ))}
           </div>
-          <button onClick={handleNext} className={`w-10 h-10 shrink-0 rounded-xl border flex items-center justify-center transition-colors cursor-pointer backdrop-blur-md ${isLightMode ? 'bg-white border-slate-200 text-slate-700' : 'bg-black/40 border-white/10 text-slate-300'}`}>
+          <button onClick={handleNext} aria-label="Next product" className={`w-10 h-10 shrink-0 rounded-xl border flex items-center justify-center transition-colors cursor-pointer backdrop-blur-md ${isLightMode ? 'bg-white border-slate-200 text-slate-700' : 'bg-black/40 border-white/10 text-slate-300'}`}>
             <ChevronRight className="w-5 h-5" />
           </button>
         </div>
@@ -216,7 +212,8 @@ export const ProductSlideshow: React.FC<ProductSlideshowProps> = ({
 
       {/* ─── DESKTOP LAYOUT (lg+) ─── */}
       {isDesktop && (
-      <div className="relative min-h-[700px]">
+      <>
+      <div className="relative min-h-[700px] flex items-center">
       {/* Luminous Ambient Background Glows for Light Mode */}
       {isLightMode && (
         <>
@@ -249,7 +246,7 @@ export const ProductSlideshow: React.FC<ProductSlideshowProps> = ({
             productId={currentProduct.id}
             productTitle={currentProduct.title}
             imageUrl={getValidImageUrl(currentProduct.imageUrl, currentProduct.category, currentProduct.title, currentProduct.id)}
-            videoUrl={currentProduct.detailContent?.videoUrl || (currentProduct.demoSnippet as any)?.videoUrl}
+            videoUrl={storyFor(currentProduct).showVideo === false ? undefined : (currentProduct.detailContent?.videoUrl || (currentProduct.demoSnippet as any)?.videoUrl)}
             compactMode={false}
             isCinematic={isCinematic}
             onToggleCinematic={() => setIsCinematic(!isCinematic)}
@@ -267,7 +264,7 @@ export const ProductSlideshow: React.FC<ProductSlideshowProps> = ({
         {/* Tagline */}
         <div className={`mb-6 transition-all duration-700 ${isCinematic ? 'opacity-0 -translate-x-12 pointer-events-none' : 'opacity-100 translate-x-0'}`}>
           <span className={`px-4 py-1.5 border rounded-full text-[10px] font-bold uppercase tracking-[0.2em] shadow-sm backdrop-blur-md ${isLightMode ? 'bg-blue-50/80 border-blue-200/80 text-blue-700' : 'bg-white/5 border-white/10 text-slate-300'}`}>
-            Featured Platform Showcase
+            Featured products
           </span>
         </div>
 
@@ -283,7 +280,7 @@ export const ProductSlideshow: React.FC<ProductSlideshowProps> = ({
           
           <div className="flex items-center gap-4">
             <div className={`p-4 rounded-2xl border shadow-xl backdrop-blur-xl ${isLightMode ? 'bg-gradient-to-br from-blue-700 to-blue-600 border-blue-500/20 text-white shadow-blue-500/20' : 'bg-black/60 border-white/15 text-blue-400'}`}>
-              {renderIcon(currentProduct.iconName)}
+              <ServiceIcon service={currentProduct.category} className={`w-6 h-6 ${isLightMode ? 'text-blue-600' : ''}`} />
             </div>
             <div>
               <span className={`text-[10px] uppercase font-bold tracking-[0.2em] block mb-1 ${isLightMode ? 'text-blue-600' : 'text-cyan-400'}`}>
@@ -296,7 +293,7 @@ export const ProductSlideshow: React.FC<ProductSlideshowProps> = ({
           </div>
 
           <p className={`text-sm sm:text-base leading-relaxed max-w-2xl font-medium line-clamp-3 ${isLightMode ? 'text-slate-700' : 'text-slate-300'}`}>
-            {currentProduct.fullDescription}
+            {currentProduct.shortDescription}
           </p>
 
           {/* Key Features List */}
@@ -333,7 +330,7 @@ export const ProductSlideshow: React.FC<ProductSlideshowProps> = ({
               onClick={() => onSelectProduct(currentProduct)}
               className="px-6 py-3 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-blue-700 via-blue-600 to-cyan-600 hover:from-blue-600 hover:via-blue-500 hover:to-cyan-500 shadow-xl shadow-blue-600/25 border border-white/20 hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center gap-2.5 cursor-pointer shadow-[inset_0_1px_1px_rgba(255,255,255,0.3)]"
             >
-              <span className="tracking-wide">Explore Architecture & Specs</span>
+              <span className="tracking-wide">See Details</span>
               <ArrowRight className="w-4 h-4" />
             </button>
 
@@ -346,7 +343,7 @@ export const ProductSlideshow: React.FC<ProductSlideshowProps> = ({
               }`}
             >
               <Activity className={`w-4 h-4 ${isLightMode ? 'text-blue-600' : 'text-cyan-400'}`} />
-              <span className="tracking-wide">Book Live Demo</span>
+              <span className="tracking-wide">Book a Demo</span>
             </button>
           </div>
 
@@ -381,45 +378,45 @@ export const ProductSlideshow: React.FC<ProductSlideshowProps> = ({
           <span className="hidden sm:inline text-sm font-semibold">{isPlaying ? 'Pause' : 'Play'}</span>
         </button>
 
-        <button onClick={handlePrev} className={`w-11 h-11 shrink-0 rounded-2xl border flex items-center justify-center transition-colors cursor-pointer shadow-xl backdrop-blur-md ${
+        <button onClick={handlePrev} aria-label="Previous product" className={`w-11 h-11 shrink-0 rounded-2xl border flex items-center justify-center transition-colors cursor-pointer shadow-xl backdrop-blur-md ${
           isLightMode ? 'bg-white hover:bg-slate-50 border-slate-200 text-slate-700 hover:text-slate-900 shadow-md' : 'bg-black/40 hover:bg-black/60 border-white/10 text-slate-300 hover:text-white'
         }`}>
           <ChevronLeft className="w-5 h-5" />
         </button>
 
-        <button onClick={handleNext} className={`w-11 h-11 shrink-0 rounded-2xl border flex items-center justify-center transition-colors cursor-pointer shadow-xl backdrop-blur-md ${
+        <button onClick={handleNext} aria-label="Next product" className={`w-11 h-11 shrink-0 rounded-2xl border flex items-center justify-center transition-colors cursor-pointer shadow-xl backdrop-blur-md ${
           isLightMode ? 'bg-white hover:bg-slate-50 border-slate-200 text-slate-700 hover:text-slate-900 shadow-md' : 'bg-black/40 hover:bg-black/60 border-white/10 text-slate-300 hover:text-white'
         }`}>
           <ChevronRight className="w-5 h-5" />
         </button>
       </div>
 
-      {/* Apple-Style Minimalist Dot Navigation */}
-      <div className={`absolute bottom-3 sm:bottom-8 left-1/2 -translate-x-1/2 z-30 hidden lg:flex items-center gap-2.5 p-2.5 rounded-full border backdrop-blur-xl shadow-2xl ${
-        isLightMode ? 'bg-white/80 border-slate-300' : 'bg-black/40 border-white/10'
-      }`}>
-        {featuredProducts.map((p, idx) => {
-          const isActive = idx === currentIndex;
-          return (
-            <button
-              key={p.id}
-              onClick={() => {
-                setCurrentIndex(idx);
-                setIsPlaying(false);
-                setAnimationKey(k => k + 1);
-              }}
-              title={p.title}
-              className={`rounded-full transition-all duration-300 cursor-pointer ${
-                isActive
-                  ? 'w-6 h-2 bg-blue-500 shadow-[0_0_12px_rgba(59,130,246,0.6)]'
-                  : isLightMode ? 'w-2 h-2 bg-slate-400 hover:bg-slate-500' : 'w-2 h-2 bg-white/20 hover:bg-white/40'
-              }`}
-            />
-          );
-        })}
       </div>
 
-      </div>
+      {/* Film strip: every featured product, with a timer on the current one */}
+      <ul className="strip" aria-label="Featured products">
+        {featuredProducts.map((product, idx) => (
+          <li key={product.id}>
+            <button
+              type="button"
+              aria-current={idx === currentIndex}
+              onClick={() => { setCurrentIndex(idx); setIsPlaying(false); setAnimationKey(k => k + 1); }}
+            >
+              <img src={getValidImageUrl(product.imageUrl, product.category, product.title, product.id)} alt="" referrerPolicy="no-referrer" />
+              <span className="strip-name">{product.title}</span>
+              {idx === currentIndex && isPlaying && (
+                <span
+                  key={animationKey}
+                  className="strip-time"
+                  data-paused={!isInView || isHovered || isCinematic}
+                  onAnimationEnd={handleNext}
+                />
+              )}
+            </button>
+          </li>
+        ))}
+      </ul>
+      </>
       )}
     </div>
   );

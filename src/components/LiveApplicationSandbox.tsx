@@ -7,6 +7,7 @@ import {
   Sun,
   Moon
 } from 'lucide-react';
+import { isVtab365DemoUrl, Vtab365EmbedTheme, withVtab365EmbedTheme } from '../utils/vtab365Theme';
 
 export interface LiveApplicationSandboxProps {
   embedUrl: string;
@@ -14,30 +15,6 @@ export interface LiveApplicationSandboxProps {
   subtitle?: string;
   themeColor?: 'cyan' | 'amber' | 'blue' | 'emerald';
   isLightMode?: boolean;
-}
-
-function isVtab365DemoUrl(url: string): boolean {
-  const trimmed = (url || '').trim();
-  return (
-    /\/demo(\?|$)/i.test(trimmed) &&
-    /(vtab360\.vtabsquare\.com|office\.vtabsquare\.com|127\.0\.0\.1:8003)/i.test(trimmed)
-  );
-}
-
-function normalizeSandboxEmbedUrl(url: string, theme: 'dark' | 'light'): string {
-  if (!url) return url;
-  const trimmed = url.trim();
-  if (isVtab365DemoUrl(trimmed)) {
-    try {
-      const parsed = new URL(trimmed);
-      parsed.searchParams.set('theme', theme);
-      return parsed.toString();
-    } catch {
-      const cleaned = trimmed.replace(/([?&])theme=[^&]*(&|$)/i, (_, p1, p2) => (p2 ? p1 : '')).replace(/[?&]$/, '');
-      return `${cleaned}${cleaned.includes('?') ? '&' : '?'}theme=${theme}`;
-    }
-  }
-  return trimmed;
 }
 
 export const LiveApplicationSandbox: React.FC<LiveApplicationSandboxProps> = ({
@@ -49,12 +26,12 @@ export const LiveApplicationSandbox: React.FC<LiveApplicationSandboxProps> = ({
 }) => {
   const [iframeLoading, setIframeLoading] = useState(true);
   const [iframeKey, setIframeKey] = useState(0);
-  const [embedTheme, setEmbedTheme] = useState<'dark' | 'light'>('dark');
+  const [embedTheme, setEmbedTheme] = useState<Vtab365EmbedTheme>('dark');
 
   if (!embedUrl) return null;
 
   const showThemeToggle = isVtab365DemoUrl(embedUrl);
-  const resolvedEmbedUrl = normalizeSandboxEmbedUrl(embedUrl, embedTheme);
+  const resolvedEmbedUrl = showThemeToggle ? withVtab365EmbedTheme(embedUrl, embedTheme) : embedUrl.trim();
 
   const isAmber = themeColor === 'amber';
 

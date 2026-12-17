@@ -1,17 +1,19 @@
-import React, { useState, useEffect, Suspense, lazy } from 'react';
+import React, { useState, useEffect, useRef, Suspense, lazy } from 'react';
 import { initSession, trackPageView, trackEvent, stopHeartbeat, initScrollTracking, trackSectionTime, trackClick, trackBusinessEvent } from './lib/analyticsService';
 import { NavTab, Product } from './types';
-import { NeuralBackground } from './components/NeuralBackground';
 import { Navbar } from './components/Navbar';
+import { NeuralBackground } from './components/NeuralBackground';
+import { PageEffects } from './components/PageEffects';
 import { HeroSection } from './components/HeroSection';
 import { DemoModal } from './components/DemoModal';
 import { InteractiveAiSandboxModal } from './components/InteractiveAiSandboxModal';
 import { AiChatBot } from './components/AiChatBot';
-import { PRODUCTS_DATA } from './data/contentData';
+import { SITE_PRODUCTS } from './data/plainSummaries';
 import { updateSeo, updateServiceSeo } from './lib/seo';
 import { SeoServicePage, SeoServiceSlug } from './components/SeoServicePage';
 import { MigrationFactoryCaseStudy } from './components/MigrationFactoryCaseStudy';
 import { useProjects } from './hooks/useProjects';
+import { ServicesSection } from './components/ServicesSection';
 
 const Vtab365HomeSection = lazy(() => import('./components/Vtab365HomeSection').then(m => ({ default: m.Vtab365HomeSection })));
 const AiEmployeesBanner = lazy(() => import('./components/AiEmployeesBanner').then(m => ({ default: m.AiEmployeesBanner })));
@@ -19,14 +21,11 @@ const PortfolioSection = lazy(() => import('./components/PortfolioSection').then
 const BiDashboardsSection = lazy(() => import('./components/BiDashboardsSection').then(m => ({ default: m.BiDashboardsSection })));
 const AiAgentsSection = lazy(() => import('./components/AiAgentsSection').then(m => ({ default: m.AiAgentsSection })));
 const IoTSection = lazy(() => import('./components/IoTSection').then(m => ({ default: m.IoTSection })));
-const FutureInnovations = lazy(() => import('./components/FutureInnovations').then(m => ({ default: m.FutureInnovations })));
 const WhyChooseUs = lazy(() => import('./components/WhyChooseUs').then(m => ({ default: m.WhyChooseUs })));
-const ImpactStats = lazy(() => import('./components/ImpactStats').then(m => ({ default: m.ImpactStats })));
 const ClosingBanner = lazy(() => import('./components/ClosingBanner').then(m => ({ default: m.ClosingBanner })));
 const Footer = lazy(() => import('./components/Footer').then(m => ({ default: m.Footer })));
 const ProductDetailPage = lazy(() => import('./components/ProductDetailPage').then(m => ({ default: m.ProductDetailPage })));
 const PageViews = lazy(() => import('./components/PageViews').then(m => ({ default: m.PageViews })));
-const DemoShowcaseSection = lazy(() => import('./components/DemoShowcaseSection').then(m => ({ default: m.DemoShowcaseSection })));
 
 export default function App() {
   const tabRoutes: Partial<Record<NavTab, string>> = {
@@ -43,15 +42,18 @@ export default function App() {
     contact: '/contact',
   };
 
+  // The live product list, so Back and Forward find products that are not in the bundled list.
+  const liveProductsRef = useRef<Product[]>([]);
+
   const readRoute = () => {
     const path = window.location.pathname.replace(/\/$/, '') || '/';
     const architectureMatch = path.match(/^\/architecture\/([^/]+)$/);
     if (architectureMatch) {
       const productId = decodeURIComponent(architectureMatch[1]);
-      const matched = PRODUCTS_DATA.find(product => product.id === productId);
+      const matched = liveProductsRef.current.find(product => product.id === productId) || SITE_PRODUCTS.find(product => product.id === productId);
       const fallbackProduct: Product = {
         id: productId,
-        title: productId.replace(/[-_]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase()),
+        title: productId.replace(/[-_]+/g, ' ').replace(/\b\w+/g, w => /^(hr|hva|ai|qa|sql|bi|vtab|l1|pdf|it)$/i.test(w) ? w.toUpperCase() : w[0].toUpperCase() + w.slice(1)),
         shortDescription: 'Enterprise architecture and system specification overview.',
         fullDescription: 'Comprehensive system architecture, capabilities, and deployment specifications.',
         category: 'Enterprise Automation',
@@ -89,11 +91,15 @@ export default function App() {
 
   // Single shared products subscription – prevents duplicate Supabase Realtime channels
   const { projects: allProducts, loading: productsLoading } = useProjects();
+  liveProductsRef.current = productsLoading ? [] : allProducts;
   const [isDemoModalOpen, setIsDemoModalOpen] = useState(false);
   const [demoInterest, setDemoInterest] = useState('');
   const [demoSource, setDemoSource] = useState('website');
   const [isSandboxModalOpen, setIsSandboxModalOpen] = useState(false);
-  const [theme, setTheme] = useState<'dark' | 'light'>('dark');
+  // Dark is the standard look. A visitor's own choice is remembered.
+  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
+    try { return localStorage.getItem('vtab_theme') === 'light' ? 'light' : 'dark'; } catch { return 'dark'; }
+  });
 
   const isLightMode = theme === 'light';
 
@@ -130,8 +136,8 @@ export default function App() {
     if (!wantsDemo) return;
 
     const productId = params.get('product')?.trim() || '';
-    const matchedProduct = productId ? PRODUCTS_DATA.find(product => product.id === productId) : undefined;
-    const interest = matchedProduct?.title || productId.replace(/[-_]+/g, ' ').replace(/\b\w/g, char => char.toUpperCase()) || 'AI Reporting Platform';
+    const matchedProduct = productId ? SITE_PRODUCTS.find(product => product.id === productId) : undefined;
+    const interest = matchedProduct?.title || productId.replace(/[-_]+/g, ' ').replace(/\b\w/g, char => char.toUpperCase()) || 'General Inquiry';
 
     setDemoInterest(interest);
     setDemoSource(params.get('source')?.trim().slice(0,120) || 'external-demo');
@@ -188,13 +194,11 @@ export default function App() {
     if (activeTab !== 'home' && activeTab !== 'products' && activeTab !== 'bi-dashboards' && activeTab !== 'agents' && activeTab !== 'iot') return;
     const sections = [
       ['section-hero',          'Hero'],
-      ['section-vision',        'Vision & Mission'],
+      ['section-services',      'Services'],
+      ['section-vision',        'VTAB 365'],
       ['section-portfolio',     'AI Portfolio'],
       ['section-bi-dashboards', 'BI Dashboards'],
-      ['section-demos',         'Live Demos'],
-      ['section-innovations', 'Future Innovations'],
       ['section-why',         'Why Choose Us'],
-      ['section-stats',       'Impact Stats'],
       ['section-closing',     'Closing CTA'],
     ];
     const cleanups = sections.map(([id, label]) => trackSectionTime(id, label));
@@ -205,6 +209,25 @@ export default function App() {
   useEffect(() => {
     trackPageView(activeTab);
   }, [activeTab]);
+
+  const toggleTheme = () => {
+    const next = theme === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem('vtab_theme', next); } catch {}
+    setTheme(next);
+  };
+
+  const handleOpenDemoModal = (interestArea?: string) => {
+    setDemoSource('website');
+    if (interestArea) {
+      setDemoInterest(interestArea);
+    } else {
+      setDemoInterest('General Inquiry');
+    }
+    setIsDemoModalOpen(true);
+    trackEvent('demo_modal_open', { interest: interestArea || 'General enquiry' });
+    trackBusinessEvent('demo_open');
+    trackClick('Schedule Demo', { interest: interestArea || 'General enquiry' });
+  };
 
   // VTAB Reporting banner collapse & docking state
   const [isReportingBannerDismissed, setIsReportingBannerDismissed] = useState<boolean>(() => {
@@ -244,29 +267,9 @@ export default function App() {
   const showReportingPill = isReportingBannerDismissed || isScrolledPastHero || activeTab !== 'home';
   const isBannerVisible = !isReportingBannerDismissed && !isScrolledPastHero && activeTab === 'home';
 
-  const toggleTheme = () => {
-    setTheme(prev => prev === 'dark' ? 'light' : 'dark');
-  };
-
-  const handleOpenDemoModal = (interestArea?: string) => {
-    setDemoSource('website');
-    if (interestArea) {
-      setDemoInterest(interestArea);
-    } else {
-      setDemoInterest('AI Reporting Platform');
-    }
-    setIsDemoModalOpen(true);
-    trackEvent('demo_modal_open', { interest: interestArea || 'AI Reporting Platform' });
-    trackBusinessEvent('demo_open');
-    trackClick('Schedule Demo', { interest: interestArea || 'AI Reporting Platform' });
-  };
-
-  const handleExploreProducts = () => {
-    setActiveTab('products');
-    trackClick('Hero CTA: Explore Accelerators');
-    trackEvent('explore_products_click');
-    const el = document.getElementById('ai-portfolio');
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
+  const handleExploreServices = () => {
+    trackClick('Hero CTA: See our services');
+    document.getElementById('services')?.scrollIntoView({ behavior: 'smooth' });
   };
 
   const handleSelectProduct = (prod: Product) => {
@@ -292,7 +295,7 @@ export default function App() {
       const pid = String(data.productId || '').trim();
       const slug = String(data.slug || '').trim();
       const appName = String(data.appName || '').trim();
-      const pool = [...allProducts, ...PRODUCTS_DATA];
+      const pool = [...allProducts, ...SITE_PRODUCTS];
 
       const matched =
         (pid && pool.find(p => p.id.toLowerCase() === pid.toLowerCase())) ||
@@ -375,11 +378,12 @@ export default function App() {
 
   return (
     <div className={`min-h-screen selection:bg-blue-500 selection:text-white relative transition-colors duration-300 ${
-      isLightMode ? 'light-mode bg-slate-50 text-slate-900' : 'bg-slate-950 text-slate-100'
+      isLightMode ? 'light-mode bg-slate-50 text-slate-900' : 'dark-mode bg-slate-950 text-slate-100'
     }`}>
       
       {/* Animated Neural Network Canvas Background */}
       <NeuralBackground isLightMode={isLightMode} />
+      <PageEffects />
 
       {/* Glassmorphism Header Bar */}
       {!selectedProduct && (
@@ -387,7 +391,6 @@ export default function App() {
           activeTab={activeTab}
           setActiveTab={handleNavigateTab}
           onOpenDemoModal={handleOpenDemoModal}
-          onOpenSandboxModal={() => setIsSandboxModalOpen(true)}
           onSelectProduct={handleSelectProduct}
           isLightMode={isLightMode}
           onToggleTheme={toggleTheme}
@@ -405,13 +408,17 @@ export default function App() {
           <MigrationFactoryCaseStudy onScheduleDemo={handleOpenDemoModal} />
         ) : currentServiceSlug ? (
           <SeoServicePage slug={currentServiceSlug} onScheduleDemo={handleOpenDemoModal} />
+        ) : selectedProduct && productsLoading && !allProducts.some(p => p.id === selectedProduct.id) ? (
+          // A product added after this build: wait for the live list rather than show placeholder text.
+          <div className="h-screen w-full flex items-center justify-center text-slate-400">Loading...</div>
         ) : selectedProduct ? (
           <Suspense fallback={<div className="h-screen w-full flex items-center justify-center text-white">Loading...</div>}>
             <ProductDetailPage
               product={selectedProduct}
+              products={allProducts}
               onBack={handleBackFromDetail}
+              onSelectProduct={handleSelectProduct}
               onScheduleDemo={handleOpenDemoModal}
-              isLightMode={isLightMode}
             />
           </Suspense>
         ) : activeTab !== 'home' && activeTab !== 'products' && activeTab !== 'bi-dashboards' && activeTab !== 'iot' ? (
@@ -422,6 +429,8 @@ export default function App() {
               onScheduleDemo={handleOpenDemoModal}
               onOpenSandbox={() => setIsSandboxModalOpen(true)}
               onSelectProduct={handleSelectProduct}
+              products={allProducts}
+              isLightMode={isLightMode}
             />
           </Suspense>
         ) : (
@@ -429,9 +438,8 @@ export default function App() {
             {/* Hero Section */}
             <div id="section-hero">
             <HeroSection
-              onExploreProducts={handleExploreProducts}
+              onExploreServices={handleExploreServices}
               onScheduleDemo={handleOpenDemoModal}
-              onOpenSandbox={() => { setIsSandboxModalOpen(true); trackClick('Open Sandbox (Hero)'); }}
               onSelectProduct={handleSelectProduct}
               products={allProducts}
               isLightMode={isLightMode}
@@ -441,6 +449,10 @@ export default function App() {
             </div>
 
             <Suspense fallback={<div className="min-h-screen"></div>}>
+              <div id="section-services">
+                <ServicesSection products={allProducts} onSelectProduct={handleSelectProduct} onScheduleDemo={handleOpenDemoModal} />
+              </div>
+
               <div id="section-vision">
                 <Vtab365HomeSection isLightMode={isLightMode} />
               </div>
@@ -481,27 +493,12 @@ export default function App() {
               </div>
               */}
 
-              {/* Live Demo Showcase */}
-              <div id="section-demos">
-                <DemoShowcaseSection isLightMode={isLightMode} />
-              </div>
-
-              {/* Future Innovations (Coming Soon) */}
-              <div id="section-innovations"><FutureInnovations onScheduleDemo={handleOpenDemoModal} isLightMode={isLightMode} /></div>
-
               {/* Why Choose Us */}
-              <div id="section-why"><WhyChooseUs onScheduleDemo={handleOpenDemoModal} isLightMode={isLightMode} /></div>
-
-              {/* Impact Statistics */}
-              <div id="section-stats"><ImpactStats isLightMode={isLightMode} /></div>
+              <div id="section-why"><WhyChooseUs isLightMode={isLightMode} /></div>
 
               {/* Closing Call to Action */}
               <div id="section-closing">
-              <ClosingBanner
-                onScheduleDemo={handleOpenDemoModal}
-                onOpenSandbox={() => { setIsSandboxModalOpen(true); trackClick('Open Sandbox (Closing)'); }}
-                isLightMode={isLightMode}
-              />
+              <ClosingBanner onScheduleDemo={handleOpenDemoModal} isLightMode={isLightMode} />
               </div>
             </Suspense>
           </>

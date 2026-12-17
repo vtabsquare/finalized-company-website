@@ -1,6 +1,9 @@
 import React, { useState } from 'react';
 import { NavTab, Product, CareerRole } from '../types';
 import { supabase } from '../lib/supabaseClient';
+import { WHO_WE_ARE } from '../data/contentData';
+import { ServicesSection } from './ServicesSection';
+import { ClosingBanner } from './ClosingBanner';
 import { sendCareerApplicationEmails, sendContactInquiryEmails } from '../lib/brevoService';
 import {
   Building2,
@@ -24,19 +27,23 @@ import {
 } from 'lucide-react';
 
 interface PageViewsProps {
+  isLightMode?: boolean;
   activeTab: NavTab;
   setActiveTab: (tab: NavTab) => void;
   onScheduleDemo: (interest?: string) => void;
   onOpenSandbox: () => void;
   onSelectProduct: (product: Product) => void;
+  products: Product[];
 }
 
 export const PageViews: React.FC<PageViewsProps> = ({
+  isLightMode = false,
   activeTab,
   setActiveTab,
   onScheduleDemo,
   onOpenSandbox,
-  onSelectProduct
+  onSelectProduct,
+  products
 }) => {
   const [careerRoles, setCareerRoles] = React.useState<CareerRole[]>([]);
   const [careerRolesLoading, setCareerRolesLoading] = useState(false);
@@ -91,17 +98,26 @@ export const PageViews: React.FC<PageViewsProps> = ({
       if (result.success) {
         setContactSubmitted(true);
       } else {
-        setContactError('We could not deliver your enquiry. Please try again later.');
+        setContactError('We could not deliver your inquiry. Please try again later.');
       }
     } catch (error) {
       console.error('Contact inquiry failed:', error);
-      setContactError('We could not deliver your enquiry. Please try again later.');
+      setContactError('We could not deliver your inquiry. Please try again later.');
     } finally {
       setContactLoading(false);
     }
   };
 
   if (activeTab === 'home' || activeTab === 'products') return null;
+
+  if (activeTab === 'solutions') {
+    return (
+      <div className="pt-[69px]">
+        <ServicesSection products={products} onSelectProduct={onSelectProduct} onScheduleDemo={onScheduleDemo} />
+        <ClosingBanner onScheduleDemo={onScheduleDemo} isLightMode={isLightMode} />
+      </div>
+    );
+  }
 
   const handleApplyRole = (roleTitle: string) => {
     setSelectedRole(roleTitle);
@@ -184,77 +200,6 @@ export const PageViews: React.FC<PageViewsProps> = ({
 
   return (
     <div className="pt-28 pb-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-16 animate-in fade-in duration-300">
-      
-      {/* ---------------- SOLUTIONS PAGE ---------------- */}
-      {activeTab === 'solutions' && (
-        <div className="space-y-12">
-          <div className="text-center max-w-3xl mx-auto space-y-3">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-950 border border-blue-500/30 text-blue-300 text-xs font-semibold uppercase">
-              <Layers className="w-3.5 h-3.5 text-cyan-400" />
-              <span>Tailored Enterprise Capabilities</span>
-            </div>
-            <h2 className="text-4xl font-extrabold text-white">
-              Enterprise AI <span className="text-gradient-primary">Solutions</span>
-            </h2>
-            <p className="text-slate-400 text-sm">
-              Modular AI architectures designed to resolve systemic operational bottlenecks and accelerate decision making.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <div className="backdrop-blur-xl bg-white/[0.03] border border-white/10 p-6 rounded-2xl shadow-2xl space-y-4">
-              <div className="w-12 h-12 rounded-xl bg-blue-500/10 border border-blue-500/30 flex items-center justify-center text-blue-400">
-                <Cpu className="w-6 h-6" />
-              </div>
-              <h3 className="text-lg font-bold text-white">Autonomous AI Employees</h3>
-              <p className="text-xs text-slate-300 leading-relaxed">
-                24/7 digital specialists for meeting transcription, L1 IT support, data analysis, and automated customer onboarding.
-              </p>
-              <button
-                onClick={() => onScheduleDemo('Autonomous AI Employees')}
-                className="text-xs font-semibold text-blue-400 hover:underline flex items-center gap-1 cursor-pointer"
-              >
-                <span>Request Solution Blueprint</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-
-            <div className="backdrop-blur-xl bg-white/[0.03] border border-white/10 p-6 rounded-2xl shadow-2xl space-y-4">
-              <div className="w-12 h-12 rounded-xl bg-purple-500/10 border border-purple-500/30 flex items-center justify-center text-purple-400">
-                <Layers className="w-6 h-6" />
-              </div>
-              <h3 className="text-lg font-bold text-white">Automated Platform Migration</h3>
-              <p className="text-xs text-slate-300 leading-relaxed">
-                Zero-downtime automated translation from legacy Qlik to Power BI and PostgreSQL to SQL Server database schemas.
-              </p>
-              <button
-                onClick={() => onScheduleDemo('Automated Platform Migration')}
-                className="text-xs font-semibold text-purple-400 hover:underline flex items-center gap-1 cursor-pointer"
-              >
-                <span>Request Migration Audit</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-
-            <div className="backdrop-blur-xl bg-white/[0.03] border border-white/10 p-6 rounded-2xl shadow-2xl space-y-4">
-              <div className="w-12 h-12 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
-                <Building2 className="w-6 h-6" />
-              </div>
-              <h3 className="text-lg font-bold text-white">Smart Construction & Estimation</h3>
-              <p className="text-xs text-slate-300 leading-relaxed">
-                Computer vision blueprint parsing, automated Bill of Quantities (BoQ) extraction, and pricing forecasts.
-              </p>
-              <button
-                onClick={() => onScheduleDemo('Smart Construction AI')}
-                className="text-xs font-semibold text-cyan-400 hover:underline flex items-center gap-1 cursor-pointer"
-              >
-                <span>View Estimator Demo</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* ---------------- INDUSTRIES PAGE ---------------- */}
       {activeTab === 'industries' && (
@@ -283,7 +228,7 @@ export const PageViews: React.FC<PageViewsProps> = ({
             <div className="backdrop-blur-xl bg-white/[0.03] border border-white/10 p-6 rounded-2xl shadow-2xl space-y-3">
               <h3 className="text-lg font-bold text-white text-gradient-primary">💼 Financial Services & Enterprise Reporting</h3>
               <p className="text-xs text-slate-300 leading-relaxed">
-                Natural language executive queries, DAX formula synthesis, Qlik to Power BI automated migrations, and SOC2-compliant reporting pipelines.
+                Natural language executive queries, DAX formula synthesis, QlikView to Power BI automated migrations, and SOC2-compliant reporting pipelines.
               </p>
             </div>
 
@@ -313,10 +258,10 @@ export const PageViews: React.FC<PageViewsProps> = ({
               <span>Company Overview</span>
             </div>
             <h2 className="text-4xl font-extrabold text-white">
-              About <span className="text-gradient-primary">VTab Square</span>
+              About <span className="text-gradient-primary">VTAB Square</span>
             </h2>
             <p className="text-slate-400 text-sm">
-              Pioneering practical, enterprise-grade AI applications that replace repetitive toil with intelligent software.
+              An IT service provider for data engineering, Power BI reporting, AI agents, business applications and QA testing.
             </p>
           </div>
 
@@ -324,14 +269,14 @@ export const PageViews: React.FC<PageViewsProps> = ({
             <div className="backdrop-blur-xl bg-white/[0.03] p-6 rounded-2xl border border-white/10 shadow-2xl space-y-3">
               <h3 className="text-lg font-bold text-white">Who We Are</h3>
               <p className="text-xs text-slate-300 leading-relaxed">
-                VTab Square is an AI Innovation Company focused on building practical, domain-specific AI software. We bridge cutting-edge LLMs and machine learning algorithms with enterprise data platforms.
+                {WHO_WE_ARE}
               </p>
             </div>
 
             <div className="backdrop-blur-xl bg-white/[0.03] p-6 rounded-2xl border border-white/10 shadow-2xl space-y-3">
-              <h3 className="text-lg font-bold text-white">Our Product Philosophy</h3>
+              <h3 className="text-lg font-bold text-white">How We Work</h3>
               <p className="text-xs text-slate-300 leading-relaxed">
-                We believe in building practical AI, not experimental AI. Our solutions deliver measurable return on investment, rapid deployment cycles, and robust SOC2 enterprise security out of the box.
+                We start from a real problem in your business, show you something that works, and improve it with you. We use AI where it saves time, not for its own sake.
               </p>
             </div>
 
@@ -354,7 +299,7 @@ export const PageViews: React.FC<PageViewsProps> = ({
               <span>Join The AI Frontier</span>
             </div>
             <h2 className="text-4xl font-extrabold text-white">
-              Careers at <span className="text-gradient-primary">VTab Square</span>
+              Careers at <span className="text-gradient-primary">VTAB Square</span>
             </h2>
             <p className="text-slate-400 text-sm">
               We are hiring world-class engineers, data architects, and LLM specialists to build autonomous enterprise AI.
@@ -406,7 +351,7 @@ export const PageViews: React.FC<PageViewsProps> = ({
               onClick={() => setIsApplying(false)}
               className="mb-8 flex items-center gap-2 text-sm font-semibold text-emerald-400 hover:text-emerald-300 transition-colors"
             >
-              <ArrowRight className="w-4 h-4 rotate-180" /> Back to open roles
+              <ArrowRight className="w-4 h-4 rotate-180" /> Back to Open Roles
             </button>
 
             {careerSubmitted ? (
@@ -414,15 +359,15 @@ export const PageViews: React.FC<PageViewsProps> = ({
                 <div className="w-14 h-14 mx-auto rounded-full bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center">
                   <CheckCircle2 className="w-7 h-7 text-emerald-400" />
                 </div>
-                <h3 className="text-2xl font-bold text-white">Application received</h3>
+                <h3 className="text-2xl font-bold text-white">Application Received</h3>
                 <p className="text-sm text-slate-300">Thank you. Our hiring team will review your profile and contact you if there is a match.</p>
-                <button onClick={() => setCareerSubmitted(false)} className="text-sm font-semibold text-cyan-400 hover:text-cyan-300">Submit another application</button>
+                <button onClick={() => setCareerSubmitted(false)} className="text-sm font-semibold text-cyan-400 hover:text-cyan-300">Submit Another Application</button>
               </div>
             ) : (
               <form onSubmit={handleCareerSubmit} className="space-y-6">
                 <div className="space-y-2">
-                  <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-400">Candidate application</p>
-                  <h3 className="text-2xl md:text-3xl font-extrabold text-white">Apply to join VTab Square</h3>
+                  <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-400">Candidate Application</p>
+                  <h3 className="text-2xl md:text-3xl font-extrabold text-white">Apply to Join VTAB Square</h3>
                   <p className="text-sm text-slate-400">Share your profile and a public link to your resume. All required fields are marked.</p>
                 </div>
 
@@ -435,7 +380,7 @@ export const PageViews: React.FC<PageViewsProps> = ({
                     </select>
                   </label>
                   <label className="space-y-2 text-xs font-semibold text-slate-300">
-                    <span>Full name *</span>
+                    <span>Full Name *</span>
                     <input required autoComplete="name" value={careerForm.fullName} onChange={(e) => setCareerForm({ ...careerForm, fullName: e.target.value })} className="w-full rounded-xl border border-white/10 bg-slate-950/80 px-4 py-3 text-sm text-white placeholder:text-slate-600 focus:border-emerald-400 focus:outline-none" placeholder="Your full name" />
                   </label>
                   <label className="space-y-2 text-xs font-semibold text-slate-300">
@@ -447,7 +392,7 @@ export const PageViews: React.FC<PageViewsProps> = ({
                     <input type="tel" autoComplete="tel" value={careerForm.phone} onChange={(e) => setCareerForm({ ...careerForm, phone: e.target.value })} className="w-full rounded-xl border border-white/10 bg-slate-950/80 px-4 py-3 text-sm text-white placeholder:text-slate-600 focus:border-emerald-400 focus:outline-none" placeholder="Country code and number" />
                   </label>
                   <label className="space-y-2 text-xs font-semibold text-slate-300">
-                    <span>LinkedIn profile</span>
+                    <span>LinkedIn Profile</span>
                     <input type="url" value={careerForm.linkedInUrl} onChange={(e) => setCareerForm({ ...careerForm, linkedInUrl: e.target.value })} className="w-full rounded-xl border border-white/10 bg-slate-950/80 px-4 py-3 text-sm text-white placeholder:text-slate-600 focus:border-emerald-400 focus:outline-none" placeholder="https://linkedin.com/in/..." />
                   </label>
                   <label className="space-y-2 text-xs font-semibold text-slate-300">
@@ -467,7 +412,7 @@ export const PageViews: React.FC<PageViewsProps> = ({
                 </div>
 
                 <label className="block space-y-2 text-xs font-semibold text-slate-300">
-                  <span>Why are you interested?</span>
+                  <span>Why Are You Interested?</span>
                   <textarea rows={4} value={careerForm.message} onChange={(e) => setCareerForm({ ...careerForm, message: e.target.value })} className="w-full resize-none rounded-xl border border-white/10 bg-slate-950/80 px-4 py-3 text-sm text-white placeholder:text-slate-600 focus:border-emerald-400 focus:outline-none" placeholder="Tell us briefly about your relevant experience." />
                 </label>
 
@@ -493,10 +438,10 @@ export const PageViews: React.FC<PageViewsProps> = ({
               <span>Get In Touch</span>
             </div>
             <h2 className="text-4xl font-extrabold text-white">
-              Talk to Our <span className="text-gradient-primary">AI Experts</span>
+              Talk to Our Team
             </h2>
             <p className="text-slate-400 text-sm">
-              Have questions about database migration, custom AI models, or deploying AI Employees? Reach out to our team.
+              Tell us about the report, system or task you need help with.
             </p>
           </div>
 
@@ -510,27 +455,33 @@ export const PageViews: React.FC<PageViewsProps> = ({
                     <a href="mailto:Information@vtabsquare.com" className="text-xs text-slate-300 hover:text-blue-300">Information@vtabsquare.com</a>
                   </div>
                 </div>
-
+                <div className="flex items-center gap-3">
+                  <Phone className="w-5 h-5 text-blue-400" />
+                  <div>
+                    <h4 className="text-xs font-bold text-white uppercase">Phone</h4>
+                    <a href="tel:+919962597975" className="text-xs text-slate-300 hover:text-blue-300">+91 99625 97975</a>
+                  </div>
+                </div>
               </div>
             </div>
 
             <div className="lg:col-span-7">
               <div className="backdrop-blur-xl bg-white/[0.03] p-6 sm:p-8 rounded-2xl border border-white/10 shadow-2xl space-y-4">
-                <h3 className="text-lg font-bold text-white">Send Us a Direct Message</h3>
+                <h3 className="text-lg font-bold text-white">Email Us About Your Project</h3>
 
                 {/* Temporary direct-email fallback until the production send-email Edge Function is restored. */}
                 {true ? (
                   <div className="space-y-4 rounded-xl border border-blue-500/30 bg-blue-950/20 p-5 text-sm text-slate-200">
-                    <p>Our online enquiry form is temporarily unavailable. Please email us directly about your project; no message is submitted through this page.</p>
-                    <a href="mailto:Information@vtabsquare.com?subject=VTAB%20Square%20project%20enquiry" className="block rounded-xl bg-blue-600 px-5 py-3 text-center font-bold text-white hover:bg-blue-500">
-                      Open email to contact VTAB Square
+                    <p>Tell us what you need and how we can reach you. Our team will reply by email.</p>
+                    <a href="mailto:Information@vtabsquare.com?subject=VTAB%20Square%20project%20inquiry" className="block rounded-xl bg-blue-600 px-5 py-3 text-center font-bold text-white hover:bg-blue-500">
+                      Email VTAB Square
                     </a>
                     <p>If your email application does not open, email <a className="underline font-semibold break-all" href="mailto:Information@vtabsquare.com">Information@vtabsquare.com</a> directly. Opening your email app does not send the message automatically.</p>
                   </div>
                 ) : contactSubmitted ? (
                   <div className="bg-emerald-950/40 border border-emerald-500/30 p-4 rounded-xl text-xs text-emerald-300 space-y-2">
                     <p className="font-bold">Message Delivered!</p>
-                    <p>Thank you. Our team will review your enquiry and respond as soon as possible.</p>
+                    <p>Thank you. Our team will review your inquiry and respond as soon as possible.</p>
                   </div>
                 ) : (
                   <form
@@ -558,7 +509,7 @@ export const PageViews: React.FC<PageViewsProps> = ({
                       required
                       value={contactMsg}
                       onChange={(e) => setContactMsg(e.target.value)}
-                      placeholder="How can VTab Square assist your organization?"
+                      placeholder="How can VTAB Square assist your organization?"
                       className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-blue-500 resize-none"
                     />
                     {contactError && <p role="alert" className="text-xs text-red-300">{contactError}</p>}

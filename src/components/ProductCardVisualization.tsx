@@ -101,7 +101,7 @@ export const ProductCardVisualization: React.FC<ProductCardVisualizationProps> =
             <div className={`p-2 rounded-lg border text-left flex flex-col ${
               isLightMode ? 'bg-white/90 border-purple-200 text-slate-800' : 'bg-slate-900/90 border-purple-900/50 text-white'
             }`}>
-              <span className="text-[9px] text-purple-400 font-bold">Qlik QVF</span>
+              <span className="text-[9px] text-purple-400 font-bold">QlikView QVF</span>
               <span className="text-[9px] text-slate-400">LOAD * RESIDENT</span>
             </div>
 
@@ -312,7 +312,7 @@ export const ProductCardVisualization: React.FC<ProductCardVisualizationProps> =
       return (
         <div className="w-full h-full p-3 flex items-center justify-center text-xs text-slate-400">
           <Sparkles className="w-5 h-5 text-blue-400 mr-2" />
-          <span>VTab AI System Architecture</span>
+          <span>VTAB AI System Architecture</span>
         </div>
       );
   }

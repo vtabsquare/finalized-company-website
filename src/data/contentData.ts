@@ -109,15 +109,15 @@ export const PRODUCTS_DATA: Product[] = [
   },
   {
     id: 'qlik-to-powerbi-migration',
-    title: 'Qlik to Power BI Migration',
-    shortDescription: 'Automatically convert legacy Qlik applications into modern Power BI dashboards while preserving business logic, KPIs, and reporting structure.',
-    fullDescription: 'Say goodbye to manual, month-long migration projects. Our AI-driven migration engine parses Qlik script files (.qvw, .qvd), interprets complex expressions and set-analysis logic, and automatically synthesizes equivalent Power BI datasets, DAX measures, and visual layouts with 99.4% accuracy.',
+    title: 'QlikView to Power BI Migration',
+    shortDescription: 'Automatically convert legacy QlikView applications into modern Power BI dashboards while preserving business logic, KPIs, and reporting structure.',
+    fullDescription: 'Say goodbye to manual, month-long migration projects. Our AI-driven migration engine parses QlikView script files (.qvw, .qvd), interprets complex expressions and set-analysis logic, and automatically synthesizes equivalent Power BI datasets, DAX measures, and visual layouts with 99.4% accuracy.',
     category: 'Database & Migration',
-    tags: ['Migration', 'Power BI', 'Automation', 'Qlik Sense'],
+    tags: ['Migration', 'Power BI', 'Automation', 'QlikView'],
     impactMetric: '80% Reduction in Migration Cost',
     keyFeatures: [
-      'Automated Qlik Script & Set Analysis Parsing',
-      'Intelligent Qlik Expression to DAX Translation',
+      'Automated QlikView Script & Set Analysis Parsing',
+      'Intelligent QlikView Expression to DAX Translation',
       'Data Model & Relationship Reconstruction',
       'Automated Visual Layout & KPI Reconciliation'
     ],
@@ -127,7 +127,7 @@ export const PRODUCTS_DATA: Product[] = [
     imageUrl: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1200&q=80',
     demoSnippet: {
       type: 'code',
-      previewHeadline: 'Qlik Set Analysis ➔ Power BI DAX Conversion',
+      previewHeadline: 'QlikView Set Analysis ➔ Power BI DAX Conversion',
       metrics: [
         { label: 'Accuracy', value: '99.4%', color: 'text-emerald-400' },
         { label: 'Time Saved', value: '45 Days', color: 'text-purple-400' },
@@ -468,45 +468,30 @@ export const INNOVATIONS_DATA: Innovation[] = [
   }
 ];
 
-export const WHY_CHOOSE_US = [
-  {
-    title: 'AI First',
-    description: 'Every solution is designed with Artificial Intelligence at its core, not slapped on as a marketing gimmick.',
-    icon: 'Sparkle'
-  },
-  {
-    title: 'Enterprise Ready',
-    description: 'Scalable, secure, SOC2-compliant, and production-grade software engineered for critical business workloads.',
-    icon: 'ShieldCheck'
-  },
-  {
-    title: 'Rapid Innovation',
-    description: 'From concept and architecture to production deployment in weeks, not years, accelerating time-to-value.',
-    icon: 'Zap'
-  },
-  {
-    title: 'Custom AI Development',
-    description: 'Every organization is unique. We build tailored AI systems, custom fine-tuned models, and domain workflows.',
-    icon: 'Wrench'
-  },
-  {
-    title: 'Data Intelligence',
-    description: 'Unlock insights hidden deep inside your enterprise data warehouses, legacy files, and unstructured repositories.',
-    icon: 'Brain'
-  },
-  {
-    title: 'End-to-End Delivery',
-    description: 'Full lifecycle coverage: Consulting -> Architecture -> Development -> Deployment -> Managed AI Support.',
-    icon: 'Layers'
-  }
+// "Why choose VTAB Square" section
+export const WHO_WE_ARE =
+  'VTAB Square is an IT service provider with offices in Coimbatore, India and Wausau, USA. One team covers data engineering and migration, Power BI reporting, AI application development and QA testing, so you do not have to manage several vendors.';
+
+// Counted from the live product catalogue. Update these when products are added.
+export const ACHIEVEMENTS = [
+  { value: '9', label: 'Power BI Dashboards Delivered' },
+  { value: '4', label: 'Data & BI Migration Accelerators' },
+  { value: '3', label: 'AI Agents for IT Support, Marketing & Hiring' }
 ];
 
-export const IMPACT_NUMBERS = [
-  { label: 'AI Products', value: '8+', description: 'Production-ready solutions', suffix: '' },
-  { label: 'Automation Modules', value: '25+', description: 'Plug & play AI modules', suffix: '' },
-  { label: 'Business Processes Automated', value: '100+', description: 'Across global enterprises', suffix: '' },
-  { label: 'Reduction in Manual Effort', value: '95%', description: 'Measured operational savings', suffix: '' },
-  { label: 'AI Availability', value: '24/7', description: 'Autonomous uptime guard', suffix: '' }
+export const REASONS = [
+  {
+    title: 'See It Before You Decide',
+    description: 'Several of our products have a live, working demo on this website. Open one, try it, and judge for yourself.'
+  },
+  {
+    title: 'Built Around Your Business',
+    description: 'We start from your own data sources and the KPIs your team needs, then design the data model, report or application to fit.'
+  },
+  {
+    title: 'Results You Can Check',
+    description: 'When we migrate your data or reports, we reconcile row counts, checksums and KPI totals against the original, so you can see that they match.'
+  }
 ];
 
 export const CAREER_ROLES: CareerRole[] = [
@@ -528,7 +513,7 @@ export const CAREER_ROLES: CareerRole[] = [
     type: 'Full-time',
     experience: '5+ Years',
     description: 'Architect next-generation AI-powered Power BI reporting solutions, automated migration pipelines, and enterprise data models.',
-    requirements: ['Deep DAX, Power Query, and M scripting mastery', 'Python data science stack (Pandas, PySpark, NumPy)', 'Experience with Qlik Sense to Power BI migrations', 'Enterprise Azure Synapse / Snowflake data warehousing']
+    requirements: ['Deep DAX, Power Query, and M scripting mastery', 'Python data science stack (Pandas, PySpark, NumPy)', 'Experience with QlikView to Power BI migrations', 'Enterprise Azure Synapse / Snowflake data warehousing']
   },
   {
     id: 'fullstack-ai-developer',

@@ -41,7 +41,7 @@ interface ChatMessage {
 
 const SUGGESTED_QUESTIONS = [
   "What AI products do you offer?",
-  "How does Qlik to Power BI migration work?",
+  "How does QlikView to Power BI migration work?",
   "What are Autonomous AI Employees?",
   "Tell me about FaceAuth enterprise liveness",
   "Can I test the AI Sandbox with custom data?",
@@ -64,7 +64,7 @@ export const AiChatBot: React.FC<AiChatBotProps> = ({
     {
       id: 'welcome-1',
       sender: 'bot',
-      text: "👋 Hello! I am the **VTab AI Knowledge & Solutions Assistant**.\n\nI can help you explore our enterprise AI products, automated data migration tools, FaceAuth biometrics, or schedule a live demo. What would you like to build today?",
+      text: "👋 Hello! I am the **VTAB AI Knowledge & Solutions Assistant**.\n\nI can help you explore our enterprise AI products, automated data migration tools, FaceAuth biometrics, or schedule a live demo. What would you like to build today?",
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       actionButtons: [
         { label: '🚀 Explore All 8 Products', actionType: 'navigate', payload: 'products' },
@@ -94,10 +94,10 @@ export const AiChatBot: React.FC<AiChatBotProps> = ({
     if (q.includes('qlik') || q.includes('power bi') || q.includes('migration') || q.includes('convert')) {
       const qlikProd = PRODUCTS_DATA.find(p => p.id === 'qlik-to-powerbi-migration');
       return {
-        text: "🔄 **Qlik to Power BI Automated Migration Engine**\n\nOur platform automatically parses Qlik Sense & QlikView set analysis formulas, variables, and data models directly into Microsoft Power BI DAX code with **99.4% precision**.\n\nKey Highlights:\n• Converts 1,000+ calculations in minutes\n• Preserves exact data relationships & security filters\n• Cuts manual rewrite timeline by up to 80%",
+        text: "🔄 **QlikView to Power BI Automated Migration Engine**\n\nOur platform automatically parses QlikView set analysis formulas, variables, and data models directly into Microsoft Power BI DAX code with **99.4% precision**.\n\nKey Highlights:\n• Converts 1,000+ calculations in minutes\n• Preserves exact data relationships & security filters\n• Cuts manual rewrite timeline by up to 80%",
         actionButtons: [
-          { label: '🔍 View Qlik Specs', actionType: 'product' as const, payload: 'qlik-to-powerbi-migration' },
-          { label: '📅 Book Migration Demo', actionType: 'demo' as const, payload: 'Qlik to Power BI Migration' }
+          { label: '🔍 View QlikView Specs', actionType: 'product' as const, payload: 'qlik-to-powerbi-migration' },
+          { label: '📅 Book Migration Demo', actionType: 'demo' as const, payload: 'QlikView to Power BI Migration' }
         ]
       };
     }
@@ -139,7 +139,7 @@ export const AiChatBot: React.FC<AiChatBotProps> = ({
     // Sandbox or Test Data
     if (q.includes('sandbox') || q.includes('test') || q.includes('excel') || q.includes('csv') || q.includes('try')) {
       return {
-        text: "⚡ **Interactive AI Sandbox**\n\nOur sandbox allows you to test natural language DAX queries, upload CSV datasets, simulate automated Qlik syntax conversion, or run CAD blueprint parsing in real-time right in your browser!",
+        text: "⚡ **Interactive AI Sandbox**\n\nOur sandbox allows you to test natural language DAX queries, upload CSV datasets, simulate automated QlikView syntax conversion, or run CAD blueprint parsing in real-time right in your browser!",
         actionButtons: [
           { label: '⚡ Launch Interactive Sandbox', actionType: 'sandbox' as const }
         ]
@@ -149,7 +149,7 @@ export const AiChatBot: React.FC<AiChatBotProps> = ({
     // Products list or general inquiry
     if (q.includes('product') || q.includes('offer') || q.includes('solution') || q.includes('what do you do') || q.includes('service')) {
       return {
-        text: "✨ **VTab Square AI Product Suite (8 Live Systems)**:\n\n1. **AI Reporting Platform**: NL to DAX & Power BI reports\n2. **Qlik ➔ Power BI**: Automated code translation\n3. **GBTI Smart Home Builder**: AI CAD blueprint vision\n4. **BuildSmart Estimator**: Automated BoQ cost estimation\n5. **FaceAuth Enterprise**: 3D Liveness biometric verification\n6. **Packaging Optimizer**: 3D Spatial freight bin packing\n7. **AI L1 Support Agent**: Autonomous ServiceNow/Okta ticketing\n8. **Postgres ➔ SQL Server**: Low-downtime DB migration",
+        text: "✨ **VTAB Square AI Product Suite (8 Live Systems)**:\n\n1. **AI Reporting Platform**: NL to DAX & Power BI reports\n2. **QlikView ➔ Power BI**: Automated code translation\n3. **GBTI Smart Home Builder**: AI CAD blueprint vision\n4. **BuildSmart Estimator**: Automated BoQ cost estimation\n5. **FaceAuth Enterprise**: 3D Liveness biometric verification\n6. **Packaging Optimizer**: 3D Spatial freight bin packing\n7. **AI L1 Support Agent**: Autonomous ServiceNow/Okta ticketing\n8. **Postgres ➔ SQL Server**: Low-downtime DB migration",
         actionButtons: [
           { label: '🚀 Explore All Products', actionType: 'navigate' as const, payload: 'products' },
           { label: '📅 Schedule Demo', actionType: 'demo' as const, payload: 'Product Suite Overview' }
@@ -256,7 +256,7 @@ export const AiChatBot: React.FC<AiChatBotProps> = ({
 
               <div>
                 <div className="flex items-center gap-1.5">
-                  <h4 className="text-xs font-bold leading-tight">VTab AI Assistant</h4>
+                  <h4 className="text-xs font-bold leading-tight">VTAB AI Assistant</h4>
                   <span className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-cyan-500/10 text-cyan-500 border border-cyan-500/20">
                     Active
                   </span>
@@ -296,7 +296,7 @@ export const AiChatBot: React.FC<AiChatBotProps> = ({
                     className={`flex flex-col ${msg.sender === 'user' ? 'items-end' : 'items-start'}`}
                   >
                     <div className="flex items-center gap-1 mb-1 text-[10px] text-slate-400 px-1">
-                      <span>{msg.sender === 'user' ? 'You' : 'VTab AI'}</span>
+                      <span>{msg.sender === 'user' ? 'You' : 'VTAB AI'}</span>
                       <span>•</span>
                       <span>{msg.timestamp}</span>
                     </div>
@@ -339,7 +339,7 @@ export const AiChatBot: React.FC<AiChatBotProps> = ({
                 {isTyping && (
                   <div className="flex items-center gap-2 text-slate-400 text-xs p-2">
                     <Bot className="w-4 h-4 text-blue-400 animate-spin" />
-                    <span className="font-mono text-[11px]">VTab AI is synthesizing response...</span>
+                    <span className="font-mono text-[11px]">VTAB AI is synthesizing response...</span>
                   </div>
                 )}
 
@@ -375,7 +375,7 @@ export const AiChatBot: React.FC<AiChatBotProps> = ({
                   value={inputQuery}
                   onChange={(e) => setInputQuery(e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && handleSendMessage()}
-                  placeholder="Ask about DAX, Qlik, FaceAuth, AI Employees..."
+                  placeholder="Ask about DAX, QlikView, FaceAuth, AI Employees..."
                   className={`flex-1 px-3 py-2 rounded-xl text-xs outline-none transition-all ${
                     isLightMode
                       ? 'bg-slate-100 text-slate-900 placeholder:text-slate-400 border border-slate-200 focus:border-blue-500'
@@ -410,7 +410,7 @@ export const AiChatBot: React.FC<AiChatBotProps> = ({
               ? 'bg-gradient-to-tr from-blue-600 via-indigo-600 to-cyan-500 text-white border-2 border-white shadow-xl shadow-blue-600/30'
               : 'bg-gradient-to-tr from-blue-600 via-indigo-600 to-purple-600 text-white border-2 border-blue-400/40 shadow-blue-500/40'
         }`}
-        title="Open VTab AI Assistant"
+        title="Open VTAB AI Assistant"
         id="ai-bot-launcher-btn"
       >
         <div className="relative flex items-center justify-center">

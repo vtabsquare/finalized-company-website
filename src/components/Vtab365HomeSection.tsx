@@ -9,20 +9,10 @@ import {
 } from 'lucide-react';
 import { ScrollReveal } from './animations/ScrollReveal';
 import { getVtab365DemoUrl } from './Vtab365DetailPage';
+import { Vtab365EmbedTheme, withVtab365EmbedTheme } from '../utils/vtab365Theme';
 
 interface Vtab365HomeSectionProps {
   isLightMode?: boolean;
-}
-
-function withEmbedTheme(url: string, theme: 'dark' | 'light'): string {
-  try {
-    const parsed = new URL(url);
-    parsed.searchParams.set('theme', theme);
-    return parsed.toString();
-  } catch {
-    const cleaned = url.replace(/([?&])theme=[^&]*(&|$)/i, (_, p1, p2) => (p2 ? p1 : '')).replace(/[?&]$/, '');
-    return `${cleaned}${cleaned.includes('?') ? '&' : '?'}theme=${theme}`;
-  }
 }
 
 export const Vtab365HomeSection: React.FC<Vtab365HomeSectionProps> = ({
@@ -30,8 +20,8 @@ export const Vtab365HomeSection: React.FC<Vtab365HomeSectionProps> = ({
 }) => {
   const [iframeLoading, setIframeLoading] = useState(true);
   const [iframeKey, setIframeKey] = useState(0);
-  const [embedTheme, setEmbedTheme] = useState<'dark' | 'light'>('dark');
-  const embedUrl = withEmbedTheme(getVtab365DemoUrl(), embedTheme);
+  const [embedTheme, setEmbedTheme] = useState<Vtab365EmbedTheme>('dark');
+  const embedUrl = withVtab365EmbedTheme(getVtab365DemoUrl(), embedTheme);
 
   return (
     <section id="interactive-sandbox" className="relative py-20 lg:py-28 bg-[#020716] border-t border-b border-white/10 overflow-hidden">
@@ -120,7 +110,7 @@ export const Vtab365HomeSection: React.FC<Vtab365HomeSectionProps> = ({
                 <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-cyan-300 shadow-[0_0_8px_rgba(103,232,249,1)]" />
               </span>
               <Sparkles className="w-4 h-4 text-cyan-300 animate-pulse" />
-              <span>Vtab 365 • Unified Office Ecosystem</span>
+              <span>Try VTAB 365</span>
             </div>
 
             <h2 className="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight leading-[1.08]">
@@ -150,7 +140,7 @@ export const Vtab365HomeSection: React.FC<Vtab365HomeSectionProps> = ({
             </h2>
 
             <p className="text-sm sm:text-base lg:text-lg text-slate-300/90 max-w-2xl mx-auto font-medium tracking-wide">
-              Launch, govern, and experience every mission-critical application from one intelligent command plane.
+              Our office suite puts your company tools behind one sign-in. This is a working preview, so go ahead and explore it.
             </p>
 
             {/* Luminous Energy Conduit Connecting Header to Live Portal */}

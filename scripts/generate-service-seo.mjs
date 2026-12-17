@@ -14,7 +14,7 @@ const pages = [
   {
     slug:'power-bi-consulting-services',
     title:'Power BI Consulting & Migration Services | VTAB Square',
-    description:'Power BI consulting for semantic models, DAX, Power Query, dashboards, paginated reports, Qlik migration, optimization and governance.',
+    description:'Power BI consulting for semantic models, DAX, Power Query, dashboards, paginated reports, QlikView migration, optimization and governance.',
     heading:'Power BI Consulting & Migration Services',
     intro:'Design, modernize and govern Power BI solutions with semantic models, DAX, Power Query, report engineering, migration support and performance-focused delivery.',
     sections:['Power BI architecture and development','BI platform migration','Optimization and governance'],
@@ -101,7 +101,7 @@ const sitePages = [
     intro: 'Explore VTAB Square software concepts and demonstrations spanning AI reporting, data migration, automation and application engineering.',
     sections: [
       ['AI reporting', 'Learn about the AI Reporting Platform and enterprise analytics experiences.', '/architecture/ai-reporting-platform'],
-      ['Reporting migration', 'Explore Qlik to Power BI migration workflows and conversion approaches.', '/architecture/qlik-to-powerbi-migration'],
+      ['Reporting migration', 'Explore QlikView to Power BI migration workflows and conversion approaches.', '/architecture/qlik-to-powerbi-migration'],
       ['Enterprise AI applications', 'Discuss an AI application use case and its integration requirements.', '/ai-application-development/'],
     ],
   },
@@ -155,14 +155,14 @@ const sitePages = [
   },
   {
     path: 'architecture/qlik-to-powerbi-migration',
-    title: 'Qlik to Power BI Migration | VTAB Square AI Products',
-    description: 'Explore VTAB Square Qlik to Power BI migration approach for expressions, data models, DAX measures and reporting validation.',
-    heading: 'Qlik to Power BI Migration',
-    intro: 'Explore a structured approach to converting Qlik reporting logic and data models into Power BI while validating measures and business outputs.',
+    title: 'QlikView to Power BI Migration | VTAB Square AI Products',
+    description: 'Explore VTAB Square QlikView to Power BI migration approach for expressions, data models, DAX measures and reporting validation.',
+    heading: 'QlikView to Power BI Migration',
+    intro: 'Explore a structured approach to converting QlikView reporting logic and data models into Power BI while validating measures and business outputs.',
     sections: [
-      ['Migration discovery', 'Inventory Qlik reports, expressions, data sources and business dependencies.', '/power-bi-consulting-services/'],
+      ['Migration discovery', 'Inventory QlikView reports, expressions, data sources and business dependencies.', '/power-bi-consulting-services/'],
       ['Conversion and validation', 'Review data models, DAX measures, visuals and business reconciliation.', '/power-bi-consulting-services/'],
-      ['Discuss your migration', 'Contact VTAB Square about Qlik to Power BI modernization.', '/contact'],
+      ['Discuss your migration', 'Contact VTAB Square about QlikView to Power BI modernization.', '/contact'],
     ],
   },
 ];

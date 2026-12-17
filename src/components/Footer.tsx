@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { Bot, Mail, Check, ArrowRight, Shield, Globe, Loader2, MapPin, Phone, ArrowUp, Facebook, Instagram, Linkedin, Youtube, MessageCircle } from 'lucide-react';
+import { Mail, Check, ArrowRight, Shield, Globe, Loader2, MapPin, Phone, ArrowUp, Facebook, Instagram, Linkedin, Youtube, MessageCircle } from 'lucide-react';
 import { NavTab, Product } from '../types';
-import { PRODUCTS_DATA } from '../data/contentData';
+import { SITE_PRODUCTS } from '../data/plainSummaries';
 import { sendSubscribeEmail } from '../lib/brevoService';
 import { supabaseService } from '../lib/supabaseClient';
 import { trackBusinessEvent } from '../lib/analyticsService';
@@ -20,7 +20,7 @@ export const Footer: React.FC<FooterProps> = ({ setActiveTab, onOpenDemoModal, o
 
   const handlePortfolioClick = (id: string) => {
     if (onSelectProduct) {
-      const prod = PRODUCTS_DATA.find(p => p.id === id);
+      const prod = SITE_PRODUCTS.find(p => p.id === id);
       if (prod) {
         onSelectProduct(prod);
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -68,19 +68,15 @@ export const Footer: React.FC<FooterProps> = ({ setActiveTab, onOpenDemoModal, o
           {/* Brand Info */}
           <div className="lg:col-span-2 space-y-4">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-600 to-purple-600 p-[1px]">
-                <div className="w-full h-full bg-slate-950 rounded-[11px] flex items-center justify-center">
-                  <Bot className="w-5 h-5 text-blue-400" />
-                </div>
-              </div>
+              <img src="/logo.png" alt="" className="w-10 h-10 object-contain" />
               <div className="flex flex-col">
-                <span className={`text-lg font-bold tracking-tight ${isLightMode ? 'text-slate-900' : 'text-white'}`}>VTab Square</span>
-                <span className={`text-[10px] font-semibold uppercase tracking-wider ${isLightMode ? 'text-blue-600' : 'text-cyan-400'}`}>AI Innovation Company</span>
+                <span className={`text-lg font-bold tracking-tight ${isLightMode ? 'text-slate-900' : 'text-white'}`}>VTAB Square</span>
+                <span className={`text-[10px] font-semibold uppercase tracking-wider ${isLightMode ? 'text-blue-600' : 'text-cyan-400'}`}>IT Service Provider</span>
               </div>
             </div>
 
             <p className={`text-xs leading-relaxed max-w-sm ${isLightMode ? 'text-slate-600' : 'text-slate-400'}`}>
-              Building next-generation AI applications, autonomous agents, and enterprise BI platforms that automate operations and redefine business productivity.
+              Data & BI migration, Power BI reporting, AI agents, business applications, and QA testing with root-cause analysis, from one team.
             </p>
 
             <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 pt-2">
@@ -117,21 +113,21 @@ export const Footer: React.FC<FooterProps> = ({ setActiveTab, onOpenDemoModal, o
 
           {/* Nav Column 1 */}
           <div className="space-y-3">
-            <h4 className={`text-xs font-bold uppercase tracking-wider ${isLightMode ? 'text-slate-900' : 'text-white'}`}>AI Portfolio</h4>
+            <h4 className={`text-xs font-bold uppercase tracking-wider ${isLightMode ? 'text-slate-900' : 'text-white'}`}>Products</h4>
             <ul className="space-y-2">
               <li>
                 <button onClick={() => handlePortfolioClick('ai-reporting-platform')} className="hover:text-blue-400 transition-colors cursor-pointer text-left">
-                  AI Reporting Platform
+                  VTAB Reporting Platform
                 </button>
               </li>
               <li>
                 <button onClick={() => handlePortfolioClick('qlik-to-powerbi-migration')} className="hover:text-blue-400 transition-colors cursor-pointer text-left">
-                  Qlik to Power BI Migration
+                  QlikView to Power BI Migration
                 </button>
               </li>
               <li>
-                <button onClick={() => handlePortfolioClick('gbti-smart-home-builder')} className="hover:text-blue-400 transition-colors cursor-pointer text-left">
-                  GBTI Smart Home Builder
+                <button onClick={() => handlePortfolioClick('smart-invoice-management-system')} className="hover:text-blue-400 transition-colors cursor-pointer text-left">
+                  Invoice Flow
                 </button>
               </li>
               <li>
@@ -141,7 +137,7 @@ export const Footer: React.FC<FooterProps> = ({ setActiveTab, onOpenDemoModal, o
               </li>
               <li>
                 <button onClick={() => handlePortfolioClick('faceauth')} className="hover:text-blue-400 transition-colors cursor-pointer text-left">
-                  FaceAuth Biometrics
+                  FaceAuth Enterprise
                 </button>
               </li>
             </ul>
@@ -149,19 +145,19 @@ export const Footer: React.FC<FooterProps> = ({ setActiveTab, onOpenDemoModal, o
 
           {/* Nav Column 2 */}
           <div className="space-y-3">
-            <h4 className={`text-xs font-bold uppercase tracking-wider ${isLightMode ? 'text-slate-900' : 'text-white'}`}>Company & Lab</h4>
+            <h4 className={`text-xs font-bold uppercase tracking-wider ${isLightMode ? 'text-slate-900' : 'text-white'}`}>Company</h4>
             <ul className="space-y-2">
               <li><a href="/sql-server-to-databricks-migration/" className="hover:text-blue-400 transition-colors">SQL Server to Databricks</a></li>
               <li><a href="/power-bi-consulting-services/" className="hover:text-blue-400 transition-colors">Power BI Consulting</a></li>
               <li><a href="/ai-application-development/" className="hover:text-blue-400 transition-colors">AI Application Development</a></li>
               <li>
                 <button onClick={() => setActiveTab('about')} className="hover:text-blue-400 transition-colors cursor-pointer">
-                  About Us & Vision
+                  About Us
                 </button>
               </li>
               <li>
                 <button onClick={() => setActiveTab('solutions')} className="hover:text-blue-400 transition-colors cursor-pointer">
-                  Enterprise Solutions
+                  Services
                 </button>
               </li>
               <li>
@@ -171,26 +167,10 @@ export const Footer: React.FC<FooterProps> = ({ setActiveTab, onOpenDemoModal, o
               </li>
               <li>
                 <button onClick={() => { trackBusinessEvent('contact_click'); setActiveTab('contact'); }} className="hover:text-blue-400 transition-colors cursor-pointer">
-                  Contact AI Experts
+                  Contact
                 </button>
               </li>
             </ul>
-          </div>
-
-          {/* Staff tools: links to a separately authenticated application. */}
-          <div className="space-y-3">
-            <h4 className={`text-xs font-bold uppercase tracking-wider ${isLightMode ? 'text-slate-900' : 'text-white'}`}>Staff Access</h4>
-            <a
-              href="https://leads.vtabsquare.com/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 hover:text-blue-400 transition-colors"
-              aria-label="Open VTAB Lead Management Dashboard (staff login required)"
-            >
-              <Shield className="w-3.5 h-3.5" />
-              Lead Management Dashboard
-            </a>
-            <p className="text-[11px]">Authorized team members only. Sign in to view enquiries and follow-ups.</p>
           </div>
 
           {/* Contact Column */}
@@ -218,9 +198,9 @@ export const Footer: React.FC<FooterProps> = ({ setActiveTab, onOpenDemoModal, o
 
           {/* Newsletter Column */}
           <div className="space-y-3">
-            <h4 className={`text-xs font-bold uppercase tracking-wider ${isLightMode ? 'text-slate-900' : 'text-white'}`}>AI Innovation Digest</h4>
+            <h4 className={`text-xs font-bold uppercase tracking-wider ${isLightMode ? 'text-slate-900' : 'text-white'}`}>Newsletter</h4>
             <p className={`text-xs ${isLightMode ? 'text-slate-600' : 'text-slate-400'}`}>
-              Receive bi-weekly technical insights on LLMs, Power BI migrations, and agentic workflows.
+              News about data, reporting and business software.
             </p>
 
             <form onSubmit={handleSubscribe} className="space-y-2">
@@ -264,8 +244,10 @@ export const Footer: React.FC<FooterProps> = ({ setActiveTab, onOpenDemoModal, o
 
         {/* Bottom Bar */}
         <div className={`pt-8 border-t flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] ${isLightMode ? 'border-slate-300 text-slate-500' : 'border-slate-900 text-slate-500'}`}>
-          <p>© {new Date().getFullYear()} VTab Square. All rights reserved. Building Practical AI for the Enterprise.</p>
+          <p>© {new Date().getFullYear()} VTAB Square. All rights reserved.</p>
           <div className="flex flex-wrap items-center justify-center sm:justify-start gap-4 sm:gap-6">
+            {/* Separately authenticated application for staff. */}
+            <a href="https://leads.vtabsquare.com/" target="_blank" rel="noopener noreferrer" className="hover:text-blue-500">Staff Login</a>
             <a href="#privacy" className="hover:text-slate-300">Privacy Policy</a>
             <a href="#terms" className="hover:text-slate-300">Terms of Service</a>
             <a href="#security" className="hover:text-slate-300">Security Architecture</a>

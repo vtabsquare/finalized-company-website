@@ -97,13 +97,13 @@ export const IndustrialIoTSection: React.FC<IndustrialIoTSectionProps> = ({
               <span>{data?.header_badge || 'Industrial IoT & Edge AI'}</span>
             </div>
             <h2 id="industrial-iot-heading" className={`text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl ${heading}`}>
-              {data?.header_title || 'AI-powered IoT for '}{' '}
+              {data?.header_title || 'AI-Powered IoT for '}{' '}
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-blue-400 to-emerald-400">
                 {data?.header_highlight || 'real-time operations'}
               </span>
             </h2>
             <p className={`mx-auto mt-6 max-w-3xl text-base leading-relaxed sm:text-lg ${copy}`}>
-              {data?.header_description || 'VTab Square engineers intelligent IoT applications that connect physical infrastructure with AI—helping industrial teams monitor health, identify risks, and act on live operational signals.'}
+              {data?.header_description || 'VTAB Square engineers intelligent IoT applications that connect physical infrastructure with AI—helping industrial teams monitor health, identify risks, and act on live operational signals.'}
             </p>
           </div>
         </ScrollReveal>

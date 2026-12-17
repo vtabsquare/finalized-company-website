@@ -61,7 +61,7 @@ export const Vtab365DetailPage: React.FC<Vtab365DetailPageProps> = ({
       <LiveApplicationSandbox
         embedUrl={resolvedUrl}
         productTitle="Vtab 365 Office Suite"
-        subtitle="Pre-authenticated Pilot Workspace (demo@vtaboffice365.com). Click any integrated application below—such as Reporting Tool, FaceAuth / OfficeHub 360, Postgres to SQL Server, or Qlik to Power BI—to open its interactive showcase directly."
+        subtitle="Pre-authenticated Pilot Workspace (demo@vtaboffice365.com). Click any integrated application below—such as Reporting Tool, FaceAuth / OfficeHub 360, Postgres to SQL Server, or QlikView to Power BI—to open its interactive showcase directly."
         themeColor="blue"
         isLightMode={isLightMode}
       />

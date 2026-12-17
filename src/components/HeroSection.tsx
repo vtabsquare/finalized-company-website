@@ -1,18 +1,16 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { motion } from 'motion/react';
-import { Zap, ArrowRight, Layers, User, ShieldCheck, BarChart2, Triangle, Cloud, Volume2, VolumeX, Database, Gauge, Bot } from 'lucide-react';
+import { Zap, ArrowRight, Layers, User, ShieldCheck, Volume2, VolumeX, Database, Gauge, Bot } from 'lucide-react';
 import { useIsMobile } from '../hooks/useIsMobile';
 import TypewriterHeadline from './TypewriterHeadline';
 import { Product } from '../types';
-import { PRODUCTS_DATA } from '../data/contentData';
+import { SITE_PRODUCTS } from '../data/plainSummaries';
 import { ReportingAnnouncementBanner } from './ReportingAnnouncementBanner';
 import { isSupabaseConfigured, supabase } from '../lib/supabaseClient';
 import { formatSupabaseProduct } from '../hooks/useProjects';
 
 interface HeroSectionProps {
-  onExploreProducts: () => void;
+  onExploreServices: () => void;
   onScheduleDemo: (interest?: string) => void;
-  onOpenSandbox: () => void;
   onSelectProduct?: (product: Product) => void;
   products?: Product[];
   isLightMode?: boolean;
@@ -29,16 +27,16 @@ interface Headline {
 
 const HEADLINES: Headline[] = [
   {
-    lines: ['Engineering the Future with', 'Artificial Intelligence'],
-    gradientWords: ['Future', 'Artificial', 'Intelligence'],
+    lines: ['Your IT Partner for', 'Data, Reports & Software'],
+    gradientWords: ['Data', 'Reports', 'Software'],
   },
   {
-    lines: ['Building AI That Solves', 'Real Business Problems'],
-    gradientWords: ['AI', 'Real', 'Business', 'Problems'],
+    lines: ['Turning Your Data into', 'Clear Decisions'],
+    gradientWords: ['Clear', 'Decisions'],
   },
   {
-    lines: ['From Ideas to', 'Intelligent Applications'],
-    gradientWords: ['Intelligent', 'Applications'],
+    lines: ['AI That Takes Routine', 'Work Off Your Team'],
+    gradientWords: ['Work', 'Off', 'Your', 'Team'],
   },
 ];
 
@@ -48,15 +46,7 @@ const STATS = [
   { icon: ShieldCheck, value: 24, suffix: '/7', label: 'AI Availability & Support', color: 'emerald' as const },
 ];
 
-const TRUSTED_LOGOS = [
-  { id: 'qlik', label: 'Qlik', icon: <span className="text-xl font-black">Q</span> },
-  { id: 'powerbi', label: 'Power BI', icon: <BarChart2 className="w-5 h-5 text-yellow-400" /> },
-  { id: 'aws', label: 'aws', icon: null },
-  { id: 'azure', label: 'Azure', icon: <Triangle className="w-5 h-5 text-blue-400" /> },
-  { id: 'gcp', label: 'Google Cloud', icon: <Cloud className="w-5 h-5 text-red-400" /> },
-];
-
-const easeOut = [0.16, 1, 0.3, 1] as const;
+const TECHNOLOGIES = ['Power BI', 'SQL Server', 'Databricks', 'PostgreSQL', 'QlikView', 'Tableau'];
 
 function useCountUp(target: number, duration = 1800, start = false) {
   const [value, setValue] = useState(0);
@@ -125,12 +115,7 @@ function HeroStatCard({
   };
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={animate ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.7, delay: 0.85 + index * 0.12, ease: easeOut }}
-      className={`hero-stat-card ${colorMap[stat.color]} group`}
-    >
+    <div className={`fx-enter hero-stat-card ${colorMap[stat.color]} group`} style={{ animationDelay: `${0.5 + index * 0.1}s` }}>
       <div className="hero-stat-icon">
         <Icon className="w-5 h-5" />
       </div>
@@ -142,21 +127,20 @@ function HeroStatCard({
           {stat.label}
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 }
 
 export const HeroSection: React.FC<HeroSectionProps> = ({
-  onExploreProducts,
+  onExploreServices,
   onScheduleDemo,
-  onOpenSandbox,
   onSelectProduct,
   products,
   isLightMode = false,
   isBannerVisible = true,
   onDismissBanner,
 }) => {
-  const productCatalog = products && products.length > 0 ? products : PRODUCTS_DATA;
+  const productCatalog = products && products.length > 0 ? products : SITE_PRODUCTS;
 
   const handleSelectBannerProduct = async (productId: string) => {
     const normalizedTarget = productId.trim().toLowerCase();
@@ -216,7 +200,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
     video.muted = isMuted;
   }, [isMuted]);
 
-  // Handle scroll auto-mute and auto-unmute
+  // Mute the film when the visitor scrolls past it. Sound only starts when they ask for it.
   useEffect(() => {
     const handleScroll = () => {
       const video = videoRef.current;
@@ -226,20 +210,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       if (window.scrollY > window.innerHeight * 0.8 && !isMuted) {
         setIsMuted(true);
       } 
-      // Auto-unmute when scrolling back to the top
-      else if (window.scrollY < window.innerHeight * 0.4 && isMuted) {
-        setIsMuted(false);
-        video.muted = false;
-        
-        const playPromise = video.play();
-        if (playPromise !== undefined) {
-          playPromise.catch(() => {
-            // Browser still blocked it (e.g. no interaction yet)
-            setIsMuted(true);
-            video.muted = true;
-          });
-        }
-      }
     };
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
@@ -286,7 +256,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           <button
             type="button"
             onClick={() => setIsMuted(!isMuted)}
-            className="w-12 h-12 rounded-full bg-slate-900/80 hover:bg-slate-900 border border-white/20 backdrop-blur-md flex items-center justify-center text-white/90 hover:text-white transition-all duration-300 shadow-2xl cursor-pointer hover:scale-105 active:scale-95"
+            className="w-12 h-12 rounded-full bg-[#0f172a]/80 hover:bg-[#0f172a] border border-white/20 backdrop-blur-md flex items-center justify-center text-white/90 hover:text-white transition-all duration-300 shadow-2xl cursor-pointer hover:scale-105 active:scale-95"
             aria-label={isMuted ? 'Unmute video' : 'Mute video'}
             title={isMuted ? 'Unmute video sound' : 'Mute video sound'}
           >
@@ -366,45 +336,26 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       {/* Main Content Area */}
       <div className="relative z-10 flex-1 flex flex-col justify-center w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 pb-8 sm:pt-5 sm:pb-12 md:pt-6">
         <div className="w-full lg:w-[55%] space-y-6 sm:space-y-7 text-left">
-            <motion.div
-              initial={{ opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.15, ease: easeOut }}
-            >
+            <div className="fx-enter" style={{ animationDelay: '0.09s' }}>
               <div className="hero-badge inline-flex items-center gap-2.5 px-3.5 sm:px-4 py-1.5 rounded-full border border-blue-500/20 bg-blue-500/5 backdrop-blur-md">
                 <span className="hero-badge-dot bg-blue-400" />
                 <span className="text-[9px] sm:text-[10px] uppercase tracking-[0.24em] font-bold text-blue-100">
-                  Innovating Beyond Software
+                  IT Service Provider
                 </span>
               </div>
-            </motion.div>
+            </div>
 
-            <motion.div
-              initial={{ opacity: 0, y: 28 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.85, delay: 0.28, ease: easeOut }}
-              className="hero-headline-block"
-            >
+            <div className="fx-enter hero-headline-block" style={{ animationDelay: '0.17s' }}>
               <TypewriterHeadline headlines={HEADLINES} renderLineWords={renderLineWords} />
-            </motion.div>
+            </div>
 
-            <motion.p
-              initial={{ opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.42, ease: easeOut }}
-              className="text-[0.95rem] sm:text-base md:text-lg text-slate-300/90 max-w-md sm:max-w-xl leading-relaxed"
-            >
-              We build next-generation AI applications that automate work, accelerate decision-making, and transform businesses through intelligent software.
-            </motion.p>
+            <p className="fx-enter text-[0.95rem] sm:text-base md:text-lg text-slate-300/90 max-w-md sm:max-w-xl leading-relaxed" style={{ animationDelay: '0.25s' }}>
+              We migrate your data to modern cloud platforms such as Databricks, build Power BI reports your leadership can act on, and develop AI applications that take routine work off your team.
+            </p>
 
             {/* Mobile Video Container (shown only on small screens) */}
             {isMobile && (
-              <motion.div
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.8, delay: 0.48, ease: easeOut }}
-                className="w-full aspect-[16/10] sm:aspect-video rounded-2xl overflow-hidden border border-white/10 shadow-2xl relative my-6"
-              >
+              <div className="fx-enter w-full aspect-[16/10] sm:aspect-video rounded-2xl overflow-hidden border border-white/10 shadow-2xl relative my-6" style={{ animationDelay: '0.29s' }}>
                 <img 
                   src="/media/videos/company-overview-poster.jpg" 
                   className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ${
@@ -450,92 +401,71 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 >
                   {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
                 </button>
-              </motion.div>
+              </div>
             )}
 
-            <motion.div
-              initial={{ opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.55, ease: easeOut }}
-              className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 pt-2"
-            >
+            <div className="fx-enter flex flex-col sm:flex-row items-stretch sm:items-center gap-4 pt-2" style={{ animationDelay: '0.33s' }}>
               <button
-                onClick={onExploreProducts}
+                onClick={onExploreServices}
                 className="hero-btn-primary group w-full sm:w-auto justify-center"
-                id="hero-explore-products-btn"
+                id="hero-explore-services-btn"
               >
-                <span className="relative z-10 tracking-wide">Explore AI Accelerators</span>
+                <span className="relative z-10 tracking-wide">See Our Services</span>
                 <ArrowRight className="relative z-10 w-4 h-4 group-hover:translate-x-1 transition-transform duration-300" />
               </button>
 
               <button
-                onClick={() => onScheduleDemo()}
+                onClick={() => onScheduleDemo('General Inquiry')}
                 className="hero-btn-secondary group w-full sm:w-auto justify-center"
                 id="hero-schedule-demo-btn"
               >
                 <Zap className="w-4 h-4 text-amber-400 fill-amber-400/20 group-hover:scale-110 transition-transform duration-300" />
                 <span className="tracking-wide">Schedule a Demo</span>
               </button>
-            </motion.div>
+            </div>
 
-            <motion.div
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.68, ease: easeOut }}
-              className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-5"
-              aria-label="Popular VTAB Square services"
-            >
+            <div className="fx-enter grid grid-cols-1 sm:grid-cols-3 gap-3 pt-5" style={{ animationDelay: '0.41s' }} aria-label="Popular VTAB Square services">
               <a href="/sql-server-to-databricks-migration/" className="group rounded-xl border border-white/10 bg-white/[0.035] px-4 py-3 hover:border-blue-400/40 hover:bg-blue-500/[0.08] transition-all">
                 <Database className="w-4 h-4 text-blue-400 mb-2" />
                 <span className="block text-sm font-bold text-white">SQL Server → Databricks</span>
-                <span className="block text-[11px] text-slate-400 mt-1">Assessment, conversion & reconciliation</span>
+                <span className="block text-[11px] text-slate-400 mt-1">Lakehouse migration with full data reconciliation</span>
               </a>
               <a href="/power-bi-consulting-services/" className="group rounded-xl border border-white/10 bg-white/[0.035] px-4 py-3 hover:border-cyan-400/40 hover:bg-cyan-500/[0.08] transition-all">
                 <Gauge className="w-4 h-4 text-cyan-400 mb-2" />
                 <span className="block text-sm font-bold text-white">Power BI & Reporting</span>
-                <span className="block text-[11px] text-slate-400 mt-1">Modern BI, migration & optimization</span>
+                <span className="block text-[11px] text-slate-400 mt-1">Power BI dashboards for leadership teams</span>
               </a>
               <a href="/ai-application-development/" className="group rounded-xl border border-white/10 bg-white/[0.035] px-4 py-3 hover:border-violet-400/40 hover:bg-violet-500/[0.08] transition-all">
                 <Bot className="w-4 h-4 text-violet-400 mb-2" />
-                <span className="block text-sm font-bold text-white">Enterprise AI Applications</span>
-                <span className="block text-[11px] text-slate-400 mt-1">AI automation built around business workflows</span>
+                <span className="block text-sm font-bold text-white">AI Applications</span>
+                <span className="block text-[11px] text-slate-400 mt-1">AI agents that automate repetitive work</span>
               </a>
-            </motion.div>
+            </div>
 
-            <motion.div 
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 1, delay: 0.8 }}
-              className="grid grid-cols-1 min-[480px]:grid-cols-3 gap-3 sm:gap-4 pt-6 sm:pt-8 border-t border-white/5 mt-8"
-            >
+            <div className="fx-enter grid grid-cols-1 min-[480px]:grid-cols-3 gap-3 sm:gap-4 pt-6 sm:pt-8 border-t border-white/5 mt-8" style={{ animationDelay: '0.48s' }}>
               {STATS.map((stat, idx) => (
                 <HeroStatCard key={stat.label} stat={stat} index={idx} animate={statsVisible} />
               ))}
-            </motion.div>
+            </div>
           </div>
 
       </div>
 
       <div className="relative z-10 w-full pb-6 sm:pb-8 md:pb-10 mt-auto overflow-hidden border-t border-white/5 bg-black/20 pt-6">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-4">
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.8, delay: 1.1 }}
-            className="text-left text-[10px] sm:text-xs font-semibold text-slate-500 tracking-[0.18em] uppercase"
-          >
-            Trusted by forward-thinking teams worldwide
-          </motion.p>
+          <p className="fx-enter text-left text-[10px] sm:text-xs font-semibold text-slate-500 tracking-[0.18em] uppercase" style={{ animationDelay: '0.66s' }}>
+            Technologies we work with
+          </p>
         </div>
 
         <div className="hero-logo-marquee relative">
           <div className="hero-logo-track">
-            {[...TRUSTED_LOGOS, ...TRUSTED_LOGOS].map((logo, idx) => (
-              <div key={`${logo.id}-${idx}`} className="hero-logo-item opacity-60 hover:opacity-100 transition-opacity">
-                {logo.icon}
-                <span className={logo.id === 'aws' ? 'text-xl font-black tracking-tighter' : ''}>{logo.label}</span>
+            {/* Repeated so the row stays full while it scrolls. Only the first set is read aloud. */}
+            {[0, 1, 2, 3].flatMap(set => TECHNOLOGIES.map(name => (
+              <div key={`${name}-${set}`} aria-hidden={set > 0} className="hero-logo-item">
+                <span className="text-xl font-extrabold tracking-tight">{name}</span>
               </div>
-            ))}
+            )))}
           </div>
         </div>
       </div>

@@ -2,6 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { X, Calendar, CheckCircle2, Briefcase, Loader2 } from 'lucide-react';
 import { DemoFormState } from '../types';
 import { trackBusinessEvent } from '../lib/analyticsService';
+import { SERVICES } from '../data/services';
+
+const ENQUIRY_TOPICS = ['General Inquiry', ...SERVICES.map(service => service.name)];
 
 interface DemoModalProps {
   isOpen: boolean;
@@ -21,7 +24,7 @@ export const DemoModal: React.FC<DemoModalProps> = ({
     workEmail: '',
     companyName: '',
     teamSize: '10-50 Employees',
-    interestArea: initialInterest || 'AI Reporting Platform',
+    interestArea: initialInterest || 'General Inquiry',
     preferredDate: '',
     message: ''
   });
@@ -42,17 +45,17 @@ export const DemoModal: React.FC<DemoModalProps> = ({
     ? 'Request Reporting Studio Pricing'
     : isServicesEnquiry
       ? 'Request Reporting Studio Services'
-      : 'Schedule Executive Demo';
+      : 'Talk to Our Team';
   const enquiryButtonText = isPricingEnquiry
     ? 'Request Pricing'
     : isServicesEnquiry
       ? 'Request Services'
-      : 'Request Demo';
+      : 'Send Inquiry';
   const enquiryDescription = isPricingEnquiry
     ? 'Tell us about your licensing needs and we will prepare a quotation.'
     : isServicesEnquiry
       ? 'Tell us about your implementation, training or AMC requirements.'
-      : 'Enter your institutional information below.';
+      : 'Leave your details and we will get back to you.';
 
   if (!isOpen) return null;
 
@@ -82,7 +85,7 @@ export const DemoModal: React.FC<DemoModalProps> = ({
               ].join('\n');
             }
           }
-        } catch { /* Invalid or unavailable saved estimate: submit the enquiry without it. */ }
+        } catch { /* Invalid or unavailable saved estimate: submit the inquiry without it. */ }
       }
       const response = await fetch('/api/enquiry', {
         method: 'POST',
@@ -200,17 +203,12 @@ export const DemoModal: React.FC<DemoModalProps> = ({
                     className="w-full bg-transparent border border-slate-200 dark:border-slate-700/80 rounded-xl px-4 py-3 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-600/30 dark:focus:ring-teal-500/30 focus:border-teal-600 dark:focus:border-teal-500 transition-all shadow-sm appearance-none cursor-pointer"
                     style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2364748b'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E")`, backgroundPosition: 'right 1rem center', backgroundRepeat: 'no-repeat', backgroundSize: '1.2em' }}
                   >
-                    {initialInterest && !['AI Reporting Platform', 'Qlik to Power BI Migration', 'AI Employees & Agents', 'GBTI Smart Home Builder', 'BuildSmart Estimator', 'FaceAuth Biometrics', 'PostgreSQL / SQL Server Migration', 'Custom AI Development'].includes(initialInterest) && (
-                      <option className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white" value={initialInterest}>{initialInterest}</option>
+                    {!ENQUIRY_TOPICS.includes(form.interestArea) && (
+                      <option className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white" value={form.interestArea}>{form.interestArea}</option>
                     )}
-                    <option className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">AI Reporting Platform</option>
-                    <option className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">Qlik to Power BI Migration</option>
-                    <option className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">AI Employees & Agents</option>
-                    <option className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">GBTI Smart Home Builder</option>
-                    <option className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">BuildSmart Estimator</option>
-                    <option className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">FaceAuth Biometrics</option>
-                    <option className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">PostgreSQL / SQL Server Migration</option>
-                    <option className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">Custom AI Development</option>
+                    {ENQUIRY_TOPICS.map(topic => (
+                      <option key={topic} className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">{topic}</option>
+                    ))}
                   </select>
                 </div>
 
@@ -269,7 +267,7 @@ export const DemoModal: React.FC<DemoModalProps> = ({
               </div>
 
               <div className="bg-slate-50 dark:bg-slate-900/50 rounded-xl p-5 border border-slate-200 dark:border-slate-800 text-left text-sm space-y-2 text-slate-600 dark:text-slate-400 max-w-md mx-auto shadow-sm">
-                <p>Your enquiry was delivered successfully.</p>
+                <p>Your inquiry was delivered successfully.</p>
                 <p>We will contact you at <span className="text-slate-900 dark:text-white font-medium">{form.workEmail}</span> to arrange the next step.</p>
               </div>
             </div>

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { isSupabaseConfigured, supabase } from '../lib/supabaseClient';
 import { Product } from '../types';
 import { PRODUCTS_DATA } from '../data/contentData';
+import { applySiteCopy } from '../data/plainSummaries';
 import { getValidImageUrl } from '../utils/imageFallback';
 
 export function formatSupabaseProduct(item: any): Product {
@@ -33,7 +34,7 @@ export function formatSupabaseProduct(item: any): Product {
     detailContent.embedUrl = embedUrl;
   }
 
-  return {
+  return applySiteCopy({
     id: item.id,
     title: item.title,
     shortDescription: item.short_description || item.shortDescription || '',
@@ -50,7 +51,7 @@ export function formatSupabaseProduct(item: any): Product {
     embedUrl,
     demoSnippet,
     detailContent
-  };
+  });
 }
 
 export function useProjects() {
@@ -78,6 +79,7 @@ export function useProjects() {
           imageUrl: getValidImageUrl(p.imageUrl, p.category, p.title, p.id)
         };
       })
+      .map(applySiteCopy)
   );
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);

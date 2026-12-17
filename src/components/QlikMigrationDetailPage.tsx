@@ -31,7 +31,7 @@ export const QlikMigrationDetailPage: React.FC<QlikMigrationDetailPageProps> = (
 }) => {
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
-    document.title = 'Qlik to Power BI Migration | VTAB Migration Suite';
+    document.title = 'QlikView to Power BI Migration | VTAB Migration Suite';
   }, []);
 
   const scrollToCapabilities = () => {

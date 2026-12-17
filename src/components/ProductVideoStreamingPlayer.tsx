@@ -120,8 +120,10 @@ export const ProductVideoStreamingPlayer: React.FC<ProductVideoStreamingPlayerPr
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
   const [isBuffered, setIsBuffered] = useState(false);
+  const [videoFailed, setVideoFailed] = useState(false);
   const [duration, setDuration] = useState(0);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const iframeRef = useRef<HTMLIFrameElement>(null);
   const progressRef = useRef<HTMLDivElement>(null);
   const timecodeRef = useRef<HTMLSpanElement>(null);
   const rafRef = useRef<number>();
@@ -167,9 +169,10 @@ export const ProductVideoStreamingPlayer: React.FC<ProductVideoStreamingPlayerPr
     return () => observer.disconnect();
   }, [isActive]);
 
-  // Reset buffered state whenever the video source changes (slide switch)
+  // Reset buffered & error state whenever the video source changes (slide switch)
   useEffect(() => {
     setIsBuffered(false);
+    setVideoFailed(false);
   }, [productId, videoUrl]);
 
   // Play/pause based on isActive prop
@@ -260,9 +263,49 @@ export const ProductVideoStreamingPlayer: React.FC<ProductVideoStreamingPlayerPr
   };
 
   const videoSource = getVideoForProduct(productId, productTitle, videoUrl);
+  const isYt = Boolean(videoSource && isYouTubeUrl(videoSource));
 
-  // If there is no dedicated video for this application, display the high-res crisp media poster without video player HUD
-  if (!videoSource) {
+  // Listen to YouTube IFrame API events so unavailable/removed videos fall back to the background image
+  useEffect(() => {
+    if (!isYt || videoFailed) return;
+
+    const handleMessage = (event: MessageEvent) => {
+      if (event.source !== iframeRef.current?.contentWindow) return;
+      if (typeof event.data !== 'string') return;
+      try {
+        const msg = JSON.parse(event.data);
+        if (msg.event === 'onError' || msg.info?.videoData?.errorCode) {
+          setVideoFailed(true);
+          setIsBuffered(false);
+          setIsPlaying(false);
+          return;
+        }
+        const state = msg.event === 'onStateChange' ? msg.info : msg.event === 'infoDelivery' ? msg.info?.playerState : undefined;
+        if (state === 1) {
+          setIsBuffered(true);
+          setIsPlaying(true);
+        }
+      } catch {
+        // Ignore non-JSON messages
+      }
+    };
+
+    window.addEventListener('message', handleMessage);
+    return () => window.removeEventListener('message', handleMessage);
+  }, [isYt, videoFailed, productId, videoSource]);
+
+  // If a video fails to load/play within 8 seconds while active, fall back cleanly to the background image
+  useEffect(() => {
+    if (!videoSource || !isActive || isBuffered || videoFailed) return;
+    const timer = window.setTimeout(() => {
+      setVideoFailed(true);
+      setIsPlaying(false);
+    }, 8000);
+    return () => window.clearTimeout(timer);
+  }, [videoSource, isActive, isBuffered, videoFailed]);
+
+  // If there is no dedicated video (or it failed/is unavailable), display the uploaded background image without video HUD
+  if (!videoSource || videoFailed) {
     return (
       <div ref={containerRef} className="relative w-full h-full overflow-hidden bg-transparent select-none flex items-center justify-center">
         {/* Ambient Blurred Background */}
@@ -317,14 +360,22 @@ export const ProductVideoStreamingPlayer: React.FC<ProductVideoStreamingPlayerPr
       {/* Main Video Stream Element */}
       {isYouTubeUrl(videoSource) ? (
         <iframe
+          ref={iframeRef}
           src={getYouTubeEmbedUrl(videoSource, { autoplay: true, mute: isMuted, loop: !onVideoEnded, controls: isCinematic }) || videoSource}
           title={productTitle}
           className={`absolute inset-0 w-full h-full border-0 z-10 ${isCinematic ? '' : 'pointer-events-none scale-[1.08]'}`}
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
           allowFullScreen
           onLoad={() => {
-            setIsBuffered(true);
-            setIsPlaying(true);
+            const sendListen = () =>
+              iframeRef.current?.contentWindow?.postMessage(JSON.stringify({ event: 'listening' }), 'https://www.youtube.com');
+            sendListen();
+            window.setTimeout(sendListen, 450);
+          }}
+          onError={() => {
+            setVideoFailed(true);
+            setIsBuffered(false);
+            setIsPlaying(false);
           }}
         />
       ) : (
@@ -338,7 +389,16 @@ export const ProductVideoStreamingPlayer: React.FC<ProductVideoStreamingPlayerPr
           playsInline
           preload="auto"
           onPlay={() => setIsPlaying(true)}
+          onPlaying={() => {
+            setIsBuffered(true);
+            setIsPlaying(true);
+          }}
           onPause={() => setIsPlaying(false)}
+          onError={() => {
+            setVideoFailed(true);
+            setIsBuffered(false);
+            setIsPlaying(false);
+          }}
           onLoadedMetadata={() => {
             if (videoRef.current && videoRef.current.duration && !isNaN(videoRef.current.duration) && isFinite(videoRef.current.duration)) {
               setDuration(Math.min(30, videoRef.current.duration));

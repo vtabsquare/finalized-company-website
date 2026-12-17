@@ -1,14 +1,13 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Menu, X, ArrowUpRight, ArrowRight, Sparkle, Sun, Moon, ChevronDown, Building2, Briefcase, Mail, ShieldCheck } from 'lucide-react';
+import { Menu, X, ArrowUpRight, ArrowRight, Sparkle, Sun, Moon, ChevronDown, Building2, Briefcase, Mail } from 'lucide-react';
 import { NavTab, Product } from '../types';
-import { PRODUCTS_DATA } from '../data/contentData';
+import { SITE_PRODUCTS } from '../data/plainSummaries';
 import { trackClick } from '../lib/analyticsService';
 
 interface NavbarProps {
   activeTab: NavTab;
   setActiveTab: (tab: NavTab) => void;
   onOpenDemoModal: (interestArea?: string) => void;
-  onOpenSandboxModal: () => void;
   onSelectProduct?: (product: Product) => void;
   isLightMode?: boolean;
   onToggleTheme?: () => void;
@@ -21,7 +20,6 @@ export const Navbar: React.FC<NavbarProps> = ({
   activeTab,
   setActiveTab,
   onOpenDemoModal,
-  onOpenSandboxModal,
   onSelectProduct,
   isLightMode = false,
   onToggleTheme,
@@ -48,44 +46,52 @@ export const Navbar: React.FC<NavbarProps> = ({
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Close dropdown on click outside
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
         setMoreDropdownOpen(false);
       }
     };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMoreDropdownOpen(false);
+    };
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
   }, []);
 
   const primaryNavItems: { id: NavTab; label: string; badge?: string }[] = [
     { id: 'home', label: 'Home' },
-    { id: 'products', label: 'Accelerators' },
-    { id: 'bi-dashboards', label: 'Data Intelligence' },
-    { id: 'solutions', label: 'Solutions' },
+    { id: 'solutions', label: 'Services' },
+    { id: 'products', label: 'Products' },
+    { id: 'bi-dashboards', label: 'BI Showcase' },
   ];
 
   const secondaryNavItems: { id: NavTab; label: string; desc: string; icon: React.ReactNode }[] = [
-    { 
-      id: 'about', 
-      label: 'Company', 
-      desc: 'Mission, Team & Enterprise History', 
-      icon: <Building2 className="w-4 h-4 text-blue-400" /> 
+    {
+      id: 'about',
+      label: 'Company',
+      desc: 'About VTAB Square & our team',
+      icon: <Building2 className="w-4 h-4 text-blue-400" />,
     },
-    { 
-      id: 'careers', 
-      label: 'Careers', 
-      desc: 'Join our AI Engineering Team', 
-      icon: <Briefcase className="w-4 h-4 text-emerald-400" /> 
+    {
+      id: 'careers',
+      label: 'Careers',
+      desc: 'Join our AI & data engineering team',
+      icon: <Briefcase className="w-4 h-4 text-emerald-400" />,
     },
-    { 
-      id: 'contact', 
-      label: 'Contact', 
-      desc: 'Get in touch with Solution Architects', 
-      icon: <Mail className="w-4 h-4 text-amber-400" /> 
+    {
+      id: 'contact',
+      label: 'Contact',
+      desc: 'Talk with our solution architects',
+      icon: <Mail className="w-4 h-4 text-amber-400" />,
     },
   ];
+
+  const isSecondaryActive = secondaryNavItems.some(item => item.id === activeTab);
 
   const handleNavClick = (tabId: NavTab) => {
     setActiveTab(tabId);
@@ -97,8 +103,9 @@ export const Navbar: React.FC<NavbarProps> = ({
     if (tabId === 'home') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else if (tabId === 'products') {
-      const el = document.getElementById('ai-portfolio');
-      if (el) el.scrollIntoView({ behavior: 'smooth' });
+      setTimeout(() => document.getElementById('ai-portfolio')?.scrollIntoView({ behavior: 'smooth' }), 80);
+    } else if (tabId === 'solutions' || tabId === 'about' || tabId === 'careers' || tabId === 'contact') {
+      window.scrollTo({ top: 0 });
     } else if (tabId === 'bi-dashboards') {
       setTimeout(() => {
         const el = document.getElementById('bi-dashboards-section') || document.getElementById('section-bi-dashboards');
@@ -118,7 +125,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const handleReportingClick = () => {
     trackClick('Navbar: VTAB Reporting Button');
     if (onSelectProduct) {
-      const prod = PRODUCTS_DATA.find(p => p.id === 'ai-reporting-platform');
+      const prod = SITE_PRODUCTS.find(p => p.id === 'ai-reporting-platform');
       if (prod) {
         onSelectProduct(prod);
         return;
@@ -126,8 +133,6 @@ export const Navbar: React.FC<NavbarProps> = ({
     }
     window.location.href = '/architecture/ai-reporting-platform';
   };
-
-  const isSecondaryActive = secondaryNavItems.some(item => item.id === activeTab);
 
   const navActiveClass = useHeroNav && !isLightMode
     ? 'text-white'
@@ -165,7 +170,6 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <header
-      data-hero-nav={useHeroNav ? 'true' : undefined}
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 py-3 ${
         isLightMode
           ? scrolled 
@@ -198,7 +202,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 </span>
               </div>
               <span className={`text-[9px] tracking-[0.25em] font-semibold uppercase leading-none mt-1.5 ${useHeroNav ? 'text-slate-400' : 'text-slate-400'}`}>
-                Enterprise Intelligence
+                IT Service Provider
               </span>
             </div>
           </button>
@@ -227,65 +231,130 @@ export const Navbar: React.FC<NavbarProps> = ({
               );
             })}
 
-            {/* 'More' Dropdown */}
+            {/* 'More' Dropdown (Company, Careers, Contact) */}
             <div className="relative" ref={dropdownRef}>
               <button
+                type="button"
                 onClick={() => setMoreDropdownOpen(!moreDropdownOpen)}
                 className={`group relative py-2 text-[13px] font-medium tracking-[0.02em] transition-colors duration-300 cursor-pointer flex items-center gap-1.5 ${
                   isSecondaryActive || moreDropdownOpen ? navActiveClass : navInactiveClass
                 }`}
+                aria-expanded={moreDropdownOpen}
+                aria-haspopup="menu"
                 id="more-dropdown-btn"
               >
                 <span>More</span>
-                <ChevronDown className={`w-3.5 h-3.5 opacity-60 transition-transform duration-300 ${moreDropdownOpen ? 'rotate-180' : ''}`} />
-                <span className={`absolute -bottom-0.5 left-0 h-px transition-all duration-300 ${navUnderlineClass} ${isSecondaryActive ? 'w-full' : 'w-0 group-hover:w-full'}`} />
+                <ChevronDown
+                  className={`w-3.5 h-3.5 opacity-75 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                    moreDropdownOpen ? 'rotate-180 text-cyan-400 opacity-100' : ''
+                  }`}
+                />
+                <span
+                  className={`absolute -bottom-0.5 left-0 h-px transition-all duration-300 ${navUnderlineClass} ${
+                    isSecondaryActive || moreDropdownOpen ? 'w-full' : 'w-0 group-hover:w-full'
+                  }`}
+                />
               </button>
 
-              {/* Dropdown Card */}
-              {moreDropdownOpen && (
+              <div
+                role="menu"
+                aria-hidden={!moreDropdownOpen}
+                className={`absolute top-full left-1/2 -translate-x-1/2 mt-3.5 w-[328px] rounded-2xl p-2 overflow-hidden backdrop-blur-2xl backdrop-saturate-150 origin-top transition-[opacity,transform,visibility] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] z-50 ${
+                  moreDropdownOpen
+                    ? 'opacity-100 translate-y-0 scale-100 visible pointer-events-auto'
+                    : 'opacity-0 -translate-y-2.5 scale-[0.96] invisible pointer-events-none'
+                } ${
+                  isLightMode
+                    ? 'bg-white/75 border border-slate-900/[0.08] text-slate-900 shadow-[0_24px_60px_-12px_rgba(15,23,42,0.18),inset_0_1px_0_0_rgba(255,255,255,0.9)]'
+                    : 'bg-slate-950/60 border border-white/[0.16] text-white shadow-[0_24px_64px_-12px_rgba(0,0,0,0.75),inset_0_1px_0_0_rgba(255,255,255,0.22),inset_0_0_0_1px_rgba(255,255,255,0.04)]'
+                }`}
+              >
+                {/* Specular glass hairline & soft ambient glow */}
                 <div
-                  className={`absolute top-full right-0 mt-4 w-72 rounded-xl p-1.5 shadow-2xl border backdrop-blur-2xl transition-all duration-200 animate-in fade-in slide-in-from-top-2 z-50 ${
-                    isLightMode
-                      ? 'bg-white/95 border-slate-900/[0.08] shadow-slate-900/10 text-slate-900'
-                      : 'bg-[#0a0f1a]/95 border-white/10 shadow-black/60 text-white'
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent ${
+                    isLightMode ? 'via-blue-500/45' : 'via-cyan-400/65'
+                  } to-transparent`}
+                />
+                <div
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute -top-12 -right-12 w-36 h-36 rounded-full blur-2xl ${
+                    isLightMode ? 'bg-blue-400/20' : 'bg-cyan-500/20'
                   }`}
-                >
-                  {secondaryNavItems.map((item) => (
-                    <button
-                      key={item.id}
-                      onClick={() => handleNavClick(item.id)}
-                      className={`w-full px-3 py-2.5 rounded-lg text-left transition-colors flex items-center gap-3 cursor-pointer group ${
-                        activeTab === item.id
-                          ? isLightMode
-                            ? 'bg-slate-100 text-slate-950'
-                            : 'bg-white/[0.08] text-white'
-                          : isLightMode
-                            ? 'hover:bg-slate-50 text-slate-700'
-                            : 'hover:bg-white/[0.04] text-slate-300'
-                      }`}
-                    >
-                      <div className={`p-1.5 rounded-md transition-transform group-hover:scale-105 ${isLightMode ? 'bg-slate-100' : 'bg-white/[0.06]'}`}>
-                        {item.icon}
-                      </div>
-                      <div className="flex flex-col flex-1 min-w-0">
-                        <span className="text-[13px] font-semibold leading-tight">{item.label}</span>
-                        <span className="text-[11px] text-slate-400 mt-0.5 truncate">{item.desc}</span>
-                      </div>
-                      <ArrowUpRight className="w-3.5 h-3.5 opacity-0 -translate-x-1 transition-all group-hover:opacity-40 group-hover:translate-x-0" />
-                    </button>
-                  ))}
+                />
 
-                  <div className={`mt-1 px-3 py-2.5 border-t flex items-center gap-2 ${isLightMode ? 'border-slate-100' : 'border-white/[0.06]'}`}>
-                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
-                    <span className="text-[10px] font-medium tracking-[0.14em] uppercase text-slate-400">SOC2 Type II Certified</span>
-                  </div>
+                <div className="relative flex flex-col gap-1">
+                  {secondaryNavItems.map((item, idx) => {
+                    const isItemActive = activeTab === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        role="menuitem"
+                        tabIndex={moreDropdownOpen ? 0 : -1}
+                        onClick={() => handleNavClick(item.id)}
+                        style={{ transitionDelay: moreDropdownOpen ? `${idx * 45}ms` : '0ms' }}
+                        className={`relative w-full px-3 py-2.5 rounded-xl text-left flex items-center gap-3.5 cursor-pointer group border transition-[opacity,transform,background-color,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                          moreDropdownOpen ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-1.5'
+                        } ${
+                          isItemActive
+                            ? isLightMode
+                              ? 'bg-slate-900/[0.06] border-slate-900/[0.1] text-slate-950 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]'
+                              : 'bg-white/[0.11] border-white/[0.18] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]'
+                            : isLightMode
+                              ? 'border-transparent hover:bg-slate-900/[0.04] hover:border-slate-900/[0.07] text-slate-700 hover:text-slate-950'
+                              : 'border-transparent hover:bg-white/[0.08] hover:border-white/[0.14] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] text-slate-200 hover:text-white'
+                        }`}
+                        id={`nav-link-${item.id}`}
+                      >
+                        <div
+                          className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border transition-all duration-300 group-hover:scale-105 ${
+                            isItemActive
+                              ? isLightMode
+                                ? 'bg-white border-blue-500/25 shadow-sm'
+                                : 'bg-white/[0.14] border-cyan-400/35 shadow-[0_0_16px_rgba(34,211,238,0.18)]'
+                              : isLightMode
+                                ? 'bg-white/80 border-slate-900/[0.06] shadow-xs group-hover:bg-white'
+                                : 'bg-white/[0.07] border-white/[0.1] shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] group-hover:bg-white/[0.12] group-hover:border-white/20'
+                          }`}
+                        >
+                          {item.icon}
+                        </div>
+
+                        <div className="flex flex-col flex-1 min-w-0">
+                          <span className="text-[13px] font-semibold tracking-tight leading-tight">
+                            {item.label}
+                          </span>
+                          <span
+                            className={`text-[11px] leading-snug mt-0.5 ${
+                              isLightMode ? 'text-slate-500' : 'text-slate-300/75'
+                            }`}
+                          >
+                            {item.desc}
+                          </span>
+                        </div>
+
+                        <ArrowUpRight
+                          className={`w-3.5 h-3.5 shrink-0 transition-all duration-300 ${
+                            isItemActive
+                              ? isLightMode
+                                ? 'opacity-70 text-blue-600 translate-x-0'
+                                : 'opacity-80 text-cyan-400 translate-x-0'
+                              : isLightMode
+                                ? 'opacity-0 -translate-x-1.5 text-slate-500 group-hover:opacity-70 group-hover:translate-x-0'
+                                : 'opacity-0 -translate-x-1.5 text-cyan-400 group-hover:opacity-85 group-hover:translate-x-0'
+                          }`}
+                        />
+                      </button>
+                    );
+                  })}
                 </div>
-              )}
+              </div>
             </div>
           </nav>
 
           {/* Action CTAs */}
-          <div className="hidden md:flex items-center gap-3.5 lg:gap-4 xl:gap-5">
+          <div className="hidden lg:flex items-center gap-3.5 lg:gap-4 xl:gap-5">
             {/* Dark/Light Mode Switch */}
             {onToggleTheme && (
               <button
@@ -298,11 +367,11 @@ export const Navbar: React.FC<NavbarProps> = ({
               </button>
             )}
 
-            {/* NEW: VTAB Reporting Capsule Button (Docked when banner collapses) */}
+            {/* Shortcut to the newest product, shown once the announcement banner has gone */}
             {showReportingPill && (
               <button
                 onClick={handleReportingClick}
-                className={`group relative inline-flex items-center gap-2.5 h-[36px] pl-3 pr-3.5 rounded-full border border-[#007cd6]/70 hover:border-[#00c8ff] bg-gradient-to-r from-[#03122c] via-[#05234d] to-[#0080c6] hover:to-[#0092dd] shadow-[0_0_16px_rgba(0,140,255,0.28)] hover:shadow-[0_0_24px_rgba(0,180,255,0.48)] transition-all duration-300 cursor-pointer text-left whitespace-nowrap active:scale-[0.98] animate-in fade-in zoom-in-95 duration-300 ${
+                className={`group relative hidden xl:inline-flex items-center gap-2.5 h-[36px] pl-3 pr-3.5 rounded-full border border-[#007cd6]/70 hover:border-[#00c8ff] bg-gradient-to-r from-[#03122c] via-[#05234d] to-[#0080c6] hover:to-[#0092dd] shadow-[0_0_16px_rgba(0,140,255,0.28)] hover:shadow-[0_0_24px_rgba(0,180,255,0.48)] transition-all duration-300 cursor-pointer text-left whitespace-nowrap active:scale-[0.98] animate-in fade-in zoom-in-95 duration-300 ${
                   isPillDockedPulse ? 'ring-2 ring-cyan-300 shadow-[0_0_28px_rgba(0,242,254,0.7)] scale-105' : ''
                 }`}
                 id="navbar-reporting-tool-btn"
@@ -321,11 +390,11 @@ export const Navbar: React.FC<NavbarProps> = ({
 
             {/* Primary CTA — solid monochrome */}
             <button
-              onClick={() => onOpenDemoModal()}
-              className={`group inline-flex items-center gap-2 pl-5 pr-4 py-2.5 rounded-full text-[12px] font-semibold tracking-[0.08em] uppercase transition-colors duration-300 cursor-pointer ${headerCtaClass}`}
+              onClick={() => onOpenDemoModal('General Inquiry')}
+              className={`group inline-flex items-center gap-2 pl-5 pr-4 py-2.5 rounded-full text-[13px] font-semibold whitespace-nowrap transition-colors duration-300 cursor-pointer ${headerCtaClass}`}
               id="book-demo-header-btn"
             >
-              <span>Contact for Demo</span>
+              <span>Talk to Us</span>
               <ArrowUpRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </button>
           </div>
@@ -336,19 +405,20 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 onClick={onToggleTheme}
                 className={`p-2 rounded-full transition-colors ${mobileThemeClass}`}
+                aria-label={isLightMode ? "Switch to dark mode" : "Switch to light mode"}
                 id="theme-toggle-mobile-btn"
               >
-                {isLightMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+                {isLightMode ? <Moon className="w-5 h-5" /> : <Sun className="w-5 h-5" />}
               </button>
             )}
 
             <button
-              onClick={() => onOpenDemoModal()}
-              className={`px-4 py-2 text-[11px] font-semibold uppercase tracking-wider rounded-full transition-colors ${
-                useHeroNav ? 'bg-white/95 text-slate-950' : isLightMode ? 'bg-slate-950 text-white' : 'bg-white text-slate-950'
+              onClick={() => onOpenDemoModal('General Inquiry')}
+              className={`hidden sm:block whitespace-nowrap px-4 h-10 text-[13px] font-semibold rounded-lg transition-colors ${
+                isLightMode ? 'bg-slate-950 text-white' : 'bg-white text-slate-950'
               }`}
             >
-              Demo
+              Talk to Us
             </button>
 
             <button
@@ -373,7 +443,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 key={item.id}
                 onClick={() => handleNavClick(item.id)}
-                className={`p-2.5 text-xs font-semibold rounded-xl text-left flex items-center justify-between cursor-pointer ${
+                className={`p-3 text-sm font-semibold rounded-lg text-left flex items-center justify-between cursor-pointer ${
                   activeTab === item.id
                     ? isLightMode
                       ? 'bg-slate-950 text-white'
@@ -397,14 +467,14 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               onClick={() => {
                 setMobileMenuOpen(false);
-                onOpenDemoModal();
+                onOpenDemoModal('General Inquiry');
               }}
               id="book-demo-mobile-btn"
-              className={`w-full py-3 text-[12px] font-semibold uppercase tracking-[0.1em] rounded-xl flex items-center justify-center gap-2 transition-colors ${
+              className={`w-full py-3 text-sm font-semibold rounded-lg flex items-center justify-center gap-2 transition-colors ${
                 isLightMode ? 'bg-slate-950 text-white hover:bg-slate-700' : 'bg-white text-slate-950 hover:bg-slate-200'
               }`}
             >
-              <span>Contact for Demo</span>
+              <span>Talk to Us</span>
               <ArrowUpRight className="w-4 h-4" />
             </button>
           </div>

@@ -121,7 +121,7 @@ export const IoTSection: React.FC<IoTSectionProps> = ({ onScheduleDemo, isLightM
             </div>
 
             <h2 className={`text-3xl sm:text-5xl font-extrabold tracking-tight ${isLightMode ? 'text-slate-900' : 'text-white'}`}>
-              {loading ? 'AI-powered IoT for ' : content?.header_title || 'AI-powered IoT for '}
+              {loading ? 'AI-Powered IoT for ' : content?.header_title || 'AI-Powered IoT for '}
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-teal-400">
                 {loading ? 'real-time operations' : content?.header_highlight || 'real-time operations'}
               </span>
@@ -129,7 +129,7 @@ export const IoTSection: React.FC<IoTSectionProps> = ({ onScheduleDemo, isLightM
 
             <p className={`text-sm sm:text-base leading-relaxed ${isLightMode ? 'text-slate-600' : 'text-slate-400'}`}>
               {loading
-                ? 'VTab Square engineers intelligent IoT applications that connect physical infrastructure with AI—helping industrial teams monitor health, identify risks, and act on live operational signals.'
+                ? 'VTAB Square engineers intelligent IoT applications that connect physical infrastructure with AI—helping industrial teams monitor health, identify risks, and act on live operational signals.'
                 : content?.header_description}
             </p>
           </div>

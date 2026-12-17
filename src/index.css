@@ -1,4 +1,9 @@
 @import "tailwindcss";
+@import "./styles/effects.css";
+@import "./styles/product-story.css";
+
+/* dark: styles follow the site's own switch, not the visitor's computer setting */
+@custom-variant dark (&:where(.dark-mode, .dark-mode *));
 
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
@@ -227,6 +232,20 @@
 
 ::-webkit-scrollbar-track {
   background: #030712;
+}
+
+html:has(.light-mode) body {
+  background-color: #ffffff;
+}
+
+body:has(.light-mode)::-webkit-scrollbar-track,
+html:has(.light-mode)::-webkit-scrollbar-track {
+  background: #f3f5f9;
+}
+
+body:has(.light-mode)::-webkit-scrollbar-thumb,
+html:has(.light-mode)::-webkit-scrollbar-thumb {
+  background: #b4bfd0;
 }
 
 ::-webkit-scrollbar-thumb {

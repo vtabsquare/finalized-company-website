@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabaseClient';
+import { displayTitle } from '../utils/displayTitle';
 
 export interface BannerThemeConfig {
   id: string;
@@ -197,11 +198,11 @@ function mapDashboardRowToAnnouncement(row: any): AnnouncementItem {
   return {
     id: meta.bannerId || row.id,
     productId: row.product_id || 'ai-reporting-platform',
-    badgeText: row.badge || meta.badgeText || 'New Application',
+    badgeText: displayTitle(row.badge || meta.badgeText) || 'New Application',
     headlinePrefix: meta.headlinePrefix || 'Meet',
-    headlineHighlight: meta.headlineHighlight || row.title || 'New Announcement',
+    headlineHighlight: displayTitle(meta.headlineHighlight || row.title) || 'New Announcement',
     description: row.subtitle || meta.description || '',
-    ctaText: row.report_type || meta.ctaText || 'Explore Now',
+    ctaText: displayTitle(row.report_type || meta.ctaText) || 'Explore Now',
     ctaMobileText: row.timeframe || meta.ctaMobileText || 'Explore',
     backgroundImage: row.embed_url || meta.backgroundImage || '',
     bgGradient: meta.bgGradient || themeDefaults.bgGradient,
@@ -224,11 +225,11 @@ function mapBannerRowToAnnouncement(row: any): AnnouncementItem {
   return {
     id: row.id,
     productId: row.product_id || 'ai-reporting-platform',
-    badgeText: row.badge_text || 'New Application',
+    badgeText: displayTitle(row.badge_text) || 'New Application',
     headlinePrefix: row.headline_prefix || 'Meet',
-    headlineHighlight: row.headline_highlight || 'New Announcement',
+    headlineHighlight: displayTitle(row.headline_highlight) || 'New Announcement',
     description: row.description || '',
-    ctaText: row.cta_text || 'Explore Now',
+    ctaText: displayTitle(row.cta_text) || 'Explore Now',
     ctaMobileText: row.cta_mobile_text || 'Explore',
     backgroundImage: row.background_image || '',
     bgGradient: row.bg_gradient || themeDefaults.bgGradient,

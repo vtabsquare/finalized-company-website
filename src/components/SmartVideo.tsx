@@ -11,6 +11,7 @@ interface SmartVideoProps {
   controls?: boolean;
   playsInline?: boolean;
   poster?: string;
+  onError?: () => void;
 }
 
 export const SmartVideo: React.FC<SmartVideoProps> = ({
@@ -23,6 +24,7 @@ export const SmartVideo: React.FC<SmartVideoProps> = ({
   controls = false,
   playsInline = true,
   poster,
+  onError,
 }) => {
   if (isYouTubeUrl(src)) {
     const embedUrl = getYouTubeEmbedUrl(src, {
@@ -39,6 +41,7 @@ export const SmartVideo: React.FC<SmartVideoProps> = ({
           className={`${className} border-0`}
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
           allowFullScreen
+          onError={onError}
         />
       );
     }
@@ -53,6 +56,7 @@ export const SmartVideo: React.FC<SmartVideoProps> = ({
       muted={muted}
       controls={controls}
       playsInline={playsInline}
+      onError={onError}
       className={className}
     />
   );

@@ -37,7 +37,7 @@ export const QlikFeatureShowcase: React.FC = () => {
             MIGRATION CAPABILITIES
           </div>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight text-pretty">
-            Interactive Qlik to Power BI modernization engine.
+            Interactive QlikView to Power BI modernization engine.
           </h2>
           <p className="text-slate-400 text-base lg:text-lg leading-relaxed">
             Select a capability below to explore how the VTAB Migration Suite accelerates enterprise BI modernization with zero business disruption.
@@ -189,7 +189,7 @@ export const QlikFeatureShowcase: React.FC = () => {
         <div className="mt-12 p-4 sm:p-5 rounded-2xl bg-slate-950 border border-white/10 grid grid-cols-1 sm:grid-cols-3 gap-4 text-center sm:text-left">
           <div className="flex flex-col sm:flex-row sm:items-center gap-2">
             <span className="text-[11px] font-mono text-slate-400 uppercase">LANGUAGES:</span>
-            <span className="text-xs font-mono text-white font-semibold">Qlik Script (.qvs), DAX, Power Query M, Tabular Model (TOM)</span>
+            <span className="text-xs font-mono text-white font-semibold">QlikView Script (.qvs), DAX, Power Query M, Tabular Model (TOM)</span>
           </div>
           <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:justify-center">
             <span className="text-[11px] font-mono text-slate-400 uppercase">THROUGHPUT:</span>

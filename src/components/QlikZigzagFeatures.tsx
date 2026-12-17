@@ -33,7 +33,7 @@ export const QlikZigzagFeatures: React.FC = () => {
             Engineered layer by layer for deterministic conversion and semantic integrity.
           </h2>
           <p className="text-base sm:text-lg text-slate-300 leading-relaxed">
-            Every tier of the VTAB Qlik to Power BI Migration Suite is purpose-built to eliminate manual recoding, resolve multi-level variable dependencies, and enforce high-performance Power BI best practices.
+            Every tier of the VTAB QlikView to Power BI Migration Suite is purpose-built to eliminate manual recoding, resolve multi-level variable dependencies, and enforce high-performance Power BI best practices.
           </p>
         </div>
 
@@ -49,11 +49,11 @@ export const QlikZigzagFeatures: React.FC = () => {
             </div>
 
             <h3 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight leading-snug">
-              Multi-tab Qlik parsing with recursive variable expansion.
+              Multi-tab QlikView parsing with recursive variable expansion.
             </h3>
 
             <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
-              Parse enterprise Qlik script files, unraveling include files, sub-routines, mapping load buffers, and dollar-sign variable expressions. Eliminate circular references and synthetic keys before building downstream Power Query logic.
+              Parse enterprise QlikView script files, unraveling include files, sub-routines, mapping load buffers, and dollar-sign variable expressions. Eliminate circular references and synthetic keys before building downstream Power Query logic.
             </p>
 
             <div className="space-y-3 pt-2">
@@ -111,7 +111,7 @@ export const QlikZigzagFeatures: React.FC = () => {
 
             <div className="p-6 space-y-3 font-mono text-xs sm:text-sm">
               <div className="flex items-center justify-between p-3 rounded-lg bg-black/40 border border-white/5">
-                <span className="text-slate-300">Qlik Script Payload Ingestion</span>
+                <span className="text-slate-300">QlikView Script Payload Ingestion</span>
                 <span className="text-emerald-400 font-bold text-xs">14 Script Tabs Tokenized</span>
               </div>
               <div className="flex items-center justify-between p-3 rounded-lg bg-black/40 border border-white/5">
@@ -154,7 +154,7 @@ export const QlikZigzagFeatures: React.FC = () => {
             {/* Topology Flowchart */}
             <div className="p-6 font-mono text-xs sm:text-sm space-y-4">
               <div className="flex items-center gap-3 p-3 rounded-lg bg-black/40 border border-white/5">
-                <span className="text-slate-300">Qlik Expression + Variables</span>
+                <span className="text-slate-300">QlikView Expression + Variables</span>
                 <span className="text-cyan-400 font-bold">───▶</span>
                 <span className="text-cyan-300 font-semibold">Variable Resolution Engine</span>
               </div>
@@ -188,7 +188,7 @@ export const QlikZigzagFeatures: React.FC = () => {
             </h3>
 
             <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
-              Convert complex Qlik aggregation syntax into clean, maintainable DAX. Automatically resolve multi-level nested variable definitions and reconstruct Set Analysis filter modifiers into standard DAX CALCULATE statements.
+              Convert complex QlikView aggregation syntax into clean, maintainable DAX. Automatically resolve multi-level nested variable definitions and reconstruct Set Analysis filter modifiers into standard DAX CALCULATE statements.
             </p>
 
             <div className="space-y-3 pt-2">
@@ -245,7 +245,7 @@ export const QlikZigzagFeatures: React.FC = () => {
             </div>
 
             <h3 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight leading-snug">
-              High-fidelity M code generation from Qlik ETL dependency trees.
+              High-fidelity M code generation from QlikView ETL dependency trees.
             </h3>
 
             <p className="text-slate-300 text-sm sm:text-base leading-relaxed">

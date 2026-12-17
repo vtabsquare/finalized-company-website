@@ -33,10 +33,10 @@ export const QlikWorkflowSection: React.FC = () => {
             END-TO-END PIPELINE ARCHITECTURE
           </div>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight text-pretty">
-            Engineered for autonomous Qlik to Power BI modernization.
+            Engineered for autonomous QlikView to Power BI modernization.
           </h2>
           <p className="text-slate-400 text-base lg:text-lg leading-relaxed">
-            From automated multi-tab Qlik script parsing and variable expansion to deterministic Power Query M generation, DAX set-analysis translation, and Fabric data model publishing.
+            From automated multi-tab QlikView script parsing and variable expansion to deterministic Power Query M generation, DAX set-analysis translation, and Fabric data model publishing.
           </p>
         </div>
 

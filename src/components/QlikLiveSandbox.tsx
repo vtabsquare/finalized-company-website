@@ -15,7 +15,7 @@ interface QlikLiveSandboxProps {
 
 export const QlikLiveSandbox: React.FC<QlikLiveSandboxProps> = ({
   embedUrl,
-  productTitle = 'Qlik to Power BI Migration',
+  productTitle = 'QlikView to Power BI Migration',
   isLightMode = false,
 }) => {
   const [iframeLoading, setIframeLoading] = useState(true);
@@ -41,7 +41,7 @@ export const QlikLiveSandbox: React.FC<QlikLiveSandboxProps> = ({
               Experience {productTitle} in Real Time
             </h2>
             <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
-              Direct live application telemetry deployed from our production cluster. Parse Qlik script logic, inspect automated DAX translation, and test the interactive bridge below.
+              Direct live application telemetry deployed from our production cluster. Parse QlikView script logic, inspect automated DAX translation, and test the interactive bridge below.
             </p>
           </div>
 

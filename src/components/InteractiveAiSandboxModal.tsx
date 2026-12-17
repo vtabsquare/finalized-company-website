@@ -16,8 +16,8 @@ const WORKLOAD_TEMPLATES = [
   },
   {
     id: 'qlik-trans',
-    title: 'Qlik to Power BI Converter',
-    prompt: 'Parse Qlik script sum({<Year={2025}, Region={"APAC"}>} Sales) and convert to DAX measure.',
+    title: 'QlikView to Power BI Converter',
+    prompt: 'Parse QlikView script sum({<Year={2025}, Region={"APAC"}>} Sales) and convert to DAX measure.',
     icon: 'Layers'
   },
   {
@@ -54,7 +54,7 @@ export const InteractiveAiSandboxModal: React.FC<InteractiveAiSandboxModalProps>
       setIsRunning(false);
       if (selectedTemplate.id === 'dashboard-gen') {
         setOutput(
-          `✅ [VTab AI Dashboard Engine Processed File]:
+          `✅ [VTAB AI Dashboard Engine Processed File]:
 --------------------------------------------------
 📊 Analyzed 24,190 records across 6 columns.
 • Calculated DAX Measure: 
@@ -67,9 +67,9 @@ Published to https://bi.vtabsquare.com/exec-q3-summary`
         );
       } else if (selectedTemplate.id === 'qlik-trans') {
         setOutput(
-          `⚡ [VTab Migration Engine AST Translator]:
+          `⚡ [VTAB Migration Engine AST Translator]:
 --------------------------------------------------
-Inbound Qlik Expression: sum({<Year={2025}, Region={"APAC"}>} Sales)
+Inbound QlikView Expression: sum({<Year={2025}, Region={"APAC"}>} Sales)
 Calculated DAX Measure:
 --------------------------------------------------
 Sales_2025_APAC = 
@@ -83,7 +83,7 @@ Accuracy Score: 100% | Reconstructed visual relationships without data loss.`
         );
       } else if (selectedTemplate.id === 'meeting-summary') {
         setOutput(
-          `🤖 [VTab Autonomous Executive Assistant]:
+          `🤖 [VTAB Autonomous Executive Assistant]:
 --------------------------------------------------
 Meeting Duration: 58 mins | Speakers: 4 Identified
 Executive Summary:
@@ -98,7 +98,7 @@ Assigned Action Items:
         );
       } else {
         setOutput(
-          `🛠️ [VTab L1 IT Support Agent]:
+          `🛠️ [VTAB L1 IT Support Agent]:
 --------------------------------------------------
 Incident #INC-8902: User reporting VPN TLS handshake failure.
 1. Queried Okta Logs: User credential active; MFA token expired at 08:30 AM.
@@ -128,11 +128,11 @@ Ticket status changed to CLOSED. Zero human support hours consumed.`
         <div className="space-y-1">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-950 border border-cyan-500/30 text-cyan-300 text-[11px] font-semibold">
             <Sparkles className="w-3.5 h-3.5 text-cyan-400 animate-spin" />
-            <span>VTab AI Studio Sandbox</span>
+            <span>VTAB AI Studio Sandbox</span>
           </div>
           <h3 className="text-2xl font-bold text-white tracking-tight">Interactive AI Workload Studio</h3>
           <p className="text-xs text-slate-400">
-            Select a practical AI workload or type a custom query to witness VTab Square AI execution in real time.
+            Select a practical AI workload or type a custom query to witness VTAB Square AI execution in real time.
           </p>
         </div>
 
@@ -164,7 +164,7 @@ Ticket status changed to CLOSED. Zero human support hours consumed.`
         <div className="space-y-2">
           <label className="text-xs font-semibold text-slate-300 flex items-center justify-between">
             <span>Workload Instructions / Prompt:</span>
-            <span className="text-[10px] text-slate-500 font-mono">Model: VTab-LLM-v2.4</span>
+            <span className="text-[10px] text-slate-500 font-mono">Model: VTAB-LLM-v2.4</span>
           </label>
           <textarea
             rows={3}

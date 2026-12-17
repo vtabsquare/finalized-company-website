@@ -98,7 +98,7 @@ export const QlikEditionsSection: React.FC<QlikEditionsSectionProps> = ({
             <div className="pt-4 border-t border-slate-800">
               <button
                 type="button"
-                onClick={() => onScheduleDemo('VTAB Qlik Migration Studio')}
+                onClick={() => onScheduleDemo('VTAB QlikView Migration Studio')}
                 className="w-full py-3.5 px-4 rounded-xl font-bold text-sm text-white bg-slate-900 hover:bg-slate-800 border border-cyan-500/40 hover:border-cyan-400 transition-all duration-300 cursor-pointer flex items-center justify-center gap-2 group/btn"
               >
                 <span>{workbench.actionLabel}</span>

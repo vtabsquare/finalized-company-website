@@ -93,7 +93,7 @@ const serviceSeo = {
   },
   'power-bi-consulting-services': {
     title: 'Power BI Consulting & Migration Services | VTAB Square',
-    description: 'Power BI consulting for semantic models, DAX, Power Query, dashboards, paginated reports, Qlik migration, optimization and governance.',
+    description: 'Power BI consulting for semantic models, DAX, Power Query, dashboards, paginated reports, QlikView migration, optimization and governance.',
   },
   'ai-application-development': {
     title: 'Enterprise AI Application Development | VTAB Square',

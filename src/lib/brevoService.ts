@@ -109,7 +109,7 @@ export async function sendDemoRequestEmails(formData: DemoFormState): Promise<{ 
       </div>
 
       <div style="background-color: #02040a; padding: 20px 24px; text-align: center; border-top: 1px solid #1e293b; color: #64748b; font-size: 12px;">
-        <p style="margin: 0;">© ${new Date().getFullYear()} VTab Square. All rights reserved.</p>
+        <p style="margin: 0;">© ${new Date().getFullYear()} VTAB Square. All rights reserved.</p>
         <p style="margin: 4px 0 0 0;">Enterprise AI Architecture & Engineering</p>
       </div>
     </div>
@@ -119,7 +119,7 @@ export async function sendDemoRequestEmails(formData: DemoFormState): Promise<{ 
   const adminHtml = `
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; background-color: #f8fafc; color: #1e293b; padding: 24px; border: 1px solid #cbd5e1; border-radius: 12px;">
       <h2 style="color: #2563eb; margin-top: 0;">🔥 New Demo Booking Request!</h2>
-      <p style="font-size: 15px;">A potential client just submitted a demo request on the VTab Square website.</p>
+      <p style="font-size: 15px;">A potential client just submitted a demo request on the VTAB Square website.</p>
       
       <table style="width: 100%; border-collapse: collapse; margin-top: 16px; background: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
         <tr style="border-bottom: 1px solid #e2e8f0;">
@@ -161,7 +161,7 @@ export async function sendDemoRequestEmails(formData: DemoFormState): Promise<{ 
   // Send client confirmation
   const clientSent = await sendBrevoEmail({
     to: [{ email: formData.workEmail, name: formData.fullName }],
-    subject: `Demo Request Confirmed: ${formData.interestArea} - VTab Square AI`,
+    subject: `Demo Request Confirmed: ${formData.interestArea} - VTAB Square AI`,
     htmlContent: clientHtml,
   });
 
@@ -207,7 +207,7 @@ export async function sendContactInquiryEmails(name: string, email: string, mess
           Hi <strong style="color: #38bdf8;">${name}</strong>,
         </p>
         <p style="color: #cbd5e1; font-size: 15px; line-height: 1.6;">
-          Thank you for contacting VTab Square AI Experts. An AI architect from our team will review your inquiry and get back to you as soon as possible.
+          Thank you for contacting VTAB Square AI Experts. An AI architect from our team will review your inquiry and get back to you as soon as possible.
         </p>
         <div style="background-color: #0f172a; border: 1px solid #1e293b; padding: 16px; margin: 20px 0; border-radius: 8px;">
           <p style="color: #94a3b8; font-size: 13px; margin: 0 0 6px 0;"><strong>Your Message:</strong></p>
@@ -215,7 +215,7 @@ export async function sendContactInquiryEmails(name: string, email: string, mess
         </div>
       </div>
       <div style="background-color: #02040a; padding: 16px; text-align: center; border-top: 1px solid #1e293b; color: #64748b; font-size: 12px;">
-        VTab Square Innovation Lab & Engineering
+        VTAB Square Innovation Lab & Engineering
       </div>
     </div>
   `;
@@ -239,7 +239,7 @@ export async function sendContactInquiryEmails(name: string, email: string, mess
 
   const clientSent = await sendBrevoEmail({
     to: [{ email, name }],
-    subject: `Inquiry Received - VTab Square AI Experts`,
+    subject: `Inquiry Received - VTAB Square AI Experts`,
     htmlContent: clientHtml,
   });
 
@@ -275,25 +275,25 @@ export async function sendSubscribeEmail(email: string): Promise<{ success: bool
     <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 600px; margin: 0 auto; background-color: #050814; color: #f1f5f9; border-radius: 16px; overflow: hidden; border: 1px solid #1e293b;">
       <div style="background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%); padding: 28px 24px; text-align: center;">
         <h1 style="color: #ffffff; margin: 0; font-size: 22px;">AI INNOVATION DIGEST</h1>
-        <p style="color: #bfdbfe; margin: 6px 0 0 0; font-size: 13px;">By VTab Square</p>
+        <p style="color: #bfdbfe; margin: 6px 0 0 0; font-size: 13px;">By VTAB Square</p>
       </div>
       <div style="padding: 32px 24px; text-align: center;">
         <h2 style="color: #ffffff; font-size: 22px; margin-top: 0;">Welcome to the Inner Circle ⚡</h2>
         <p style="color: #cbd5e1; font-size: 15px; line-height: 1.6; max-width: 480px; margin: 16px auto;">
-          You are now subscribed to receive our bi-weekly technical briefings on <strong>Large Language Models</strong>, <strong>Power BI & Qlik Migrations</strong>, and <strong>Autonomous Agentic Workflows</strong>.
+          You are now subscribed to receive our bi-weekly technical briefings on <strong>Large Language Models</strong>, <strong>Power BI & QlikView Migrations</strong>, and <strong>Autonomous Agentic Workflows</strong>.
         </p>
         <div style="background-color: #0f172a; border: 1px solid #1e293b; padding: 20px; margin: 24px 0; border-radius: 12px; text-align: left;">
           <h3 style="color: #38bdf8; font-size: 15px; margin: 0 0 10px 0;">What to expect:</h3>
           <p style="color: #94a3b8; font-size: 13px; margin: 8px 0;">✨ Architecture breakdowns of production AI deployments</p>
           <p style="color: #94a3b8; font-size: 13px; margin: 8px 0;">📊 Real-world ROI benchmarks for automated enterprise operations</p>
-          <p style="color: #94a3b8; font-size: 13px; margin: 8px 0;">🛠️ Exclusive early access to VTab Innovation Lab sandboxes</p>
+          <p style="color: #94a3b8; font-size: 13px; margin: 8px 0;">🛠️ Exclusive early access to VTAB Innovation Lab sandboxes</p>
         </div>
         <p style="color: #94a3b8; font-size: 13px;">
           Stay tuned for our next edition!
         </p>
       </div>
       <div style="background-color: #02040a; padding: 16px; text-align: center; border-top: 1px solid #1e293b; color: #64748b; font-size: 12px;">
-        You can unsubscribe at any time. © ${new Date().getFullYear()} VTab Square.
+        You can unsubscribe at any time. © ${new Date().getFullYear()} VTAB Square.
       </div>
     </div>
   `;
@@ -308,7 +308,7 @@ export async function sendSubscribeEmail(email: string): Promise<{ success: bool
 
   const clientSent = await sendBrevoEmail({
     to: [{ email }],
-    subject: `Welcome to AI Innovation Digest - VTab Square`,
+    subject: `Welcome to AI Innovation Digest - VTAB Square`,
     htmlContent: clientHtml,
   });
 
@@ -375,12 +375,12 @@ export async function sendEarlyAccessEmail(email: string, innovationTitle: strin
 
         <p style="color: #94a3b8; line-height: 1.6; font-size: 15px; margin-top: 24px;">
           Best regards,<br/>
-          <strong style="color: #f1f5f9;">VTab Square AI Engineering Team</strong>
+          <strong style="color: #f1f5f9;">VTAB Square AI Engineering Team</strong>
         </p>
       </div>
       
       <div style="background-color: #020617; padding: 20px 24px; text-align: center; border-top: 1px solid #1e293b;">
-        <p style="color: #64748b; font-size: 12px; margin: 0;">© ${new Date().getFullYear()} VTab Square. Enterprise AI Innovation Lab.</p>
+        <p style="color: #64748b; font-size: 12px; margin: 0;">© ${new Date().getFullYear()} VTAB Square. Enterprise AI Innovation Lab.</p>
       </div>
     </div>
   `;
@@ -474,7 +474,7 @@ export async function sendCareerApplicationEmails(application: CareerApplication
   const [candidateSent, adminSent] = await Promise.all([
     sendBrevoEmail({
       to: [{ email: application.email, name: application.fullName }],
-      subject: `Application received: ${application.roleTitle} - VTab Square`,
+      subject: `Application received: ${application.roleTitle} - VTAB Square`,
       htmlContent: candidateHtml,
     }),
     sendBrevoEmail({

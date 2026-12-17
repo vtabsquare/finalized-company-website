@@ -19,11 +19,26 @@ export interface Product {
   detailContent?: {
     challenge?: string[];
     approach?: string;
-    features?: { title: string; emoji: string; description: string }[];
+    features?: { title: string; emoji?: string; description: string }[];
     impact?: string[];
     videoUrl?: string;
+    demoVideoUrl?: string;
     pptUrl?: string;
     embedUrl?: string;
+    storyData?: {
+      headline?: string;
+      about?: string[];
+      madeFor?: string[];
+      heroShot?: { src: string; alt: string; note: string; sample?: boolean; film?: boolean };
+      features?: { title: string; text: string; shot?: { src: string; alt: string; note: string; sample?: boolean; film?: boolean } }[];
+      daily?: { who: string; text: string }[];
+      savings?: { title: string; text: string }[];
+      steps?: { title: string; text: string }[];
+      worksWith?: string[];
+      demoVideoUrl?: string;
+      showVideo?: boolean;
+      showSlides?: boolean;
+    };
     architectureData?: FiveScreenArchitectureData;
   };
 }
