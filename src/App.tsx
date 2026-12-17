@@ -88,6 +88,7 @@ export default function App() {
   const initialRoute = readRoute();
   const [activeTab, setActiveTab] = useState<NavTab>(initialRoute.tab);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(initialRoute.product);
+  const [contactAdminAppName, setContactAdminAppName] = useState<string | null>(null);
 
   // Single shared products subscription – prevents duplicate Supabase Realtime channels
   const { projects: allProducts, loading: productsLoading } = useProjects();
@@ -296,33 +297,37 @@ export default function App() {
       const slug = String(data.slug || '').trim();
       const appName = String(data.appName || '').trim();
       const pool = [...allProducts, ...SITE_PRODUCTS];
+      const isOfficeHub = norm(appName).includes('officehub') || norm(slug).includes('officehub');
 
-      const matched =
-        (pid && pool.find(p => p.id.toLowerCase() === pid.toLowerCase())) ||
-        (slug && pool.find(p => p.id.toLowerCase() === slug.toLowerCase())) ||
-        (slug && pool.find(p => norm(p.id) === norm(slug))) ||
-        (appName && pool.find(p => p.title.toLowerCase() === appName.toLowerCase())) ||
-        (appName && appName.length >= 4 && pool.find(p => norm(p.title) === norm(appName))) ||
-        (slug && slug.length >= 4 && pool.find(p => norm(p.id).includes(norm(slug)) || norm(slug).includes(norm(p.id))));
+      const matched = isOfficeHub
+        ? pool.find(p => norm(p.id).includes('officehub') || norm(p.title).includes('officehub'))
+        : (pid && pool.find(p => p.id.toLowerCase() === pid.toLowerCase())) ||
+          (slug && pool.find(p => p.id.toLowerCase() === slug.toLowerCase())) ||
+          (slug && pool.find(p => norm(p.id) === norm(slug))) ||
+          (appName && pool.find(p => p.title.toLowerCase() === appName.toLowerCase())) ||
+          (appName && appName.length >= 4 && pool.find(p => norm(p.title) === norm(appName))) ||
+          (slug && slug.length >= 4 && pool.find(p => norm(p.id).includes(norm(slug)) || norm(slug).includes(norm(p.id))));
 
       if (!matched) {
-        if (event.source && 'postMessage' in event.source) {
-          (event.source as Window).postMessage({ type: 'VTAB365_SHOW_DEMO_MODAL', appName }, '*');
-        }
+        setContactAdminAppName(appName || slug || 'this application');
         return;
       }
 
       handleSelectProduct(matched);
       let attempts = 0;
+      const alignToTarget = (el: Element) => {
+        const y = el.getBoundingClientRect().top + window.scrollY - 76;
+        window.scrollTo({ top: Math.max(0, y), behavior: 'instant' });
+      };
       const scrollToEmbed = () => {
         const target =
-          document.querySelector('#ps-demo iframe, #interactive-sandbox iframe, #dashboards iframe, main iframe') ||
+          document.querySelector('#ps-demo .ps-window, #ps-demo iframe, #interactive-sandbox iframe, #dashboards iframe') ||
           document.getElementById('ps-demo') ||
           document.getElementById('interactive-sandbox') ||
           document.getElementById('dashboards');
         if (target) {
-          const y = target.getBoundingClientRect().top + window.scrollY - 76;
-          window.scrollTo({ top: Math.max(0, y), behavior: 'instant' });
+          alignToTarget(target);
+          setTimeout(() => alignToTarget(target), 250);
           return;
         }
         if (attempts < 50) {
@@ -547,6 +552,53 @@ export default function App() {
         onClose={() => setIsSandboxModalOpen(false)}
         onScheduleDemo={handleOpenDemoModal}
       />
+
+      {contactAdminAppName && (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="contact-admin-modal-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setContactAdminAppName(null);
+          }}
+        >
+          <div className="w-full max-w-md rounded-2xl border border-cyan-500/30 bg-[#081024] p-6 text-center shadow-[0_24px_80px_rgba(6,182,212,0.28)]">
+            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-cyan-500/15 border border-cyan-400/30 text-cyan-300">
+              <svg className="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+              </svg>
+            </div>
+            <h3 id="contact-admin-modal-title" className="text-lg font-bold text-white mb-2">
+              Contact Admin
+            </h3>
+            <p className="text-sm text-slate-300 leading-relaxed mb-6">
+              <span className="font-semibold text-cyan-300">{contactAdminAppName}</span> is not listed in this live preview yet. Please contact your administrator to request access.
+            </p>
+            <div className="flex items-center justify-center gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  const app = contactAdminAppName;
+                  setContactAdminAppName(null);
+                  handleOpenDemoModal(app);
+                }}
+                className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 hover:brightness-110 text-xs font-bold text-white shadow-lg transition-all cursor-pointer"
+              >
+                Contact Admin
+              </button>
+              <button
+                type="button"
+                onClick={() => setContactAdminAppName(null)}
+                className="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-white/10 text-xs font-bold text-slate-300 hover:text-white transition-all cursor-pointer"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
     </div>
   );
