@@ -316,7 +316,8 @@ export default function App() {
       let attempts = 0;
       const scrollToEmbed = () => {
         const target =
-          document.querySelector('#interactive-sandbox iframe, #dashboards iframe, main iframe') ||
+          document.querySelector('#ps-demo iframe, #interactive-sandbox iframe, #dashboards iframe, main iframe') ||
+          document.getElementById('ps-demo') ||
           document.getElementById('interactive-sandbox') ||
           document.getElementById('dashboards');
         if (target) {
@@ -324,7 +325,7 @@ export default function App() {
           window.scrollTo({ top: Math.max(0, y), behavior: 'instant' });
           return;
         }
-        if (attempts < 30) {
+        if (attempts < 50) {
           attempts += 1;
           setTimeout(scrollToEmbed, 80);
         }
