@@ -11,6 +11,7 @@ import { updateSeo, updateServiceSeo, updateHrCaseStudySeo, updateGuideSeo } fro
 import { SeoServicePage, SeoServiceSlug } from './components/SeoServicePage';
 import { SeoGuidePage, type GuideSlug } from './components/SeoGuidePage';
 import { seoGuides } from './data/seoGuides.mjs';
+import { migrationFactoryStudy } from './data/organicGrowthContent.mjs';
 import { AnalyticsConsent } from './components/AnalyticsConsent';
 import { trackGa4Event } from './lib/ga4';
 import { seoServices, hrAnalyticsCaseStudy } from './data/seoServices.mjs';
@@ -198,8 +199,8 @@ export default function App() {
 
   useEffect(() => {
     if (isMigrationCaseStudy) {
-      document.title = 'SQL Server to Databricks AI Migration Factory Case Study | VTAB Square';
-      const description = 'Explore VTAB Square’s SQL Server to Databricks migration factory approach for discovery, conversion, deployment, reconciliation and controlled promotion.';
+      document.title = migrationFactoryStudy.title;
+      const description = migrationFactoryStudy.description;
       let meta = document.head.querySelector<HTMLMetaElement>('meta[name="description"]'); if (meta) meta.content = description;
       let canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]'); if (canonical) canonical.href = 'https://www.vtabsquare.com/case-studies/sql-server-to-databricks-migration-factory/';
     } else if (isHrAnalyticsCaseStudy) updateHrCaseStudySeo();
