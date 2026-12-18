@@ -7,8 +7,8 @@ This release has two independent deployment surfaces: the main Vite website, and
 - Lazy demo/sandbox dialogs; valid light-theme CSS selectors.
 - Four original technical guides, an Insights index, internal links, canonical metadata, and sitemap entries.
 - International delivery copy on seven service pages. No overseas office, guaranteed ranking or invented customer results.
-- Optional GA4 integration: initially disabled. The confirmed enquiry endpoint response is the sole `generate_lead` trigger. CTA clicks are separate.
-- Enquiries via other mechanisms (email, chat, phone, other forms) are not automatically tracked as leads by this release.
+- Optional GA4 integration: initially disabled. Only the confirmed demo enquiry endpoint response or successful business notification from the Contact form triggers `generate_lead`. CTA clicks are separate.
+- Enquiries via other mechanisms (direct email, chat, phone, other forms) are not automatically tracked as leads by this release.
 
 ## GA4 configuration (later, after owner approval)
 1. Create a GA4 property and a web stream for https://www.vtabsquare.com/. Record the public G- measurement ID and numeric property ID.

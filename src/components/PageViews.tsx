@@ -1,3 +1,4 @@
+import { trackGa4Event } from '../lib/ga4';
 import React, { useState } from 'react';
 import { NavTab, Product, CareerRole } from '../types';
 import { supabase } from '../lib/supabaseClient';
@@ -96,6 +97,7 @@ export const PageViews: React.FC<PageViewsProps> = ({
     try {
       const result = await sendContactInquiryEmails(contactName, contactEmail, contactMsg);
       if (result.success) {
+        trackGa4Event('generate_lead');
         setContactSubmitted(true);
       } else {
         setContactError('We could not deliver your inquiry. Please try again later.');
