@@ -21,6 +21,7 @@ export interface Product {
     approach?: string;
     features?: { title: string; emoji?: string; description: string }[];
     impact?: string[];
+    benchmarks?: { val: string; desc: string; label: string }[];
     videoUrl?: string;
     demoVideoUrl?: string;
     pptUrl?: string;
@@ -50,6 +51,9 @@ export interface AiEmployee {
   description: string;
   icon: string;
   capabilities: string[];
+  // Optional legacy database seed metadata.
+  metrics?: unknown[];
+  techStack?: string[];
   samplePrompt: string;
   sampleOutput: string;
   badge: string;
@@ -62,6 +66,11 @@ export interface Innovation {
   description: string;
   icon: string;
   highlights: string[];
+  // Optional legacy database seed metadata.
+  category?: string;
+  readiness?: string;
+  metrics?: unknown;
+  tags?: string[];
   status: 'In Development' | 'Alpha Testing' | 'Private Beta';
 }
 
