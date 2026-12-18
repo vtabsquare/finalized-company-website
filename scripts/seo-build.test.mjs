@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { resolve, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
-import { seoServices, serviceLinks } from '../src/data/seoServices.mjs';
+import { seoServices, serviceLinks, hrAnalyticsCaseStudy } from '../src/data/seoServices.mjs';
 
 const repo = fileURLToPath(new URL('../', import.meta.url));
 const base = 'https://www.vtabsquare.com';
@@ -38,6 +38,16 @@ test('crawlable page generator emits unique metadata, service content and discov
       assert(ld.length,url);
       for(const match of ld) JSON.parse(match[1]);
     }
+    const hrUrl=base+'/'+hrAnalyticsCaseStudy.slug+'/';
+    assert(urls.includes(hrUrl), 'Historical case study must remain discoverable');
+    const hrHtml=readFileSync(join(stage,'dist',hrAnalyticsCaseStudy.slug,'index.html'),'utf8');
+    for (const section of hrAnalyticsCaseStudy.sections) assert(hrHtml.includes(esc(section.body)),section.title);
+    assert(hrHtml.includes('href="/power-bi-consulting-services/"'));
+    assert(hrHtml.includes('href="/contact"'));
+    const dbHtml=readFileSync(join(stage,'dist','sql-server-to-databricks-migration','index.html'),'utf8');
+    assert(dbHtml.includes('Convert SQL Scripts to Databricks'));
+    assert(dbHtml.includes('Microsoft SSIS packages'));
+    assert(readFileSync(join(stage,'dist','power-bi-consulting-services','index.html'),'utf8').includes('href="/'+hrAnalyticsCaseStudy.slug+'/"'));
     for (const link of serviceLinks) {
       const page=seoServices[link.slug];
       assert(urls.includes(base+link.href),link.slug);
