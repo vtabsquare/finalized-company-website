@@ -12,11 +12,15 @@ const base = 'https://www.vtabsquare.com';
 const esc = value => value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
 
 test('crawlable page generator emits unique metadata, service content and discovery links for all sitemap URLs', () => {
-  const stage = mkdtempSync(join(tmpdir(), 'vtab-seo-test-'));
+  const builtDist = process.env.SEO_DIST_PATH ? resolve(repo, process.env.SEO_DIST_PATH) : null;
+  const stage = builtDist ? null : mkdtempSync(join(tmpdir(), 'vtab-seo-test-'));
+  const dist = builtDist || join(stage, 'dist');
   try {
-    mkdirSync(join(stage,'dist'));
-    copyFileSync(join(repo,'index.html'),join(stage,'dist/index.html'));
-    execFileSync(process.execPath,[resolve(repo,'scripts/generate-service-seo.mjs')],{cwd:stage});
+    if (stage) {
+      mkdirSync(dist);
+      copyFileSync(join(repo,'index.html'),join(dist,'index.html'));
+      execFileSync(process.execPath,[resolve(repo,'scripts/generate-service-seo.mjs')],{cwd:stage});
+    }
     const sitemap=readFileSync(join(repo,'public/sitemap.xml'),'utf8');
     const urls=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
     assert.equal(urls.length,new Set(urls).size);
@@ -24,7 +28,7 @@ test('crawlable page generator emits unique metadata, service content and discov
     const titles=new Set(), descriptions=new Set();
     for (const url of urls) {
       const path=new URL(url).pathname.replace(/^\/|\/$/g,'');
-      const html=readFileSync(join(stage,'dist',path,'index.html'),'utf8');
+      const html=readFileSync(join(dist,path,'index.html'),'utf8');
       const title=html.match(/<title>([^<]+)<\/title>/)?.[1];
       const description=html.match(/<meta name="description" content="([^"]+)"/)?.[1];
       assert(title&&!titles.has(title),url);titles.add(title);
@@ -40,18 +44,18 @@ test('crawlable page generator emits unique metadata, service content and discov
     }
     const hrUrl=base+'/'+hrAnalyticsCaseStudy.slug+'/';
     assert(urls.includes(hrUrl), 'Historical case study must remain discoverable');
-    const hrHtml=readFileSync(join(stage,'dist',hrAnalyticsCaseStudy.slug,'index.html'),'utf8');
+    const hrHtml=readFileSync(join(dist,hrAnalyticsCaseStudy.slug,'index.html'),'utf8');
     for (const section of hrAnalyticsCaseStudy.sections) assert(hrHtml.includes(esc(section.body)),section.title);
     assert(hrHtml.includes('href="/power-bi-consulting-services/"'));
     assert(hrHtml.includes('href="/contact"'));
-    const dbHtml=readFileSync(join(stage,'dist','sql-server-to-databricks-migration','index.html'),'utf8');
+    const dbHtml=readFileSync(join(dist,'sql-server-to-databricks-migration','index.html'),'utf8');
     assert(dbHtml.includes('Convert SQL Scripts to Databricks'));
     assert(dbHtml.includes('Microsoft SSIS packages'));
-    assert(readFileSync(join(stage,'dist','power-bi-consulting-services','index.html'),'utf8').includes('href="/'+hrAnalyticsCaseStudy.slug+'/"'));
+    assert(readFileSync(join(dist,'power-bi-consulting-services','index.html'),'utf8').includes('href="/'+hrAnalyticsCaseStudy.slug+'/"'));
     for (const link of serviceLinks) {
       const page=seoServices[link.slug];
       assert(urls.includes(base+link.href),link.slug);
-      const html=readFileSync(join(stage,'dist',link.slug,'index.html'),'utf8');
+      const html=readFileSync(join(dist,link.slug,'index.html'),'utf8');
       for (const section of page.sections) {
         assert(html.includes(esc(section.body)),section.title);
         for (const point of section.points) assert(html.includes(esc(point)),point);
@@ -62,11 +66,11 @@ test('crawlable page generator emits unique metadata, service content and discov
       }
       assert(html.includes('href="/contact"'),link.slug);
       for (const route of ['', 'solutions']) {
-        const pageHtml=readFileSync(join(stage,'dist',route,'index.html'),'utf8');
+        const pageHtml=readFileSync(join(dist,route,'index.html'),'utf8');
         assert(pageHtml.includes('href="'+link.href+'"'),route+' : '+link.href);
       }
     }
   } finally {
-    rmSync(stage,{recursive:true,force:true});
+    if (stage) rmSync(stage,{recursive:true,force:true});
   }
 });
