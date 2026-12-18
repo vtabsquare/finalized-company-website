@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, Suspense, lazy } from 'react';
+import React, { useState, useEffect, useRef, Suspense, lazy, useSyncExternalStore } from 'react';
 import { initSession, trackPageView, trackEvent, stopHeartbeat, initScrollTracking, trackSectionTime, trackClick, trackBusinessEvent } from './lib/analyticsService';
 import { NavTab, Product } from './types';
 import { Navbar } from './components/Navbar';
@@ -16,6 +16,7 @@ import { MigrationFactoryCaseStudy } from './components/MigrationFactoryCaseStud
 import { HrAnalyticsCaseStudy } from './components/HrAnalyticsCaseStudy';
 import { useProjects } from './hooks/useProjects';
 import { ServicesSection } from './components/ServicesSection';
+import { getSitePath, subscribeToSitePath, pushSitePath } from './lib/siteNavigation.mjs';
 
 const Vtab365HomeSection = lazy(() => import('./components/Vtab365HomeSection').then(m => ({ default: m.Vtab365HomeSection })));
 const AiEmployeesBanner = lazy(() => import('./components/AiEmployeesBanner').then(m => ({ default: m.AiEmployeesBanner })));
@@ -74,8 +75,11 @@ export default function App() {
       };
     }
 
-    if (path === '/' && window.location.hash === '#industrial-iot') {
-      return { tab: 'iot' as NavTab, product: null };
+    if (path === '/') {
+      const hash = window.location.hash;
+      if (hash === '#industrial-iot' || hash === '#section-iot') return { tab: 'iot' as NavTab, product: null };
+      if (hash === '#section-bi-dashboards') return { tab: 'bi-dashboards' as NavTab, product: null };
+      if (hash === '#ai-agents-section') return { tab: 'agents' as NavTab, product: null };
     }
 
     const matchedTab = (Object.entries(tabRoutes).find(([, route]) => route !== '/' && route === path)?.[0] || 'home') as NavTab;
@@ -83,11 +87,14 @@ export default function App() {
   };
 
   const serviceSlugs = Object.keys(seoServices) as SeoServiceSlug[];
-  const normalizedPath = window.location.pathname.replace(/\/$/, '') || '/';
+  // A pathname is a reactive input, including when the selected tab does not change.
+  const normalizedPath = useSyncExternalStore(subscribeToSitePath, getSitePath);
   const currentServiceSlug = serviceSlugs.find(slug => normalizedPath === `/${slug}`) || null;
   const isMigrationCaseStudy = normalizedPath === '/case-studies/sql-server-to-databricks-migration-factory';
   const isHrAnalyticsCaseStudy = normalizedPath === `/${hrAnalyticsCaseStudy.slug}`;
   const caseStudyAttribution = isMigrationCaseStudy ? 'migration-factory-case-study' : isHrAnalyticsCaseStudy ? 'hr-analytics-case-study' : null;
+  const isSeoLanding = Boolean(currentServiceSlug || isMigrationCaseStudy || isHrAnalyticsCaseStudy);
+  const sectionScrollVersion = useRef(0);
 
   const initialRoute = readRoute();
   const [activeTab, setActiveTab] = useState<NavTab>(initialRoute.tab);
@@ -157,6 +164,7 @@ export default function App() {
   // Keep app state synchronized with browser Back/Forward navigation.
   useEffect(() => {
     const handlePopState = (event: PopStateEvent) => {
+      sectionScrollVersion.current++;
       const route = readRoute();
       const historyProduct = event.state?.product as Product | undefined;
       setActiveTab(route.tab);
@@ -165,7 +173,7 @@ export default function App() {
       if (!historyProduct && !route.product) {
         const savedScrollY = sessionStorage.getItem('last_scroll_y');
         requestAnimationFrame(() => {
-          if (savedScrollY && route.tab === 'home') {
+          if (savedScrollY && route.tab === 'home' && getSitePath() === '/') {
             window.scrollTo({ top: Number(savedScrollY), behavior: 'instant' });
           } else {
             window.scrollTo({ top: 0, behavior: 'instant' });
@@ -197,7 +205,7 @@ export default function App() {
 
   // ── Analytics: section time tracking ───────────────────────────────────
   useEffect(() => {
-    if (activeTab !== 'home' && activeTab !== 'products' && activeTab !== 'bi-dashboards' && activeTab !== 'agents' && activeTab !== 'iot') return;
+    if (isSeoLanding || selectedProduct || (activeTab !== 'home' && activeTab !== 'products' && activeTab !== 'bi-dashboards' && activeTab !== 'agents' && activeTab !== 'iot')) return;
     const sections = [
       ['section-hero',          'Hero'],
       ['section-services',      'Services'],
@@ -209,7 +217,7 @@ export default function App() {
     ];
     const cleanups = sections.map(([id, label]) => trackSectionTime(id, label));
     return () => cleanups.forEach(fn => fn());
-  }, [activeTab]);
+  }, [activeTab, isSeoLanding, selectedProduct]);
 
   // ── Analytics: track every tab change ──────────────────────────────────
   useEffect(() => {
@@ -271,7 +279,7 @@ export default function App() {
     setTimeout(() => setPillDockedPulse(false), 1400);
   };
 
-  const showReportingPill = isReportingBannerDismissed || isScrolledPastHero || activeTab !== 'home';
+  const showReportingPill = isSeoLanding || isReportingBannerDismissed || isScrolledPastHero || activeTab !== 'home';
   const isBannerVisible = !isReportingBannerDismissed && !isScrolledPastHero && activeTab === 'home';
 
   const handleExploreServices = () => {
@@ -282,11 +290,8 @@ export default function App() {
   const handleSelectProduct = (prod: Product) => {
     sessionStorage.setItem('last_selected_product_id', prod.id);
     sessionStorage.setItem('last_scroll_y', window.scrollY.toString());
-    window.history.pushState(
-      { view: 'architecture', product: prod },
-      '',
-      `/architecture/${encodeURIComponent(prod.id)}`
-    );
+    sectionScrollVersion.current++;
+    pushSitePath(`/architecture/${encodeURIComponent(prod.id)}`, { view: 'architecture', product: prod });
     setSelectedProduct(prod);
     window.scrollTo({ top: 0, behavior: 'instant' });
     trackEvent('product_detail_open', { product_id: prod.id, product_title: prod.title });
@@ -353,7 +358,8 @@ export default function App() {
       return;
     }
 
-    window.history.pushState({ view: 'landing' }, '', '/');
+    sectionScrollVersion.current++;
+    pushSitePath('/', { view: 'landing' });
     setSelectedProduct(null);
     setActiveTab('home');
     window.scrollTo({ top: 0, behavior: 'instant' });
@@ -365,16 +371,14 @@ export default function App() {
    */
   const scrollWhenReady = (ids: string[], onFound?: () => void) => {
     const started = Date.now();
+    const version = sectionScrollVersion.current;
     const attempt = () => {
+      // Do not pull the visitor back to a previous section after they navigate away.
+      if (version !== sectionScrollVersion.current) return;
       const el = ids.map(id => document.getElementById(id)).find(Boolean);
       if (el) {
         onFound?.();
         el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        // Sections above may still be loading and push this one down: scroll again once they settle.
-        [700, 1500, 2500].forEach(ms => setTimeout(() => {
-          const top = el.getBoundingClientRect().top;
-          if (Math.abs(top) > 120) el.scrollIntoView({ behavior: 'auto', block: 'start' });
-        }, ms));
       } else if (Date.now() - started < 4000) {
         setTimeout(attempt, 100);
       }
@@ -383,13 +387,21 @@ export default function App() {
   };
 
   const handleNavigateTab = (tab: NavTab) => {
+    sectionScrollVersion.current++;
     const targetPath = tab === 'iot' ? '/#section-iot' : (tabRoutes[tab] || '/');
     const currentPath = `${window.location.pathname}${window.location.hash}`;
     if (currentPath !== targetPath || selectedProduct) {
-      window.history.pushState({ view: 'tab', tab }, '', targetPath);
+      pushSitePath(targetPath, { view: 'tab', tab });
     }
     setSelectedProduct(null);
     setActiveTab(tab);
+
+    if (tab === 'home' || !['products', 'agents', 'bi-dashboards', 'iot'].includes(tab)) {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+    if (tab === 'products') {
+      scrollWhenReady(['ai-portfolio', 'section-portfolio']);
+    }
 
     if (tab === 'agents') {
       // The agents are listed in the portfolio catalogue; open it on its "AI Agents" filter.
@@ -403,11 +415,38 @@ export default function App() {
     }
 
     if (tab === 'iot') {
-      setTimeout(() => {
-        document.getElementById('section-iot')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }, 80);
+      scrollWhenReady(['section-iot', 'industrial-iot']);
     }
   };
+
+  // Keep crawlable links as real anchors; intercept only unmodified clicks on known
+  // first-party SEO pages so users do not download and initialize the whole app again.
+  useEffect(() => {
+    const handleSiteLink = (event: MouseEvent) => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const anchor = (event.target as Element | null)?.closest?.<HTMLAnchorElement>('a[href]');
+      if (!anchor || anchor.hasAttribute('download') || (anchor.target && anchor.target !== '_self')) return;
+      const url = new URL(anchor.href, window.location.href);
+      if (url.origin !== window.location.origin || url.search || url.hash) return;
+      const path = url.pathname.replace(/\/$/, '') || '/';
+      const isSeoLink = serviceSlugs.some(slug => path === `/${slug}`) ||
+        path === '/case-studies/sql-server-to-databricks-migration-factory' ||
+        path === `/${hrAnalyticsCaseStudy.slug}`;
+      if (!isSeoLink && path !== '/' && path !== '/solutions') return;
+      event.preventDefault();
+      if (!isSeoLink) {
+        handleNavigateTab(path === '/' ? 'home' : 'solutions');
+        return;
+      }
+      sectionScrollVersion.current++;
+      if (window.location.pathname !== url.pathname) pushSitePath(url.pathname, { view: 'seo' });
+      setSelectedProduct(null);
+      setActiveTab('home');
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    };
+    document.addEventListener('click', handleSiteLink);
+    return () => document.removeEventListener('click', handleSiteLink);
+  }, [selectedProduct, activeTab, normalizedPath]);
 
   return (
     <div className={`min-h-screen selection:bg-blue-500 selection:text-white relative transition-colors duration-300 ${
@@ -421,13 +460,13 @@ export default function App() {
       {/* Glassmorphism Header Bar */}
       {!selectedProduct && (
         <Navbar
-          activeTab={activeTab}
+          activeTab={isSeoLanding ? 'solutions' : activeTab}
           setActiveTab={handleNavigateTab}
           onOpenDemoModal={handleOpenDemoModal}
           onSelectProduct={handleSelectProduct}
           isLightMode={isLightMode}
           onToggleTheme={toggleTheme}
-          isOverHero={(activeTab === 'home' || activeTab === 'products' || activeTab === 'bi-dashboards') && !selectedProduct}
+          isOverHero={!isSeoLanding && (activeTab === 'home' || activeTab === 'products' || activeTab === 'bi-dashboards') && !selectedProduct}
           showReportingPill={showReportingPill}
           isPillDockedPulse={pillDockedPulse}
         />
@@ -483,11 +522,11 @@ export default function App() {
             />
             </div>
 
-            <Suspense fallback={<div className="min-h-screen"></div>}>
-              <div id="section-services">
-                <ServicesSection products={allProducts} onSelectProduct={handleSelectProduct} onScheduleDemo={handleOpenDemoModal} />
-              </div>
+            <div id="section-services">
+              <ServicesSection products={allProducts} onSelectProduct={handleSelectProduct} onScheduleDemo={handleOpenDemoModal} />
+            </div>
 
+            <Suspense fallback={<div className="min-h-screen"></div>}>
               <div id="section-vision">
                 <Vtab365HomeSection isLightMode={isLightMode} />
               </div>
@@ -541,13 +580,15 @@ export default function App() {
 
       </main>
 
-      {/* Footer */}
-      <Footer
-        setActiveTab={handleNavigateTab}
-        onOpenDemoModal={handleOpenDemoModal}
-        onSelectProduct={handleSelectProduct}
-        isLightMode={isLightMode}
-      />
+      {/* Footer must not suspend rendering of the header or page content. */}
+      <Suspense fallback={null}>
+        <Footer
+          setActiveTab={handleNavigateTab}
+          onOpenDemoModal={handleOpenDemoModal}
+          onSelectProduct={handleSelectProduct}
+          isLightMode={isLightMode}
+        />
+      </Suspense>
 
       {/* Website assistant (answers from /api/chat; see server/chat/) */}
       {(
@@ -558,12 +599,6 @@ export default function App() {
           onSelectProduct={handleSelectProduct}
           onNavigateTab={(tab) => {
             handleNavigateTab(tab);
-            if (tab === 'products') {
-              setTimeout(() => {
-                const el = document.getElementById('ai-portfolio');
-                if (el) el.scrollIntoView({ behavior: 'smooth' });
-              }, 100);
-            }
           }}
           isLightMode={isLightMode}
         />

@@ -13,7 +13,10 @@ export const NeuralBackground: React.FC<NeuralBackgroundProps> = ({ isLightMode 
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    let animationFrameId: number;
+    let animationFrameId = 0;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const frameInterval = 1000 / 30;
+    let lastFrame = 0;
     let width = (canvas.width = window.innerWidth);
     let height = (canvas.height = window.innerHeight);
 
@@ -21,12 +24,13 @@ export const NeuralBackground: React.FC<NeuralBackgroundProps> = ({ isLightMode 
       if (!canvas) return;
       width = canvas.width = window.innerWidth;
       height = canvas.height = window.innerHeight;
+      if (reducedMotion.matches) draw(0);
     };
 
     window.addEventListener('resize', handleResize);
 
     // Particles setup
-    const particleCount = Math.min(Math.floor((width * height) / 12000), 100);
+    const particleCount = Math.min(Math.floor((width * height) / 15000), 64);
     interface Particle {
       x: number;
       y: number;
@@ -74,22 +78,22 @@ export const NeuralBackground: React.FC<NeuralBackgroundProps> = ({ isLightMode 
     window.addEventListener('mouseleave', handleMouseLeave);
 
     // Animation Loop
-    const render = () => {
+    const draw = (step: number) => {
       ctx.clearRect(0, 0, width, height);
 
       // Connect nearby nodes
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
 
-        p.x += p.vx;
-        p.y += p.vy;
+        p.x += p.vx * step;
+        p.y += p.vy * step;
 
         if (p.x < 0) p.x = width;
         if (p.x > width) p.x = 0;
         if (p.y < 0) p.y = height;
         if (p.y > height) p.y = 0;
 
-        p.pulse += p.pulseSpeed;
+        p.pulse += p.pulseSpeed * step;
         const currentRadius = p.radius + Math.sin(p.pulse) * 0.8;
 
         // Draw node particle
@@ -151,15 +155,34 @@ export const NeuralBackground: React.FC<NeuralBackgroundProps> = ({ isLightMode 
         }
       }
 
-      animationFrameId = requestAnimationFrame(render);
     };
 
-    render();
+    const render = (now: number) => {
+      if (document.hidden || reducedMotion.matches) return;
+      const elapsed = now - lastFrame;
+      if (elapsed >= frameInterval - 1) {
+        draw(lastFrame ? Math.min(elapsed / (1000 / 60), 3) : 1);
+        lastFrame = now;
+      }
+      animationFrameId = requestAnimationFrame(render);
+    };
+    const syncAnimation = () => {
+      cancelAnimationFrame(animationFrameId);
+      lastFrame = 0;
+      if (document.hidden) return;
+      if (reducedMotion.matches) draw(0);
+      else animationFrameId = requestAnimationFrame(render);
+    };
+    document.addEventListener('visibilitychange', syncAnimation);
+    reducedMotion.addEventListener('change', syncAnimation);
+    syncAnimation();
 
     return () => {
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('mousemove', handleMouseMove);
       window.removeEventListener('mouseleave', handleMouseLeave);
+      document.removeEventListener('visibilitychange', syncAnimation);
+      reducedMotion.removeEventListener('change', syncAnimation);
       cancelAnimationFrame(animationFrameId);
     };
   }, [isLightMode]);

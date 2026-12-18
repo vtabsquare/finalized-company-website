@@ -44,7 +44,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         setScrolled(false);
       }
     };
-    window.addEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
@@ -102,26 +102,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
     trackClick('Nav Bar Link', { target_tab: tabId });
 
-    if (tabId === 'home') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    } else if (tabId === 'products') {
-      setTimeout(() => document.getElementById('ai-portfolio')?.scrollIntoView({ behavior: 'smooth' }), 80);
-    } else if (tabId === 'solutions' || tabId === 'about' || tabId === 'careers' || tabId === 'contact') {
-      window.scrollTo({ top: 0 });
-    } else if (tabId === 'bi-dashboards') {
-      setTimeout(() => {
-        const el = document.getElementById('bi-dashboards-section') || document.getElementById('section-bi-dashboards');
-        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }, 50);
-    } else if (tabId === 'agents') {
-      setTimeout(() => {
-        document.getElementById('ai-agents-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }, 80);
-    } else if (tabId === 'iot') {
-      setTimeout(() => {
-        document.getElementById('industrial-iot')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }, 80);
-    }
+    // App coordinates scrolling after the destination route has rendered.
   };
 
   const handleReportingClick = () => {
