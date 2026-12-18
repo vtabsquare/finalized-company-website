@@ -62,7 +62,7 @@ test('private Google OAuth app, verified identity, and read-only data boundaries
     return {state,stateCookie,callback:'auth/callback?code='+code+'&state='+state};
   };
   assert.equal((await req('health')).status,200);
-  const login=await req();assert.equal(login.status,200);assert.match(await login.text(),/Sign in with Google/);
+  const login=await req();assert.equal(login.status,200);const loginHtml=await login.text();assert.match(loginHtml,/Sign in with Google/);assert.ok(loginHtml.includes('href="/seo-intelligence/auth/start"'));assert.ok(!loginHtml.includes('<form action="./auth/start"'));
   assert.match(login.headers.get('content-security-policy'),/frame-ancestors 'none'/);
   assert.equal((await assertApi('gsc')).status,401);
   assert.equal((await assertApi('status','',{},{'oai-authenticated-user-id':'fake'})).status,401);
