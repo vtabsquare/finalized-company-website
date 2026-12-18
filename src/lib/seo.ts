@@ -1,3 +1,4 @@
+import { seoGuides, insightsSeo } from '../data/seoGuides.mjs';
 import type { NavTab, Product } from '../types';
 import { homeSeo, seoServices, hrAnalyticsCaseStudy } from '../data/seoServices.mjs';
 
@@ -107,4 +108,9 @@ export function updateServiceSeo(slug: keyof typeof seoServices): void {
 
 export function updateHrCaseStudySeo(): void {
   applyLandingPageSeo(hrAnalyticsCaseStudy.title, hrAnalyticsCaseStudy.description, `${SITE_URL}/${hrAnalyticsCaseStudy.slug}/`);
+}
+
+export function updateGuideSeo(slug: keyof typeof seoGuides | null): void {
+  const guide = slug ? seoGuides[slug] : null;
+  applyLandingPageSeo(guide ? guide.title + ' | VTAB Square' : insightsSeo.title, guide ? guide.description : insightsSeo.description, SITE_URL + '/insights/' + (slug ? slug + '/' : ''));
 }

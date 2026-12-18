@@ -2,6 +2,8 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { seoServices, serviceLinks, homeSeo, hrAnalyticsCaseStudy } from '../src/data/seoServices.mjs';
 
+import { seoGuides, guideLinks, insightsSeo } from '../src/data/seoGuides.mjs';
+
 const base = 'https://www.vtabsquare.com';
 const escape = value => value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
 const template = readFileSync('dist/index.html', 'utf8');
@@ -39,13 +41,30 @@ const list = items => '<ul>'+items.map(item=>'<li>'+escape(item)+'</li>').join('
 const linkList = links => '<ul>'+links.map(link=>'<li><a href="'+escape(link.href)+'">'+escape(link.label)+'</a></li>').join('')+'</ul>';
 const serviceDirectory = () => '<section><h2>Explore Our Consulting &amp; Engineering Services</h2>'+serviceLinks.map(link=>'<article><h3><a href="'+escape(link.href)+'">'+escape(link.label)+'</a></h3><p>'+escape(link.description)+'</p></article>').join('')+'</section>';
 
+const guideDirectory = () => '<section><h2><a href="/insights/">Technical insights</a></h2>'+linkList(guideLinks)+'</section>';
+for (const [slug, guide] of Object.entries(seoGuides)) {
+  const path = 'insights/'+slug, url = base+'/'+path+'/';
+  let html = meta(template,guide.title+' | VTAB Square',guide.description,url);
+  html = schema(html,[organisation,{'@type':'Article',headline:guide.title,description:guide.description,url,author:{'@id':base+'/#organization'},publisher:{'@id':base+'/#organization'}}]);
+  const sections = guide.sections.map(s=>'<section><h2>'+escape(s.title)+'</h2><p>'+escape(s.body)+'</p></section>').join('');
+  html = staticRoot(html,'<main><nav><a href="/">Home</a> / <a href="/insights/">Insights</a></nav><h1>'+escape(guide.title)+'</h1><p>'+escape(guide.intro)+'</p>'+sections+'<section><h2>Discuss your project</h2><a href="/contact">Schedule a consultation</a>'+linkList([{href:guide.service,label:guide.serviceLabel},{href:guide.caseStudy,label:guide.caseLabel}])+'</section></main>');
+  mkdirSync(join('dist',path),{recursive:true}); writeFileSync(join('dist',path,'index.html'),html);
+}
+{
+  const url=base+'/insights/';
+  let html=schema(meta(template,insightsSeo.title,insightsSeo.description,url),[organisation,{'@type':'CollectionPage',name:insightsSeo.heading,url,description:insightsSeo.description}]);
+  html=staticRoot(html,'<main><nav><a href="/">Home</a></nav><h1>'+escape(insightsSeo.heading)+'</h1><p>'+escape(insightsSeo.intro)+'</p>'+linkList(guideLinks)+'</main>');
+  mkdirSync('dist/insights',{recursive:true}); writeFileSync('dist/insights/index.html',html);
+}
+console.log('Generated '+guideLinks.length+' technical guides and Insights index');
+
 for (const [slug, page] of Object.entries(seoServices)) {
   const url=base+'/'+slug+'/';
   let html=meta(template,page.title+' | VTAB Square',page.description,url);
   html=schema(html,[organisation,{'@type':'Service','@id':url+'#service',name:page.title,description:page.intro,url,provider:{'@id':base+'/#organization'}},breadcrumb(url,page.title)]);
   const sections=page.sections.map(s=>'<section><h2>'+escape(s.title)+'</h2><p>'+escape(s.body)+'</p>'+list(s.points)+'</section>').join('');
   const faqs=page.faq.map(([question,answer])=>'<details><summary>'+escape(question)+'</summary><p>'+escape(answer)+'</p></details>').join('');
-  html=staticRoot(html,'<main><nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/solutions">Solutions</a></nav><h1>'+escape(page.title)+'</h1><p>'+escape(page.intro)+'</p><p><a href="/contact">'+escape(page.cta)+'</a></p>'+sections+'<section><h2>Typical Engagement Deliverables</h2>'+list(page.deliverables)+'</section><section><h2>Related VTAB Square Capabilities</h2>'+linkList(page.related)+'</section><section><h2>Frequently Asked Questions</h2>'+faqs+'</section><section><h2>Talk to VTAB Square</h2><p>Share your current platform, target outcome and delivery constraints. We can start with a focused assessment before defining implementation scope.</p><a href="/contact">Start a Conversation</a> · <a href="mailto:Contactsales@vtabsquare.com">Email Our Sales Team</a></section></main>');
+  html=staticRoot(html,'<main><nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/solutions">Solutions</a></nav><h1>'+escape(page.title)+'</h1><p>'+escape(page.intro)+'</p><p><a href="/contact">'+escape(page.cta)+'</a></p>'+sections+'<section><h2>Typical Engagement Deliverables</h2>'+list(page.deliverables)+'</section><section><h2>Related VTAB Square Capabilities</h2>'+linkList(page.related)+'</section>'+guideDirectory()+'<section><h2>Frequently Asked Questions</h2>'+faqs+'</section><section><h2>Talk to VTAB Square</h2><p>Share your current platform, target outcome and delivery constraints. We can start with a focused assessment before defining implementation scope.</p><a href="/contact">Start a Conversation</a> · <a href="mailto:Contactsales@vtabsquare.com">Email Our Sales Team</a></section></main>');
   mkdirSync(join('dist',slug),{recursive:true});
   writeFileSync(join('dist',slug,'index.html'),html);
 }
@@ -53,7 +72,7 @@ console.log('Generated '+serviceLinks.length+' crawlable service HTML entry poin
 
 // A readable homepage is useful without JavaScript and matches the hero and service directory displayed by React.
 let home = schema(meta(template,homeSeo.title,homeSeo.description,base+'/'),[organisation,{'@type':'WebSite','@id':base+'/#website',name:'VTAB Square',url:base+'/',publisher:{'@id':base+'/#organization'}}]);
-home=staticRoot(home,'<main><h1>'+escape(homeSeo.heading)+'</h1><p>'+escape(homeSeo.intro)+'</p><p><a href="/solutions">See Our Services</a> · <a href="/contact">Schedule a Demo</a></p>'+serviceDirectory()+'<nav aria-label="Company"><a href="/about">About VTAB Square</a> · <a href="/contact">Contact</a></nav></main>');
+home=staticRoot(home,'<main><h1>'+escape(homeSeo.heading)+'</h1><p>'+escape(homeSeo.intro)+'</p><p><a href="/solutions">See Our Services</a> · <a href="/contact">Schedule a Demo</a></p>'+serviceDirectory()+guideDirectory()+'<nav aria-label="Company"><a href="/about">About VTAB Square</a> · <a href="/contact">Contact</a></nav></main>');
 writeFileSync('dist/index.html',home);
 
 const caseStudy = {
@@ -204,7 +223,7 @@ for (const page of sitePages) {
     '</p><a href="' + href + '">Learn more</a></section>'
   ).join('');
   const root = '<div id="root"><main><h1>' + escape(page.heading) +
-    '</h1><p>' + escape(page.intro) + '</p>' + sections + (page.path === 'solutions' ? serviceDirectory() : '') +
+    '</h1><p>' + escape(page.intro) + '</p>' + sections + (page.path === 'solutions' ? serviceDirectory()+guideDirectory() : '') +
     '<p>Contact <a href="mailto:Information@vtabsquare.com">Information@vtabsquare.com</a> about your project.</p></main></div>';
   html = html.replace('<div id="root"></div>', root);
   mkdirSync(join('dist', page.path), { recursive: true });

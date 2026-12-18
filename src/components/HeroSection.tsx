@@ -190,6 +190,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   const [isMuted, setIsMuted] = useState(true);
   const [statsVisible, setStatsVisible] = useState(false);
   const [isVideoReady, setIsVideoReady] = useState(false);
+  const [mobileVideoRequested, setMobileVideoRequested] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const isMobile = useIsMobile();
 
@@ -356,51 +357,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             {/* Mobile Video Container (shown only on small screens) */}
             {isMobile && (
               <div className="fx-enter w-full aspect-[16/10] sm:aspect-video rounded-2xl overflow-hidden border border-white/10 shadow-2xl relative my-6" style={{ animationDelay: '0.29s' }}>
-                <img 
-                  src="/media/videos/company-overview-poster.jpg" 
-                  className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ${
-                    isVideoReady ? 'opacity-0' : 'opacity-60'
-                  }`}
-                  alt="" 
-                />
-                <div className={`absolute inset-0 transition-opacity duration-1000 ${
-                  isVideoReady ? 'opacity-100' : 'opacity-0'
-                }`}>
-                  <video
-                    ref={videoRef}
-                    className="w-full h-full object-cover"
-                    src={HERO_VIDEO_SRC}
-                    autoPlay
-                    muted={isMuted}
-                    loop
-                    playsInline
-                    preload="auto"
-                    onCanPlay={() => {
-                      setIsVideoReady(true);
-                      if (videoRef.current) {
-                        const playPromise = videoRef.current.play();
-                        if (playPromise !== undefined) {
-                          playPromise.catch((error) => {
-                            console.log("Mobile autoplay unmuted blocked, falling back to muted", error);
-                            setIsMuted(true);
-                            if (videoRef.current) {
-                              videoRef.current.muted = true;
-                              videoRef.current.play().catch(() => {});
-                            }
-                          });
-                        }
-                      }
-                    }}
-                  />
-                </div>
-                {/* Sound Toggle Button (Mobile) */}
-                <button
-                  onClick={() => setIsMuted(!isMuted)}
-                  className="absolute bottom-4 right-4 z-30 w-10 h-10 rounded-full bg-black/50 hover:bg-black/80 border border-white/15 backdrop-blur-md flex items-center justify-center text-white/90 hover:text-white transition-all shadow-xl"
-                  aria-label={isMuted ? 'Unmute video' : 'Mute video'}
-                >
-                  {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
-                </button>
+                <img src="/media/videos/company-overview-poster.jpg" fetchPriority="high" className="absolute inset-0 w-full h-full object-cover" alt="" />
+                {mobileVideoRequested ? <video ref={videoRef} className="absolute inset-0 w-full h-full object-cover" src={HERO_VIDEO_SRC} poster="/media/videos/company-overview-poster.jpg" autoPlay muted playsInline controls preload="metadata" /> :
+                  <button type="button" onClick={() => setMobileVideoRequested(true)} className="absolute inset-0 m-auto w-fit h-fit px-5 py-3 rounded-xl bg-slate-950/85 border border-white/30 font-semibold text-white">▶ Play company video</button>}
               </div>
             )}
 

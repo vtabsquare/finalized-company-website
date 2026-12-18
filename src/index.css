@@ -56,11 +56,11 @@
 
 .light-mode .bg-slate-900:not(#book-demo-header-btn):not([data-keep-dark]),
 .light-mode .bg-slate-950:not(#book-demo-header-btn):not([data-keep-dark]),
-.light-mode .bg-[#02040a],
-.light-mode .bg-[#030712],
-.light-mode .bg-[#020612],
-.light-mode .bg-[#0b0f19],
-.light-mode .bg-[#010309],
+.light-mode [class~="bg-[#02040a]"],
+.light-mode [class~="bg-[#030712]"],
+.light-mode [class~="bg-[#020612]"],
+.light-mode [class~="bg-[#0b0f19]"],
+.light-mode [class~="bg-[#010309]"],
 .light-mode .bg-black {
   background-color: #ffffff !important;
   color: #0f172a !important;
@@ -157,7 +157,7 @@
   background: linear-gradient(to bottom, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02)) !important;
 }
 
-.light-mode .dark-hero-canvas .bg-[linear-gradient(to_right,#1e293b15_1px,transparent_1px),linear-gradient(to_bottom,#1e293b15_1px,transparent_1px)] {
+.light-mode .dark-hero-canvas [class~="bg-[linear-gradient(to_right,#1e293b15_1px,transparent_1px),linear-gradient(to_bottom,#1e293b15_1px,transparent_1px)]"] {
   background: linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px) !important;
 }
 
@@ -857,4 +857,3 @@ html:has(.light-mode)::-webkit-scrollbar-thumb {
     animation: none !important;
   }
 }
-

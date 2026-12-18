@@ -1,3 +1,4 @@
+import { trackGa4Event } from '../lib/ga4';
 import React, { useState, useEffect } from 'react';
 import { X, Calendar, CheckCircle2, Briefcase, Loader2 } from 'lucide-react';
 import { DemoFormState } from '../types';
@@ -95,6 +96,7 @@ export const DemoModal: React.FC<DemoModalProps> = ({
       });
       const result = await response.json().catch(() => ({}));
       if (response.ok && result.received === true) {
+        trackGa4Event('generate_lead');
         trackBusinessEvent('demo_request');
         trackBusinessEvent('enquiry_success');
         if (isPricingEnquiry) sessionStorage.removeItem('vtab_reporting_cost_estimate');
