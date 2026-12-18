@@ -1,3 +1,4 @@
+import { ga4Configured } from '../lib/ga4';
 import React, { useState } from 'react';
 import { Mail, Check, ArrowRight, Shield, Globe, Loader2, MapPin, Phone, ArrowUp, Facebook, Instagram, Linkedin, Youtube, MessageCircle } from 'lucide-react';
 import { NavTab, Product } from '../types';
@@ -247,6 +248,8 @@ export const Footer: React.FC<FooterProps> = ({ setActiveTab, onOpenDemoModal, o
           <div className="flex flex-wrap items-center justify-center sm:justify-start gap-4 sm:gap-6">
             {/* Separately authenticated application for staff. */}
             <a href="https://leads.vtabsquare.com/" target="_blank" rel="noopener noreferrer" className="hover:text-blue-500">Staff Login</a>
+            <a href="/insights/" className="hover:text-blue-400">Technical Insights</a>
+            {ga4Configured && <button type="button" className="hover:text-blue-400" onClick={() => window.dispatchEvent(new Event('vtab:analytics-preferences'))}>Analytics preferences</button>}
             <a href="#privacy" className="hover:text-slate-300">Privacy Policy</a>
             <a href="#terms" className="hover:text-slate-300">Terms of Service</a>
             <a href="#security" className="hover:text-slate-300">Security Architecture</a>

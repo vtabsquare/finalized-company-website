@@ -2,6 +2,7 @@ import React from 'react';
 import { ArrowRight, CheckCircle2, Mail } from 'lucide-react';
 import { trackBusinessEvent } from '../lib/analyticsService';
 
+import { guideLinks, seoGuides } from '../data/seoGuides.mjs';
 import { seoServices } from '../data/seoServices.mjs';
 
 export type SeoServiceSlug = keyof typeof seoServices;
@@ -63,5 +64,6 @@ export const SeoServicePage: React.FC<{ slug: SeoServiceSlug; onScheduleDemo:(in
         <a href={enquiryHref} onClick={()=>trackBusinessEvent('service_email_click')} className="text-cyan-300 font-semibold inline-flex items-center gap-2"><Mail className="w-4 h-4"/> Email Our Sales Team</a>
       </div>
     </section>
+    <section className="space-y-3"><h2 className="text-2xl font-bold text-white">Technical insights</h2><ul className="space-y-2">{guideLinks.filter(link => { const g = seoGuides[link.slug as keyof typeof seoGuides]; return g.service === '/'+slug+'/' || g.caseStudy === '/'+slug+'/'; }).map(link => <li key={link.href}><a className="text-cyan-400 hover:underline" href={link.href}>{link.label}</a></li>)}</ul><a href="/insights/" className="text-cyan-400 hover:underline">Browse all technical guides</a></section>
   </div>;
 };

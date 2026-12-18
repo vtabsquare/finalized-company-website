@@ -419,6 +419,18 @@ export const seoServices = {
 }
 };
 
+const internationalDelivery = {
+  'sql-server-to-databricks-migration': 'Discuss SQL Server, T-SQL and SSIS migration assessments with teams in Ireland, the UK and the US, including access to customer-managed Databricks environments, reconciliation and agreed time-zone overlap.',
+  'power-bi-consulting-services': 'We can discuss remote Power BI consulting for teams in Ireland, the UK and the US, covering report requirements, semantic models, customer-controlled workspaces and agreed review hours.',
+  'qlik-to-power-bi-migration': 'For distributed Qlik modernization teams, agree inventory access, report-owner reviews, expression validation and migration acceptance criteria before starting remote delivery.',
+  'tableau-to-power-bi-migration': 'For distributed Tableau modernization teams, define workbook access, calculation mapping, business reconciliation and release milestones before starting remote delivery.',
+  'power-bi-testing-services': 'International QA engagements can be scoped around customer-controlled test workspaces, baseline reports, test evidence and agreed overlap with report owners.',
+  'ai-application-development': 'For international AI application projects, discuss hosting and data access constraints, human review, integration requirements and evaluation criteria with the customer team.',
+  'custom-software-development': 'Distributed software delivery can be planned around agreed collaboration hours, repository access, release approvals, support ownership and customer hosting requirements.',
+};
+for (const [slug, service] of Object.entries(seoServices)) {
+  service.sections.push({title:'International project delivery', body:internationalDelivery[slug], points:['Remote scope discovery and assessment','Customer-approved access and delivery constraints','Agree milestones and acceptance criteria before implementation']});
+}
 export const serviceLinks = Object.entries(seoServices).map(([slug, service]) => ({ slug, href: '/' + slug + '/', label: service.title, description: service.description }));
 export const homeSeo = {
   title: 'Databricks Migration, Power BI & AI Services | VTAB Square',

@@ -1,3 +1,4 @@
+import { seoGuides, guideLinks } from '../src/data/seoGuides.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, copyFileSync, readFileSync, rmSync } from 'node:fs';
@@ -41,6 +42,15 @@ test('crawlable page generator emits unique metadata, service content and discov
       const ld=[...html.matchAll(/<script type="application\/ld\+json">([^<]+)<\/script>/g)];
       assert(ld.length,url);
       for(const match of ld) JSON.parse(match[1]);
+    }
+    for(const link of guideLinks){
+      assert(urls.includes(base+link.href));
+      const html=readFileSync(join(dist,'insights',link.slug,'index.html'),'utf8'),guide=seoGuides[link.slug];
+      for(const section of guide.sections)assert(html.includes(esc(section.body)),section.title);
+      assert(html.includes('href="'+guide.service+'"'));
+      assert(html.includes('href="/contact"'));
+      assert(readFileSync(join(dist,'index.html'),'utf8').includes('href="'+link.href+'"'));
+      assert(readFileSync(join(dist,'insights/index.html'),'utf8').includes('href="'+link.href+'"'));
     }
     const hrUrl=base+'/'+hrAnalyticsCaseStudy.slug+'/';
     assert(urls.includes(hrUrl), 'Historical case study must remain discoverable');

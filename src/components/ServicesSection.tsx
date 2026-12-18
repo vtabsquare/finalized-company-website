@@ -1,3 +1,4 @@
+import { guideLinks } from '../data/seoGuides.mjs';
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Check } from 'lucide-react';
 import { Product } from '../types';
@@ -143,6 +144,10 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ products, onSe
               <p className="svc-muted text-sm mt-2 leading-relaxed">{link.description}</p>
             </a>)}
           </div>
+        </section>
+        <section aria-labelledby="technical-insights-heading" className="mt-10">
+          <h2 id="technical-insights-heading" className="text-2xl font-bold mb-4"><a href="/insights/" className="hover:text-cyan-400">Technical insights</a></h2>
+          <div className="grid sm:grid-cols-2 gap-4">{guideLinks.map(link => <a key={link.href} href={link.href} className="rounded-xl p-4 border border-slate-500/25 hover:border-cyan-400/70"><h3 className="font-semibold">{link.label}</h3><p className="svc-muted text-sm mt-2">{link.description}</p></a>)}</div>
         </section>
       </div>
     </section>

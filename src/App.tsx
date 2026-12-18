@@ -5,12 +5,14 @@ import { Navbar } from './components/Navbar';
 import { NeuralBackground } from './components/NeuralBackground';
 import { PageEffects } from './components/PageEffects';
 import { HeroSection } from './components/HeroSection';
-import { DemoModal } from './components/DemoModal';
-import { InteractiveAiSandboxModal } from './components/InteractiveAiSandboxModal';
 import { AiChatBot } from './components/AiChatBot';
 import { SITE_PRODUCTS } from './data/plainSummaries';
-import { updateSeo, updateServiceSeo, updateHrCaseStudySeo } from './lib/seo';
+import { updateSeo, updateServiceSeo, updateHrCaseStudySeo, updateGuideSeo } from './lib/seo';
 import { SeoServicePage, SeoServiceSlug } from './components/SeoServicePage';
+import { SeoGuidePage, type GuideSlug } from './components/SeoGuidePage';
+import { seoGuides } from './data/seoGuides.mjs';
+import { AnalyticsConsent } from './components/AnalyticsConsent';
+import { trackGa4Event } from './lib/ga4';
 import { seoServices, hrAnalyticsCaseStudy } from './data/seoServices.mjs';
 import { MigrationFactoryCaseStudy } from './components/MigrationFactoryCaseStudy';
 import { HrAnalyticsCaseStudy } from './components/HrAnalyticsCaseStudy';
@@ -19,6 +21,8 @@ import { ServicesSection } from './components/ServicesSection';
 import { getSitePath, subscribeToSitePath, pushSitePath } from './lib/siteNavigation.mjs';
 
 const Vtab365HomeSection = lazy(() => import('./components/Vtab365HomeSection').then(m => ({ default: m.Vtab365HomeSection })));
+const DemoModal = lazy(() => import('./components/DemoModal').then(m => ({ default: m.DemoModal })));
+const InteractiveAiSandboxModal = lazy(() => import('./components/InteractiveAiSandboxModal').then(m => ({ default: m.InteractiveAiSandboxModal })));
 const AiEmployeesBanner = lazy(() => import('./components/AiEmployeesBanner').then(m => ({ default: m.AiEmployeesBanner })));
 const PortfolioSection = lazy(() => import('./components/PortfolioSection').then(m => ({ default: m.PortfolioSection })));
 const BiDashboardsSection = lazy(() => import('./components/BiDashboardsSection').then(m => ({ default: m.BiDashboardsSection })));
@@ -90,10 +94,12 @@ export default function App() {
   // A pathname is a reactive input, including when the selected tab does not change.
   const normalizedPath = useSyncExternalStore(subscribeToSitePath, getSitePath);
   const currentServiceSlug = serviceSlugs.find(slug => normalizedPath === `/${slug}`) || null;
+  const guideSlug = (Object.keys(seoGuides) as GuideSlug[]).find(slug => normalizedPath === '/insights/'+slug) || null;
+  const isInsights = normalizedPath === '/insights' || Boolean(guideSlug);
   const isMigrationCaseStudy = normalizedPath === '/case-studies/sql-server-to-databricks-migration-factory';
   const isHrAnalyticsCaseStudy = normalizedPath === `/${hrAnalyticsCaseStudy.slug}`;
   const caseStudyAttribution = isMigrationCaseStudy ? 'migration-factory-case-study' : isHrAnalyticsCaseStudy ? 'hr-analytics-case-study' : null;
-  const isSeoLanding = Boolean(currentServiceSlug || isMigrationCaseStudy || isHrAnalyticsCaseStudy);
+  const isSeoLanding = Boolean(currentServiceSlug || isMigrationCaseStudy || isHrAnalyticsCaseStudy || isInsights);
   const sectionScrollVersion = useRef(0);
 
   const initialRoute = readRoute();
@@ -108,6 +114,10 @@ export default function App() {
   const [demoInterest, setDemoInterest] = useState('');
   const [demoSource, setDemoSource] = useState('website');
   const [isSandboxModalOpen, setIsSandboxModalOpen] = useState(false);
+  const [demoMounted, setDemoMounted] = useState(false);
+  const [sandboxMounted, setSandboxMounted] = useState(false);
+  useEffect(() => { if (isDemoModalOpen) setDemoMounted(true); }, [isDemoModalOpen]);
+  useEffect(() => { if (isSandboxModalOpen) setSandboxMounted(true); }, [isSandboxModalOpen]);
   // Dark is the standard look. A visitor's own choice is remembered.
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
     try { return localStorage.getItem('vtab_theme') === 'light' ? 'light' : 'dark'; } catch { return 'dark'; }
@@ -194,8 +204,9 @@ export default function App() {
       let canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]'); if (canonical) canonical.href = 'https://www.vtabsquare.com/case-studies/sql-server-to-databricks-migration-factory/';
     } else if (isHrAnalyticsCaseStudy) updateHrCaseStudySeo();
     else if (currentServiceSlug) updateServiceSeo(currentServiceSlug);
+    else if (isInsights) updateGuideSeo(guideSlug);
     else updateSeo(activeTab, selectedProduct);
-  }, [activeTab, selectedProduct, currentServiceSlug, isMigrationCaseStudy, isHrAnalyticsCaseStudy]);
+  }, [activeTab, selectedProduct, currentServiceSlug, isMigrationCaseStudy, isHrAnalyticsCaseStudy, isInsights, guideSlug]);
 
   // ── Analytics: scroll depth (fires at 25/50/75/90/100%) ────────────────
   useEffect(() => {
@@ -221,8 +232,8 @@ export default function App() {
 
   // ── Analytics: track every tab change ──────────────────────────────────
   useEffect(() => {
-    trackPageView(currentServiceSlug || caseStudyAttribution || activeTab);
-  }, [activeTab, currentServiceSlug, caseStudyAttribution]);
+    trackPageView(currentServiceSlug || caseStudyAttribution || (isInsights ? guideSlug || 'insights' : activeTab));
+  }, [activeTab, currentServiceSlug, caseStudyAttribution, isInsights, guideSlug]);
 
   const toggleTheme = () => {
     const next = theme === 'dark' ? 'light' : 'dark';
@@ -231,7 +242,8 @@ export default function App() {
   };
 
   const handleOpenDemoModal = (interestArea?: string) => {
-    setDemoSource(currentServiceSlug ? `service-page:${currentServiceSlug}` : caseStudyAttribution || 'website');
+    setDemoSource(currentServiceSlug ? `service-page:${currentServiceSlug}` : caseStudyAttribution || (isInsights ? 'insights:'+(guideSlug || 'index') : 'website'));
+    trackGa4Event('demo_cta_click');
     if (currentServiceSlug) void trackEvent('service_enquiry_open', { service_slug: currentServiceSlug });
     if (interestArea) {
       setDemoInterest(interestArea);
@@ -431,7 +443,7 @@ export default function App() {
       const path = url.pathname.replace(/\/$/, '') || '/';
       const isSeoLink = serviceSlugs.some(slug => path === `/${slug}`) ||
         path === '/case-studies/sql-server-to-databricks-migration-factory' ||
-        path === `/${hrAnalyticsCaseStudy.slug}`;
+        path === `/${hrAnalyticsCaseStudy.slug}` || path === '/insights' || Object.keys(seoGuides).some(slug => path === '/insights/'+slug);
       if (!isSeoLink && path !== '/' && path !== '/solutions') return;
       event.preventDefault();
       if (!isSeoLink) {
@@ -476,7 +488,9 @@ export default function App() {
       <main className="relative z-10">
         
         {/* Search-focused service landing pages */}
-        {isMigrationCaseStudy ? (
+        {isInsights ? (
+          <SeoGuidePage slug={guideSlug} onScheduleDemo={handleOpenDemoModal} />
+        ) : isMigrationCaseStudy ? (
           <MigrationFactoryCaseStudy onScheduleDemo={handleOpenDemoModal} />
         ) : isHrAnalyticsCaseStudy ? (
           <HrAnalyticsCaseStudy onScheduleDemo={handleOpenDemoModal} />
@@ -604,19 +618,23 @@ export default function App() {
         />
       )}
 
+      <AnalyticsConsent path={normalizedPath} />
+
       {/* Modals & Dialogs */}
+      {(isDemoModalOpen || demoMounted) && <Suspense fallback={<div role="status" className="fixed inset-0 z-[100] grid place-items-center bg-slate-950/75 text-white">Loading…</div>}>
       <DemoModal
         isOpen={isDemoModalOpen}
         onClose={() => setIsDemoModalOpen(false)}
         initialInterest={demoInterest}
         referralSource={demoSource}
-      />
+      /></Suspense>}
 
+      {(isSandboxModalOpen || sandboxMounted) && <Suspense fallback={<div role="status" className="fixed inset-0 z-[100] grid place-items-center bg-slate-950/75 text-white">Loading…</div>}>
       <InteractiveAiSandboxModal
         isOpen={isSandboxModalOpen}
         onClose={() => setIsSandboxModalOpen(false)}
         onScheduleDemo={handleOpenDemoModal}
-      />
+      /></Suspense>}
 
       {contactAdminAppName && (
         <div
