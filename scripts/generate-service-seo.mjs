@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { seoServices, serviceLinks, homeSeo } from '../src/data/seoServices.mjs';
+import { seoServices, serviceLinks, homeSeo, hrAnalyticsCaseStudy } from '../src/data/seoServices.mjs';
 
 const base = 'https://www.vtabsquare.com';
 const escape = value => value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
@@ -73,6 +73,18 @@ const caseStudy = {
 }
 console.log('Generated migration case study');
 
+
+// Preserve the previous site's established HR analytics case-study path.
+{
+  const page=hrAnalyticsCaseStudy, url=base+'/'+page.slug+'/';
+  let html=meta(template,page.title,page.description,url);
+  html=schema(html,[organisation,{'@type':'Article','@id':url+'#article',headline:page.heading,description:page.description,url,author:{'@id':base+'/#organization'},publisher:{'@id':base+'/#organization'}},{'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Home',item:base+'/'},{'@type':'ListItem',position:2,name:'Power BI Consulting',item:base+'/power-bi-consulting-services/'},{'@type':'ListItem',position:3,name:page.heading,item:url}]}]);
+  const sections=page.sections.map(s=>'<section><h2>'+escape(s.title)+'</h2><p>'+escape(s.body)+'</p></section>').join('');
+  html=staticRoot(html,'<main><nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/power-bi-consulting-services/">Power BI Consulting</a></nav><h1>'+escape(page.heading)+'</h1><p>'+escape(page.intro)+'</p><p><a href="/contact">'+escape(page.cta)+'</a></p>'+sections+'<section><h2>Discuss Your Workforce Reporting Requirements</h2><p>Share your current HR data sources, reporting challenges and desired business metrics with VTAB Square.</p><a href="/contact">'+escape(page.cta)+'</a> · <a href="mailto:Contactsales@vtabsquare.com">Email Our Sales Team</a>'+linkList(page.related)+'</section></main>');
+  mkdirSync(join('dist',page.slug),{recursive:true});
+  writeFileSync(join('dist',page.slug,'index.html'),html);
+}
+console.log('Generated legacy HR analytics case study');
 
 // The original SPA routes previously served the homepage's title, canonical and
 // empty #root to crawlers until JavaScript ran. Generate distinct HTML documents
