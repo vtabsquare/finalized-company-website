@@ -55,7 +55,7 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({
         )}
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div id="ai-portfolio-catalogue" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 scroll-mt-24">
         <CatalogueGrid
           products={applications}
           groupOf={product => product.category}

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Search } from 'lucide-react';
 import { Product } from '../types';
 import { ProductCard } from './ProductCard';
@@ -21,7 +21,18 @@ export const CatalogueGrid: React.FC<CatalogueGridProps> = ({
   const [group, setGroup] = useState('All');
   const [query, setQuery] = useState('');
 
-  const groups = ['All', ...new Set(products.map(groupOf))];
+  const groups: string[] = ['All', ...new Set<string>(products.map(groupOf))];
+
+  // Other parts of the site (the menu, the assistant) can ask for one group, e.g. "AI Agents".
+  useEffect(() => {
+    const onFilter = (e: Event) => {
+      const wanted = String((e as CustomEvent).detail || '').toLowerCase();
+      const match = groups.find(g => g.toLowerCase() === wanted);
+      if (match) { setGroup(match); setQuery(''); }
+    };
+    window.addEventListener('vtab:catalogue-filter', onFilter);
+    return () => window.removeEventListener('vtab:catalogue-filter', onFilter);
+  }, [groups.join('|')]);
   const search = query.trim().toLowerCase();
   const visible = products.filter(product =>
     (group === 'All' || groupOf(product) === group) &&

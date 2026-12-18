@@ -353,6 +353,29 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'instant' });
   };
 
+  /**
+   * Scrolls to the first of these sections once it is on the page. Home sections load lazily,
+   * so when arriving from another page they can take a moment to appear.
+   */
+  const scrollWhenReady = (ids: string[], onFound?: () => void) => {
+    const started = Date.now();
+    const attempt = () => {
+      const el = ids.map(id => document.getElementById(id)).find(Boolean);
+      if (el) {
+        onFound?.();
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        // Sections above may still be loading and push this one down: scroll again once they settle.
+        [700, 1500, 2500].forEach(ms => setTimeout(() => {
+          const top = el.getBoundingClientRect().top;
+          if (Math.abs(top) > 120) el.scrollIntoView({ behavior: 'auto', block: 'start' });
+        }, ms));
+      } else if (Date.now() - started < 4000) {
+        setTimeout(attempt, 100);
+      }
+    };
+    setTimeout(attempt, 80);
+  };
+
   const handleNavigateTab = (tab: NavTab) => {
     const targetPath = tab === 'iot' ? '/#section-iot' : (tabRoutes[tab] || '/');
     const currentPath = `${window.location.pathname}${window.location.hash}`;
@@ -363,16 +386,14 @@ export default function App() {
     setActiveTab(tab);
 
     if (tab === 'agents') {
-      setTimeout(() => {
-        document.getElementById('ai-agents-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }, 80);
+      // The agents are listed in the portfolio catalogue; open it on its "AI Agents" filter.
+      scrollWhenReady(['ai-agents-section', 'ai-portfolio-catalogue', 'ai-portfolio'], () => {
+        window.dispatchEvent(new CustomEvent('vtab:catalogue-filter', { detail: 'AI Agents' }));
+      });
     }
 
     if (tab === 'bi-dashboards') {
-      setTimeout(() => {
-        const el = document.getElementById('bi-dashboards-section') || document.getElementById('section-bi-dashboards');
-        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }, 80);
+      scrollWhenReady(['bi-dashboards-section', 'section-bi-dashboards']);
     }
 
     if (tab === 'iot') {
@@ -427,7 +448,7 @@ export default function App() {
               onScheduleDemo={handleOpenDemoModal}
             />
           </Suspense>
-        ) : activeTab !== 'home' && activeTab !== 'products' && activeTab !== 'bi-dashboards' && activeTab !== 'iot' ? (
+        ) : activeTab !== 'home' && activeTab !== 'products' && activeTab !== 'bi-dashboards' && activeTab !== 'agents' && activeTab !== 'iot' ? (
           <Suspense fallback={<div className="h-screen w-full flex items-center justify-center text-white">Loading...</div>}>
             <PageViews
               activeTab={activeTab}
@@ -520,9 +541,10 @@ export default function App() {
         isLightMode={isLightMode}
       />
 
-      {/* Integrated Floating AI Assistant Bot */}
-      {!selectedProduct && (
+      {/* Website assistant (answers from /api/chat; see server/chat/) */}
+      {(
         <AiChatBot
+          products={allProducts}
           onScheduleDemo={handleOpenDemoModal}
           onOpenSandbox={() => setIsSandboxModalOpen(true)}
           onSelectProduct={handleSelectProduct}

@@ -11,10 +11,15 @@
     "lint": "tsc --noEmit",
     "report": "node scripts/sendDailyReport.js",
     "report:nginx": "node scripts/nginxVisitorReport.js",
-    "report:nginx:email": "node scripts/sendNginxVisitorReport.js"
+    "report:nginx:email": "node scripts/sendNginxVisitorReport.js",
+    "chat:server": "tsx scripts/chatAssistantServer.ts",
+    "chat:learn": "tsx scripts/chatLearningJob.ts",
+    "chat:test": "tsx scripts/testChatAssistant.ts",
+    "chat:eval": "tsx scripts/evalChatAssistant.ts"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",
+    "@huggingface/transformers": "^3.8.1",
     "@supabase/supabase-js": "^2.110.8",
     "@tailwindcss/vite": "^4.1.14",
     "@vitejs/plugin-react": "^5.0.4",
@@ -25,6 +30,7 @@
     "pg": "^8.23.1",
     "react": "^19.0.1",
     "react-dom": "^19.0.1",
+    "tsx": "^4.21.0",
     "vite": "^6.2.3"
   },
   "devDependencies": {
@@ -33,7 +39,6 @@
     "autoprefixer": "^10.4.21",
     "esbuild": "^0.25.0",
     "tailwindcss": "^4.1.14",
-    "tsx": "^4.21.0",
     "typescript": "~5.8.2",
     "vite": "^6.2.3"
   }

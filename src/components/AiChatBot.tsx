@@ -1,244 +1,375 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { 
-  Bot, 
-  X, 
-  Send, 
-  Sparkles, 
-  Calendar, 
-  Cpu, 
-  ArrowRight, 
-  RefreshCw, 
-  MessageSquare, 
-  ChevronDown,
-  Layers,
-  BarChart3,
-  CheckCircle2,
-  Minimize2,
-  Maximize2
-} from 'lucide-react';
+import { Bot, X, Send, ArrowRight, Minimize2, Maximize2, ThumbsUp, ThumbsDown, Mail, Phone, RotateCcw } from 'lucide-react';
 import { Product } from '../types';
-import { PRODUCTS_DATA } from '../data/contentData';
+
+/**
+ * The VTAB Square website assistant. Answers come from the server (/api/chat), which
+ * reads the live product list and the site's own content; see server/chat/.
+ */
 
 interface AiChatBotProps {
   onScheduleDemo: (interestProduct?: string) => void;
-  onOpenSandbox: () => void;
   onSelectProduct: (product: Product) => void;
   onNavigateTab: (tabId: any) => void;
+  /** The live product list, so "See Details" buttons open the right page. */
+  products?: Product[];
+  /** Kept for compatibility; the assistant no longer opens the sandbox. */
+  onOpenSandbox?: () => void;
   isLightMode?: boolean;
 }
+
+type ChatAction =
+  | { type: 'open_product'; label: string; productId: string; section?: 'video' | 'demo' | 'how' }
+  | { type: 'send_enquiry'; label: string; interest: string }
+  | { type: 'book_demo'; label: string; interest: string }
+  | { type: 'open_page'; label: string; path: string }
+  | { type: 'contact'; label: string };
 
 interface ChatMessage {
   id: string;
   sender: 'user' | 'bot';
   text: string;
-  timestamp: string;
-  actionButtons?: {
-    label: string;
-    actionType: 'demo' | 'sandbox' | 'product' | 'navigate';
-    payload?: string;
-  }[];
+  time: string;
+  actions?: ChatAction[];
+  /** Server id, for ratings. Absent on local messages. */
+  messageId?: string;
+  rating?: 'up' | 'down';
+  kind?: 'contact' | 'error' | 'enquiry';
+  /** For an enquiry form: what the visitor is interested in. */
+  interest?: string;
+  /** For an enquiry form: set once it has been sent. */
+  sent?: boolean;
 }
 
-const SUGGESTED_QUESTIONS = [
-  "What AI products do you offer?",
-  "How does QlikView to Power BI migration work?",
-  "What are Autonomous AI Employees?",
-  "Tell me about FaceAuth enterprise liveness",
-  "Can I test the AI Sandbox with custom data?",
-  "How can I book a product demo?"
-];
+/** Where on a See Details page each media section is. */
+const SECTION_ID: Record<string, string> = { demo: 'ps-demo', how: 'ps-how' };
 
-export const AiChatBot: React.FC<AiChatBotProps> = ({
-  onScheduleDemo,
-  onOpenSandbox,
-  onSelectProduct,
-  onNavigateTab,
-  isLightMode = false,
-}) => {
-  const [isOpen, setIsOpen] = useState(false);
-  const [isMinimized, setIsMinimized] = useState(false);
-  const [inputQuery, setInputQuery] = useState('');
-  const [isTyping, setIsTyping] = useState(false);
-  const [unreadCount, setUnreadCount] = useState(1);
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    {
-      id: 'welcome-1',
-      sender: 'bot',
-      text: "👋 Hello! I am the **VTAB AI Knowledge & Solutions Assistant**.\n\nI can help you explore our enterprise AI products, automated data migration tools, FaceAuth biometrics, or schedule a live demo. What would you like to build today?",
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      actionButtons: [
-        { label: '🚀 Explore All 8 Products', actionType: 'navigate', payload: 'products' },
-        { label: '⚡ Open AI Sandbox', actionType: 'sandbox' },
-        { label: '📅 Schedule Demo', actionType: 'demo', payload: 'General Demo' }
-      ]
-    }
-  ]);
-
-  const messagesEndRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (isOpen) {
-      setUnreadCount(0);
-      scrollToBottom();
-    }
-  }, [isOpen, messages]);
-
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+/** Waits for a section of the newly opened product page, then scrolls to it. */
+function scrollToSection(id: string) {
+  const started = Date.now();
+  const attempt = () => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setTimeout(() => { if (Math.abs(el.getBoundingClientRect().top) > 120) el.scrollIntoView({ block: 'start' }); }, 900);
+    } else if (Date.now() - started < 4000) setTimeout(attempt, 120);
   };
+  setTimeout(attempt, 150);
+}
 
-  const generateBotReply = (query: string) => {
-    const q = query.toLowerCase();
+/** The short form shown in the chat when the visitor agrees to send an enquiry to the team. */
+function EnquiryForm({ interest, recent, isLightMode, onSent }: {
+  interest: string; recent: string[]; isLightMode: boolean; onSent: (name: string) => void;
+}) {
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [company, setCompany] = useState('');
+  const [phone, setPhone] = useState('');
+  const [note, setNote] = useState('');
+  const [state, setState] = useState<'idle' | 'sending' | 'error'>('idle');
+  const field = `w-full px-2.5 py-2 rounded-lg text-[11px] border outline-none focus:border-blue-500 ${
+    isLightMode ? 'bg-white border-slate-300 text-slate-900' : 'bg-slate-900/80 border-white/15 text-slate-100'
+  }`;
+  const valid = name.trim().length > 1 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
 
-    // Qlik or Migration
-    if (q.includes('qlik') || q.includes('power bi') || q.includes('migration') || q.includes('convert')) {
-      const qlikProd = PRODUCTS_DATA.find(p => p.id === 'qlik-to-powerbi-migration');
-      return {
-        text: "🔄 **QlikView to Power BI Automated Migration Engine**\n\nOur platform automatically parses QlikView set analysis formulas, variables, and data models directly into Microsoft Power BI DAX code with **99.4% precision**.\n\nKey Highlights:\n• Converts 1,000+ calculations in minutes\n• Preserves exact data relationships & security filters\n• Cuts manual rewrite timeline by up to 80%",
-        actionButtons: [
-          { label: '🔍 View QlikView Specs', actionType: 'product' as const, payload: 'qlik-to-powerbi-migration' },
-          { label: '📅 Book Migration Demo', actionType: 'demo' as const, payload: 'QlikView to Power BI Migration' }
-        ]
-      };
-    }
-
-    // AI Employees or Autonomous
-    if (q.includes('employee') || q.includes('autonomous') || q.includes('agent') || q.includes('worker') || q.includes('bot')) {
-      return {
-        text: "🤖 **Autonomous AI Employees**\n\nWe deploy specialized digital AI team members that execute end-to-end enterprise tasks 24/7:\n\n1. **Data Analytics Lead** (DAX/SQL Synthesis)\n2. **Migration Architect** (Legacy Code Translation)\n3. **Construction Estimator** (CAD/BoQ Vision Parsing)\n4. **Support Resolution Agent** (L1 Ticket Auto-Closing)\n\nWould you like to try them in our live sandbox?",
-        actionButtons: [
-          { label: '⚡ Test AI Employees in Sandbox', actionType: 'sandbox' as const },
-          { label: '📅 Book AI Employee Demo', actionType: 'demo' as const, payload: 'Autonomous AI Employees' }
-        ]
-      };
-    }
-
-    // FaceAuth or Biometrics
-    if (q.includes('face') || q.includes('biometric') || q.includes('faceauth') || q.includes('liveness') || q.includes('security')) {
-      return {
-        text: "🔒 **FaceAuth Enterprise Biometrics**\n\nFaceAuth provides millisecond facial recognition with **3D Liveness Detection** to prevent spoofing with photos or videos.\n\n• Match Latency: **< 14ms**\n• False Acceptance Rate: **< 0.0001%**\n• Offline Edge Deployment & Active Directory SSO Support",
-        actionButtons: [
-          { label: '🔍 View FaceAuth Specs', actionType: 'product' as const, payload: 'faceauth' },
-          { label: '📅 Book Security Demo', actionType: 'demo' as const, payload: 'FaceAuth Enterprise' }
-        ]
-      };
-    }
-
-    // Construction, CAD, Blueprint, GBTI, Estimator
-    if (q.includes('construction') || q.includes('cad') || q.includes('blueprint') || q.includes('home') || q.includes('estimate') || q.includes('boq')) {
-      return {
-        text: "🏗️ **Smart Construction & Estimation Suite**\n\nWe offer two flagship AI tools for construction & engineering:\n\n1. **GBTI Smart Home Builder**: AI CAD blueprint vision parsing & spatial measurement verification.\n2. **BuildSmart Estimator**: Automatic Bill of Quantities (BoQ) extraction from PDF architectural drawings in under 3 minutes.",
-        actionButtons: [
-          { label: '🔍 GBTI Blueprint Builder', actionType: 'product' as const, payload: 'gbti-smart-home-builder' },
-          { label: '🔍 BuildSmart Estimator', actionType: 'product' as const, payload: 'buildsmart-estimator' },
-          { label: '📅 Book Construction Demo', actionType: 'demo' as const, payload: 'Construction AI Suite' }
-        ]
-      };
-    }
-
-    // Sandbox or Test Data
-    if (q.includes('sandbox') || q.includes('test') || q.includes('excel') || q.includes('csv') || q.includes('try')) {
-      return {
-        text: "⚡ **Interactive AI Sandbox**\n\nOur sandbox allows you to test natural language DAX queries, upload CSV datasets, simulate automated QlikView syntax conversion, or run CAD blueprint parsing in real-time right in your browser!",
-        actionButtons: [
-          { label: '⚡ Launch Interactive Sandbox', actionType: 'sandbox' as const }
-        ]
-      };
-    }
-
-    // Products list or general inquiry
-    if (q.includes('product') || q.includes('offer') || q.includes('solution') || q.includes('what do you do') || q.includes('service')) {
-      return {
-        text: "✨ **VTAB Square AI Product Suite (8 Live Systems)**:\n\n1. **AI Reporting Platform**: NL to DAX & Power BI reports\n2. **QlikView ➔ Power BI**: Automated code translation\n3. **GBTI Smart Home Builder**: AI CAD blueprint vision\n4. **BuildSmart Estimator**: Automated BoQ cost estimation\n5. **FaceAuth Enterprise**: 3D Liveness biometric verification\n6. **Packaging Optimizer**: 3D Spatial freight bin packing\n7. **AI L1 Support Agent**: Autonomous ServiceNow/Okta ticketing\n8. **Postgres ➔ SQL Server**: Low-downtime DB migration",
-        actionButtons: [
-          { label: '🚀 Explore All Products', actionType: 'navigate' as const, payload: 'products' },
-          { label: '📅 Schedule Demo', actionType: 'demo' as const, payload: 'Product Suite Overview' }
-        ]
-      };
-    }
-
-    // Demo or Contact
-    if (q.includes('demo') || q.includes('contact') || q.includes('pricing') || q.includes('cost') || q.includes('book') || q.includes('meeting')) {
-      return {
-        text: "📅 **Schedule a Live Demo**\n\nOur AI solution architects are available for 1-on-1 walkthroughs tailored to your organization's data infrastructure and goals.\n\nPick a product interest or request a custom architectural audit below:",
-        actionButtons: [
-          { label: '📅 Book 1-on-1 Architecture Demo', actionType: 'demo' as const, payload: 'Executive Demo' },
-          { label: '✉️ Send Direct Message', actionType: 'navigate' as const, payload: 'contact' }
-        ]
-      };
-    }
-
-    // Default Fallback Response
-    return {
-      text: `Thank you for your question about "${query}".\n\nVTab Square specializes in domain-specific enterprise AI solutions spanning automated reporting, legacy code conversion, 3D biometrics, and autonomous AI agents.\n\nWould you like to speak with our AI experts or test our interactive sandbox?`,
-      actionButtons: [
-        { label: '📅 Book Demo', actionType: 'demo' as const, payload: query },
-        { label: '⚡ Open AI Sandbox', actionType: 'sandbox' as const },
-        { label: '🚀 View All Solutions', actionType: 'navigate' as const, payload: 'solutions' }
-      ]
-    };
-  };
-
-  const handleSendMessage = (textToSend?: string) => {
-    const text = textToSend || inputQuery;
-    if (!text.trim()) return;
-
-    const userMsg: ChatMessage = {
-      id: `user-${Date.now()}`,
-      sender: 'user',
-      text: text,
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-    };
-
-    setMessages(prev => [...prev, userMsg]);
-    setInputQuery('');
-    setIsTyping(true);
-
-    setTimeout(() => {
-      const replyData = generateBotReply(text);
-      const botMsg: ChatMessage = {
-        id: `bot-${Date.now()}`,
-        sender: 'bot',
-        text: replyData.text,
-        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        actionButtons: replyData.actionButtons
-      };
-
-      setMessages(prev => [...prev, botMsg]);
-      setIsTyping(false);
-    }, 800);
-  };
-
-  const handleActionClick = (btn: { actionType: string; payload?: string }) => {
-    if (btn.actionType === 'demo') {
-      onScheduleDemo(btn.payload || 'AI Solution Demo');
-      setIsOpen(false);
-    } else if (btn.actionType === 'sandbox') {
-      onOpenSandbox();
-      setIsOpen(false);
-    } else if (btn.actionType === 'product' && btn.payload) {
-      const prod = PRODUCTS_DATA.find(p => p.id === btn.payload);
-      if (prod) {
-        onSelectProduct(prod);
-        setIsOpen(false);
-      }
-    } else if (btn.actionType === 'navigate' && btn.payload) {
-      onNavigateTab(btn.payload);
-      setIsOpen(false);
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!valid || state === 'sending') return;
+    setState('sending');
+    const message = [
+      'Enquiry from the website assistant',
+      `Interested in: ${interest}`,
+      company.trim() && `Company: ${company.trim()}`,
+      phone.trim() && `Phone: ${phone.trim()}`,
+      note.trim() && `Note: ${note.trim()}`,
+      recent.length ? `\nQuestions asked in the chat:\n${recent.map(q => `- ${q}`).join('\n')}` : '',
+    ].filter(Boolean).join('\n');
+    try {
+      const { sendContactInquiryEmails } = await import('../lib/brevoService');
+      const { success } = await sendContactInquiryEmails(name.trim(), email.trim(), message);
+      if (!success) throw new Error('not sent');
+      onSent(name.trim().split(/\s+/)[0]);
+    } catch {
+      setState('error');
     }
   };
 
   return (
+    <form onSubmit={submit} className="mt-3 space-y-2" aria-label="Send your enquiry to the team">
+      <p className="text-[10px] text-slate-400">About: <strong>{interest}</strong></p>
+      <input className={field} placeholder="Your name *" value={name} onChange={e => setName(e.target.value)} autoComplete="name" required />
+      <input className={field} placeholder="Work email *" type="email" value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" required />
+      <div className="flex gap-2">
+        <input className={field} placeholder="Company" value={company} onChange={e => setCompany(e.target.value)} autoComplete="organization" />
+        <input className={field} placeholder="Phone" type="tel" value={phone} onChange={e => setPhone(e.target.value)} autoComplete="tel" />
+      </div>
+      <textarea className={`${field} resize-none`} rows={2} placeholder="Anything to add? (optional)" value={note} onChange={e => setNote(e.target.value)} />
+      {state === 'error' && <p className="text-[10px] text-red-400">It could not be sent. Please email {EMAIL} or call {PHONE}.</p>}
+      <button type="submit" disabled={!valid || state === 'sending'}
+        className="w-full py-2 rounded-lg text-[11px] font-semibold bg-blue-600 hover:bg-blue-700 text-white disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed">
+        {state === 'sending' ? 'Sending…' : 'Send to the Team'}
+      </button>
+    </form>
+  );
+}
+
+const EMAIL = 'Information@vtabsquare.com';
+const PHONE = '+91 99625 97975';
+const STORAGE_KEY = 'vtab_chat_v2';
+const SESSION_KEY = 'vtab_chat_session';
+
+const STARTERS = [
+  'What do you offer?',
+  'Move from Tableau or QlikView to Power BI',
+  'SQL Server to Databricks migration',
+  'Show me your AI agents',
+  'How does pricing work?',
+  'Talk to a person',
+];
+
+const WELCOME: ChatMessage = {
+  id: 'welcome',
+  sender: 'bot',
+  text:
+    "Hi, I'm the VTAB Square assistant. Ask me anything about our data and BI migrations, Power BI reporting, AI agents or business applications, or tell me what you're trying to fix.",
+  time: '',
+};
+
+/** Site paths that map to a tab of the single-page app; anything else loads the page. */
+const TAB_FOR_PATH: Record<string, string> = {
+  '/': 'home',
+  '/solutions': 'solutions',
+  '/careers': 'careers',
+  '/contact': 'contact',
+  '/about': 'about',
+  '/#section-bi-dashboards': 'bi-dashboards',
+  '/#ai-agents-section': 'agents',
+};
+
+const now = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+const newId = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`);
+
+function sessionId(): string {
+  try {
+    let id = sessionStorage.getItem(SESSION_KEY);
+    if (!id) { id = newId(); sessionStorage.setItem(SESSION_KEY, id); }
+    return id;
+  } catch {
+    return newId();
+  }
+}
+
+function loadMessages(): ChatMessage[] {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY) || '[]');
+    return Array.isArray(saved) && saved.length ? saved : [WELCOME];
+  } catch {
+    return [WELCOME];
+  }
+}
+
+/** Bold and links inside one line. Only site paths and the company email become links. */
+function renderInline(text: string, onLink: (href: string) => void, keyBase: string): React.ReactNode[] {
+  const parts: React.ReactNode[] = [];
+  const re = /\*\*([^*]+)\*\*|\[([^\]]+)\]\(([^)\s]+)\)/g;
+  let last = 0;
+  let m: RegExpExecArray | null;
+  let i = 0;
+  while ((m = re.exec(text))) {
+    if (m.index > last) parts.push(text.slice(last, m.index));
+    if (m[1]) parts.push(<strong key={`${keyBase}-b${i++}`} className="font-semibold">{m[1]}</strong>);
+    else {
+      const href = m[3];
+      if (href.startsWith('/') || href.toLowerCase().startsWith('mailto:')) {
+        parts.push(
+          <a
+            key={`${keyBase}-a${i++}`}
+            href={href}
+            onClick={e => { if (href.startsWith('/')) { e.preventDefault(); onLink(href); } }}
+            className="underline underline-offset-2 text-blue-400 hover:text-blue-300"
+          >
+            {m[2]}
+          </a>,
+        );
+      } else parts.push(m[2]);
+    }
+    last = re.lastIndex;
+  }
+  if (last < text.length) parts.push(text.slice(last));
+  return parts;
+}
+
+/** Paragraphs and bullet or numbered lists. */
+function RichText({ text, onLink }: { text: string; onLink: (href: string) => void }) {
+  const blocks: React.ReactNode[] = [];
+  const lines = text.split('\n');
+  let list: { ordered: boolean; items: string[] } | null = null;
+  const flush = () => {
+    if (!list) return;
+    const Tag = list.ordered ? 'ol' : 'ul';
+    blocks.push(
+      <Tag key={`l${blocks.length}`} className={`${list.ordered ? 'list-decimal' : 'list-disc'} pl-4 space-y-1`}>
+        {list.items.map((it, j) => <li key={j}>{renderInline(it, onLink, `l${blocks.length}-${j}`)}</li>)}
+      </Tag>,
+    );
+    list = null;
+  };
+  for (const raw of lines) {
+    const line = raw.trimEnd();
+    const bullet = line.match(/^\s*[-*•]\s+(.*)$/);
+    const numbered = line.match(/^\s*\d+[.)]\s+(.*)$/);
+    if (bullet || numbered) {
+      const ordered = Boolean(numbered);
+      if (!list || list.ordered !== ordered) { flush(); list = { ordered, items: [] }; }
+      list.items.push((bullet || numbered)![1]);
+      continue;
+    }
+    flush();
+    if (line.trim()) blocks.push(<p key={`p${blocks.length}`}>{renderInline(line, onLink, `p${blocks.length}`)}</p>);
+  }
+  flush();
+  return <div className="space-y-2">{blocks}</div>;
+}
+
+export const AiChatBot: React.FC<AiChatBotProps> = ({
+  onScheduleDemo,
+  onSelectProduct,
+  onNavigateTab,
+  products = [],
+  isLightMode = false,
+}) => {
+  const [isOpen, setIsOpen] = useState(false);
+  const [isMinimized, setIsMinimized] = useState(false);
+  const [input, setInput] = useState('');
+  const [isTyping, setIsTyping] = useState(false);
+  const [messages, setMessages] = useState<ChatMessage[]>(loadMessages);
+  const [suggestions, setSuggestions] = useState<string[]>(STARTERS);
+  const endRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify(messages.slice(-30))); } catch { /* storage full or blocked */ }
+  }, [messages]);
+
+  useEffect(() => {
+    if (isOpen && !isMinimized) {
+      endRef.current?.scrollIntoView({ behavior: 'smooth' });
+      // On phones, focusing would open the keyboard after every reply.
+      if (window.matchMedia?.('(pointer: fine)').matches) inputRef.current?.focus();
+    }
+  }, [isOpen, isMinimized, messages, isTyping]);
+
+  const openPath = (path: string) => {
+    const productMatch = path.match(/^\/architecture\/([^/?#]+)/);
+    if (productMatch) {
+      const product = products.find(p => p.id === decodeURIComponent(productMatch[1]));
+      if (product) { onSelectProduct(product); setIsOpen(false); return; }
+      window.location.href = path;
+      return;
+    }
+    const tab = TAB_FOR_PATH[path];
+    if (tab) { onNavigateTab(tab); setIsOpen(false); return; }
+    window.location.href = path;
+  };
+
+  const runAction = (action: ChatAction) => {
+    if (action.type === 'open_product') {
+      openPath(`/architecture/${action.productId}`);
+      if (action.section && SECTION_ID[action.section]) scrollToSection(SECTION_ID[action.section]);
+      else window.scrollTo({ top: 0 });
+    }
+    else if (action.type === 'send_enquiry') {
+      // One open form at a time.
+      setMessages(prev => [...prev.filter(m => !(m.kind === 'enquiry' && !m.sent)), {
+        id: newId(), sender: 'bot', time: now(), kind: 'enquiry', interest: action.interest,
+        text: 'Please share your details and our team will get back to you.',
+      }]);
+    }
+    else if (action.type === 'open_page') openPath(action.path);
+    else if (action.type === 'book_demo') { onScheduleDemo(action.interest); setIsOpen(false); }
+    else if (action.type === 'contact') {
+      setMessages(prev => [...prev, {
+        id: newId(), sender: 'bot', time: now(), kind: 'contact',
+        text: 'You can reach our team directly. Offices in Coimbatore, India and Wausau, USA cover India and US business hours.',
+        actions: [{ type: 'book_demo', label: 'Book a Call', interest: 'Talk to the team' }],
+      }]);
+    }
+  };
+
+  const send = async (override?: string) => {
+    const text = (override ?? input).trim().slice(0, 1500);
+    if (!text || isTyping) return;
+    const userMsg: ChatMessage = { id: newId(), sender: 'user', text, time: now() };
+    const history = [...messages, userMsg];
+    setMessages(history);
+    setInput('');
+    setIsTyping(true);
+    try {
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          sessionId: sessionId(),
+          page: window.location.pathname + window.location.hash,
+          messages: history
+            .filter(m => m.id !== 'welcome' && !m.kind)
+            .slice(-12)
+            .map(m => ({ role: m.sender === 'user' ? 'user' : 'assistant', text: m.text })),
+        }),
+      });
+      const isJson = (res.headers.get('content-type') || '').includes('application/json');
+      const data = isJson ? await res.json() : null;
+      if (!res.ok || !data?.reply) throw new Error(data?.error || 'unavailable');
+      setMessages(prev => [...prev, {
+        id: newId(), sender: 'bot', time: now(), text: data.reply, actions: data.actions, messageId: data.messageId,
+      }]);
+      setSuggestions(Array.isArray(data.suggestions) && data.suggestions.length ? data.suggestions : STARTERS);
+    } catch (e) {
+      const msg = e instanceof Error && e.message !== 'unavailable' && !e.message.startsWith('Failed') ? e.message : '';
+      setMessages(prev => [...prev, {
+        id: newId(), sender: 'bot', time: now(), kind: 'error',
+        text: msg || "Sorry, I can't answer right now. Our team can help straight away by email or phone.",
+        actions: [{ type: 'contact', label: 'Contact the Team' }, { type: 'book_demo', label: 'Book a Demo', interest: text.slice(0, 120) }],
+      }]);
+    } finally {
+      setIsTyping(false);
+    }
+  };
+
+  const rate = (msg: ChatMessage, rating: 'up' | 'down') => {
+    if (!msg.messageId || msg.rating) return;
+    setMessages(prev => prev.map(m => (m.id === msg.id ? { ...m, rating } : m)));
+    fetch('/api/chat/feedback', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ messageId: msg.messageId, rating }),
+    }).catch(() => {});
+  };
+
+  const restart = () => {
+    setMessages([WELCOME]);
+    setSuggestions(STARTERS);
+    try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignore */ }
+  };
+
+  const bubbleBot = isLightMode
+    ? 'bg-slate-100 text-slate-800 rounded-tl-none border border-slate-200'
+    : 'bg-white/5 text-slate-200 rounded-tl-none border border-white/10';
+  const actionBtn = isLightMode
+    ? 'bg-blue-600 hover:bg-blue-700 text-white shadow-sm'
+    : 'bg-blue-500/20 hover:bg-blue-600 text-blue-300 hover:text-white border border-blue-400/30';
+
+  return (
     <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end pointer-events-none">
-      
-      {/* Expanded Chat Drawer Box */}
       {isOpen && (
-        <div 
+        <div
+          role="dialog"
+          aria-label="VTAB Square Assistant"
           className={`pointer-events-auto mb-4 w-[92vw] sm:w-[420px] rounded-2xl shadow-2xl border transition-all duration-300 overflow-hidden flex flex-col ${
-            isMinimized ? 'h-16' : 'h-[540px]'
+            isMinimized ? 'h-16' : 'h-[min(600px,75vh)]'
           } ${
-            isLightMode 
-              ? 'bg-white/95 text-slate-900 border-slate-200 shadow-slate-400/20 backdrop-blur-2xl' 
+            isLightMode
+              ? 'bg-white/95 text-slate-900 border-slate-200 shadow-slate-400/20 backdrop-blur-2xl'
               : 'bg-[#020612]/95 text-slate-100 border-white/15 shadow-black/80 backdrop-blur-2xl'
           }`}
         >
@@ -251,111 +382,110 @@ export const AiChatBot: React.FC<AiChatBotProps> = ({
                 <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-blue-600 to-purple-600 flex items-center justify-center text-white shadow-md">
                   <Bot className="w-4 h-4" />
                 </div>
-                <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-500 rounded-full border-2 border-slate-900 animate-pulse" />
+                <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-500 rounded-full border-2 border-slate-900" />
               </div>
-
               <div>
-                <div className="flex items-center gap-1.5">
-                  <h4 className="text-xs font-bold leading-tight">VTAB AI Assistant</h4>
-                  <span className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-cyan-500/10 text-cyan-500 border border-cyan-500/20">
-                    Active
-                  </span>
-                </div>
-                <p className="text-[10px] text-slate-400">Enterprise AI Knowledge Base</p>
+                <h4 className="text-xs font-bold leading-tight">VTAB Square Assistant</h4>
+                <p className="text-[10px] text-slate-400">Answers from our current products and services</p>
               </div>
             </div>
-
             <div className="flex items-center gap-1">
-              <button
-                onClick={() => setIsMinimized(!isMinimized)}
-                className="p-1.5 rounded-lg hover:bg-white/10 text-slate-400 hover:text-white transition-colors cursor-pointer"
-                title={isMinimized ? "Expand Chat" : "Minimize Chat"}
-              >
+              <button onClick={restart} className="p-1.5 rounded-lg hover:bg-white/10 text-slate-400 hover:text-white transition-colors cursor-pointer" title="Start a New Conversation" aria-label="Start a new conversation">
+                <RotateCcw className="w-3.5 h-3.5" />
+              </button>
+              <button onClick={() => setIsMinimized(!isMinimized)} className="p-1.5 rounded-lg hover:bg-white/10 text-slate-400 hover:text-white transition-colors cursor-pointer" title={isMinimized ? 'Expand Chat' : 'Minimize Chat'} aria-label={isMinimized ? 'Expand chat' : 'Minimize chat'}>
                 {isMinimized ? <Maximize2 className="w-3.5 h-3.5" /> : <Minimize2 className="w-3.5 h-3.5" />}
               </button>
-
-              <button
-                onClick={() => setIsOpen(false)}
-                className="p-1.5 rounded-lg hover:bg-red-500/20 text-slate-400 hover:text-red-400 transition-colors cursor-pointer"
-                title="Close Assistant"
-              >
+              <button onClick={() => setIsOpen(false)} className="p-1.5 rounded-lg hover:bg-red-500/20 text-slate-400 hover:text-red-400 transition-colors cursor-pointer" title="Close Assistant" aria-label="Close assistant">
                 <X className="w-4 h-4" />
               </button>
             </div>
           </div>
 
-          {/* Chat Content Body (when not minimized) */}
           {!isMinimized && (
             <>
-              {/* Messages Container */}
-              <div className="flex-1 overflow-y-auto p-4 space-y-4 text-xs font-sans">
-                
-                {messages.map((msg) => (
-                  <div
-                    key={msg.id}
-                    className={`flex flex-col ${msg.sender === 'user' ? 'items-end' : 'items-start'}`}
-                  >
-                    <div className="flex items-center gap-1 mb-1 text-[10px] text-slate-400 px-1">
-                      <span>{msg.sender === 'user' ? 'You' : 'VTAB AI'}</span>
-                      <span>•</span>
-                      <span>{msg.timestamp}</span>
-                    </div>
+              {/* Messages */}
+              <div className="flex-1 overflow-y-auto p-4 space-y-4 text-xs font-sans" aria-live="polite">
+                {messages.map(msg => (
+                  <div key={msg.id} className={`flex flex-col ${msg.sender === 'user' ? 'items-end' : 'items-start'}`}>
+                    {msg.time && (
+                      <div className="flex items-center gap-1 mb-1 text-[10px] text-slate-400 px-1">
+                        <span>{msg.sender === 'user' ? 'You' : 'VTAB Square'}</span>
+                        <span>•</span>
+                        <span>{msg.time}</span>
+                      </div>
+                    )}
+                    <div className={`max-w-[88%] p-3.5 rounded-2xl leading-relaxed shadow-sm ${
+                      msg.sender === 'user' ? 'bg-blue-600 text-white rounded-tr-none whitespace-pre-wrap' : bubbleBot
+                    }`}>
+                      {msg.sender === 'user' ? msg.text : <RichText text={msg.text} onLink={openPath} />}
 
-                    <div
-                      className={`max-w-[88%] p-3.5 rounded-2xl whitespace-pre-wrap leading-relaxed shadow-sm ${
-                        msg.sender === 'user'
-                          ? 'bg-blue-600 text-white rounded-tr-none'
-                          : isLightMode
-                            ? 'bg-slate-100 text-slate-800 rounded-tl-none border border-slate-200'
-                            : 'bg-white/5 text-slate-200 rounded-tl-none border border-white/10'
-                      }`}
-                    >
-                      {msg.text}
+                      {msg.kind === 'enquiry' && !msg.sent && (
+                        <EnquiryForm
+                          interest={msg.interest || 'General enquiry'}
+                          recent={messages.filter(m => m.sender === 'user').slice(-4).map(m => m.text.slice(0, 200))}
+                          isLightMode={isLightMode}
+                          onSent={first => setMessages(prev => [
+                            ...prev.map(m => (m.id === msg.id ? { ...m, sent: true, text: 'Your details were sent to the team.' } : m)),
+                            { id: newId(), sender: 'bot', time: now(), text: `Thank you, ${first}. Your enquiry about **${msg.interest || 'our services'}** has been sent to the VTAB Square team, and a confirmation is on its way to your email. Is there anything else I can help with?` },
+                          ])}
+                        />
+                      )}
 
-                      {/* Action Buttons inside Bot Message */}
-                      {msg.actionButtons && msg.actionButtons.length > 0 && (
-                        <div className="mt-3 pt-2.5 border-t border-slate-200/40 dark:border-white/10 flex flex-wrap gap-1.5">
-                          {msg.actionButtons.map((btn, idx) => (
-                            <button
-                              key={idx}
-                              onClick={() => handleActionClick(btn)}
-                              className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition-all flex items-center gap-1 cursor-pointer ${
-                                isLightMode
-                                  ? 'bg-blue-600 hover:bg-blue-700 text-white shadow-sm'
-                                  : 'bg-blue-500/20 hover:bg-blue-600 text-blue-300 hover:text-white border border-blue-400/30'
-                              }`}
-                            >
-                              <span>{btn.label}</span>
+                      {msg.kind === 'contact' && (
+                        <div className="mt-3 space-y-1.5">
+                          <a href={`mailto:${EMAIL}`} className="flex items-center gap-2 text-blue-400 hover:text-blue-300"><Mail className="w-3.5 h-3.5" />{EMAIL}</a>
+                          <a href={`tel:${PHONE.replace(/\s/g, '')}`} className="flex items-center gap-2 text-blue-400 hover:text-blue-300"><Phone className="w-3.5 h-3.5" />{PHONE}</a>
+                        </div>
+                      )}
+
+                      {msg.actions && msg.actions.length > 0 && (
+                        <div className={`mt-3 pt-2.5 border-t flex flex-wrap gap-1.5 ${isLightMode ? 'border-slate-200' : 'border-white/10'}`}>
+                          {msg.actions.map((a, i) => (
+                            <button key={i} onClick={() => runAction(a)} className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition-all flex items-center gap-1 cursor-pointer ${actionBtn}`}>
+                              <span>{a.label}</span>
                               <ArrowRight className="w-3 h-3" />
                             </button>
                           ))}
                         </div>
                       )}
                     </div>
+
+                    {msg.messageId && (
+                      <div className="flex items-center gap-1 mt-1 px-1 text-slate-400">
+                        {msg.rating ? (
+                          <span className="text-[10px]">Thanks for the feedback</span>
+                        ) : (
+                          <>
+                            <button onClick={() => rate(msg, 'up')} className="p-1 rounded hover:text-emerald-400 cursor-pointer" aria-label="Helpful answer" title="Helpful"><ThumbsUp className="w-3 h-3" /></button>
+                            <button onClick={() => rate(msg, 'down')} className="p-1 rounded hover:text-red-400 cursor-pointer" aria-label="Unhelpful answer" title="Not helpful"><ThumbsDown className="w-3 h-3" /></button>
+                          </>
+                        )}
+                      </div>
+                    )}
                   </div>
                 ))}
 
-                {/* Typing Indicator */}
                 {isTyping && (
-                  <div className="flex items-center gap-2 text-slate-400 text-xs p-2">
-                    <Bot className="w-4 h-4 text-blue-400 animate-spin" />
-                    <span className="font-mono text-[11px]">VTAB AI is synthesizing response...</span>
+                  <div className="flex items-center gap-1.5 text-slate-400 p-2" aria-label="The assistant is writing">
+                    <span className="w-1.5 h-1.5 rounded-full bg-blue-400 animate-bounce" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-blue-400 animate-bounce [animation-delay:150ms]" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-blue-400 animate-bounce [animation-delay:300ms]" />
                   </div>
                 )}
-
-                <div ref={messagesEndRef} />
+                <div ref={endRef} />
               </div>
 
-              {/* Quick Suggested Question Chips */}
+              {/* Suggested questions */}
               <div className={`p-2.5 border-t border-b overflow-x-auto flex items-center gap-1.5 scrollbar-none shrink-0 ${
                 isLightMode ? 'bg-slate-50 border-slate-200' : 'bg-black/30 border-white/5'
               }`}>
-                <span className="text-[10px] uppercase font-bold text-slate-400 shrink-0 px-1">Ask:</span>
-                {SUGGESTED_QUESTIONS.map((q, idx) => (
+                {suggestions.map((q, i) => (
                   <button
-                    key={idx}
-                    onClick={() => handleSendMessage(q)}
-                    className={`text-[10px] font-medium px-2.5 py-1 rounded-full whitespace-nowrap transition-all cursor-pointer shrink-0 ${
+                    key={i}
+                    onClick={() => send(q)}
+                    disabled={isTyping}
+                    className={`text-[10px] font-medium px-2.5 py-1 rounded-full whitespace-nowrap transition-all cursor-pointer shrink-0 disabled:opacity-50 ${
                       isLightMode
                         ? 'bg-white text-slate-700 hover:bg-blue-50 border border-slate-200'
                         : 'bg-white/5 text-slate-300 hover:bg-blue-600/30 hover:text-white border border-white/10'
@@ -366,71 +496,53 @@ export const AiChatBot: React.FC<AiChatBotProps> = ({
                 ))}
               </div>
 
-              {/* Chat Input Bar */}
-              <div className={`p-3 flex items-center gap-2 shrink-0 ${
-                isLightMode ? 'bg-white border-t border-slate-200' : 'bg-slate-950 border-t border-white/10'
-              }`}>
-                <input
-                  type="text"
-                  value={inputQuery}
-                  onChange={(e) => setInputQuery(e.target.value)}
-                  onKeyDown={(e) => e.key === 'Enter' && handleSendMessage()}
-                  placeholder="Ask about DAX, QlikView, FaceAuth, AI Employees..."
-                  className={`flex-1 px-3 py-2 rounded-xl text-xs outline-none transition-all ${
-                    isLightMode
-                      ? 'bg-slate-100 text-slate-900 placeholder:text-slate-400 border border-slate-200 focus:border-blue-500'
-                      : 'bg-white/5 text-white placeholder:text-slate-500 border border-white/10 focus:border-blue-400'
-                  }`}
-                />
-                <button
-                  onClick={() => handleSendMessage()}
-                  disabled={!inputQuery.trim()}
-                  className="p-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-40 text-white transition-all cursor-pointer shadow-md"
-                >
-                  <Send className="w-4 h-4" />
-                </button>
+              {/* Input */}
+              <div className={`px-3 pt-3 pb-2 shrink-0 ${isLightMode ? 'bg-white border-t border-slate-200' : 'bg-slate-950 border-t border-white/10'}`}>
+                <form className="flex items-center gap-2" onSubmit={e => { e.preventDefault(); send(); }}>
+                  <input
+                    ref={inputRef}
+                    type="text"
+                    value={input}
+                    maxLength={1500}
+                    onChange={e => setInput(e.target.value)}
+                    placeholder="Ask about migrations, Power BI, AI agents..."
+                    aria-label="Your message"
+                    className={`flex-1 px-3 py-2 rounded-xl text-xs outline-none transition-all ${
+                      isLightMode
+                        ? 'bg-slate-100 text-slate-900 placeholder:text-slate-400 border border-slate-200 focus:border-blue-500'
+                        : 'bg-white/5 text-white placeholder:text-slate-500 border border-white/10 focus:border-blue-400'
+                    }`}
+                  />
+                  <button type="submit" disabled={!input.trim() || isTyping} aria-label="Send" className="p-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-40 text-white transition-all cursor-pointer shadow-md">
+                    <Send className="w-4 h-4" />
+                  </button>
+                </form>
+                <p className="text-[9px] text-slate-500 mt-1.5 text-center">AI answers can contain mistakes. For quotes and commitments, please talk to our team.</p>
               </div>
             </>
           )}
         </div>
       )}
 
-      {/* Circular Floating Launcher Button */}
+      {/* Launcher */}
       <button
-        onClick={() => {
-          setIsOpen(!isOpen);
-          setIsMinimized(false);
-        }}
+        onClick={() => { setIsOpen(!isOpen); setIsMinimized(false); }}
         className={`pointer-events-auto w-14 h-14 sm:w-16 sm:h-16 rounded-full shadow-2xl transition-all duration-300 flex items-center justify-center cursor-pointer group hover:scale-110 relative ${
           isOpen
-            ? isLightMode
-              ? 'bg-slate-900 text-white border-2 border-slate-700 shadow-slate-900/40'
-              : 'bg-slate-900 text-white border-2 border-slate-700 shadow-blue-500/30'
+            ? 'bg-slate-900 text-white border-2 border-slate-700 shadow-blue-500/30'
             : isLightMode
               ? 'bg-gradient-to-tr from-blue-600 via-indigo-600 to-cyan-500 text-white border-2 border-white shadow-xl shadow-blue-600/30'
               : 'bg-gradient-to-tr from-blue-600 via-indigo-600 to-purple-600 text-white border-2 border-blue-400/40 shadow-blue-500/40'
         }`}
-        title="Open VTAB AI Assistant"
+        title="Open VTAB Square Assistant"
+        aria-label={isOpen ? 'Close VTAB Square Assistant' : 'Open VTAB Square Assistant'}
         id="ai-bot-launcher-btn"
       >
-        <div className="relative flex items-center justify-center">
-          <Bot className="w-7 h-7 transition-transform group-hover:rotate-12" />
-          
-          {unreadCount > 0 && !isOpen && (
-            <span className="absolute -top-2 -right-2 w-4 h-4 rounded-full bg-cyan-400 text-slate-950 text-[10px] font-black flex items-center justify-center border-2 border-white shadow-md animate-bounce">
-              !
-            </span>
-          )}
-        </div>
-
-        {/* Pulse Ring */}
+        {isOpen ? <X className="w-6 h-6" /> : <Bot className="w-7 h-7 transition-transform group-hover:rotate-12" />}
         {!isOpen && (
-          <span className={`absolute inset-0 rounded-full animate-ping opacity-25 pointer-events-none ${
-            isLightMode ? 'bg-blue-600' : 'bg-cyan-400'
-          }`} />
+          <span className={`absolute inset-0 rounded-full animate-ping opacity-25 pointer-events-none ${isLightMode ? 'bg-blue-600' : 'bg-cyan-400'}`} />
         )}
       </button>
-
     </div>
   );
 };

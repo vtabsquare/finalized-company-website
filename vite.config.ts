@@ -2,7 +2,8 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { defineConfig, type Plugin } from 'vite';
+import { defineConfig, loadEnv, type Plugin } from 'vite';
+import { createChatHandler, chatConfigFromEnv } from './server/chat/http';
 
 const projectRoot = fileURLToPath(new URL('.', import.meta.url));
 
@@ -61,9 +62,34 @@ function desktopReleaseDevPlugin(): Plugin {
   };
 }
 
-export default defineConfig(() => {
+/** The website assistant (/api/chat) for local dev and preview; production runs scripts/chatAssistantServer.ts. */
+function chatAssistantPlugin(env: Record<string, string>): Plugin {
+  let handler: ReturnType<typeof createChatHandler> | null = null;
+  // Local origins: the usual ports plus the one this server actually runs on.
+  const getHandler = (port?: number) =>
+    (handler ??= createChatHandler(
+      chatConfigFromEnv(env, {
+        allowedOrigins: [...new Set([3000, 4173, ...(port ? [port] : [])])].flatMap(p => [`http://localhost:${p}`, `http://127.0.0.1:${p}`])
+          .concat((env.CHAT_ALLOWED_ORIGINS || '').split(',')),
+        cacheDir: path.resolve(projectRoot, 'server/chat/.cache'),
+      }),
+    ));
+  const mount = (middlewares: { use: (fn: (req: any, res: any, next: () => void) => void) => void }, port?: number) =>
+    middlewares.use((req, res, next) => {
+      if (!req.url?.startsWith('/api/chat')) return next();
+      getHandler(port)(req, res).then(done => { if (!done) next(); }, () => next());
+    });
   return {
-    plugins: [react(), tailwindcss(), desktopReleaseDevPlugin()],
+    name: 'vtab-chat-assistant',
+    configureServer(server) { mount(server.middlewares, server.config.server.port); },
+    configurePreviewServer(server) { mount(server.middlewares, server.config.preview.port); },
+  };
+}
+
+export default defineConfig(({ mode }) => {
+  const env = { ...loadEnv(mode, projectRoot, ''), ...process.env } as Record<string, string>;
+  return {
+    plugins: [react(), tailwindcss(), desktopReleaseDevPlugin(), chatAssistantPlugin(env)],
     resolve: {
       alias: {
         '@': path.resolve(projectRoot, '.'),

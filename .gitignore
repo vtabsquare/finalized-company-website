@@ -9,3 +9,4 @@ coverage/
 *.zip
  
 scratch/
+server/chat/.cache/
