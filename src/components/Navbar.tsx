@@ -1,8 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Menu, X, ArrowUpRight, ArrowRight, Sparkle, Sun, Moon, ChevronDown, Building2, Briefcase, Mail, ChartNoAxesCombined } from 'lucide-react';
+import { Menu, X, ArrowUpRight, ArrowRight, Sparkle, Sun, Moon, ChevronDown, Building2, Briefcase, Mail, ChartNoAxesCombined, Search } from 'lucide-react';
 import { NavTab, Product } from '../types';
 import { SITE_PRODUCTS } from '../data/plainSummaries';
 import { trackClick } from '../lib/analyticsService';
+
+const GOOGLE_SEARCH_CONSOLE_URL = 'https://search.google.com/search-console/performance/search-analytics?resource_id=sc-domain%3Avtabsquare.com';
 
 interface NavbarProps {
   activeTab: NavTab;
@@ -374,6 +376,32 @@ export const Navbar: React.FC<NavbarProps> = ({
                     </div>
                     <ArrowUpRight className="w-3.5 h-3.5 shrink-0 opacity-70" aria-hidden="true" />
                   </a>
+
+                  <a
+                    id="nav-link-google-search-console"
+                    href={GOOGLE_SEARCH_CONSOLE_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    role="menuitem"
+                    tabIndex={moreDropdownOpen ? 0 : -1}
+                    onClick={() => setMoreDropdownOpen(false)}
+                    className={`relative w-full px-3 py-2.5 rounded-xl text-left flex items-center gap-3.5 cursor-pointer group border border-transparent transition-colors ${
+                      isLightMode
+                        ? 'hover:bg-slate-900/[0.04] hover:border-slate-900/[0.07] text-slate-700 hover:text-slate-950'
+                        : 'hover:bg-white/[0.08] hover:border-white/[0.14] text-slate-200 hover:text-white'
+                    }`}
+                  >
+                    <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border ${
+                      isLightMode ? 'bg-white/80 border-slate-900/[0.06]' : 'bg-white/[0.07] border-white/[0.1]'
+                    }`}>
+                      <Search className="w-4 h-4 text-blue-400" aria-hidden="true" />
+                    </div>
+                    <div className="flex flex-col flex-1 min-w-0">
+                      <span className="text-[13px] font-semibold tracking-tight leading-tight">Google Search Console</span>
+                      <span className={`text-[11px] leading-snug mt-0.5 ${isLightMode ? 'text-slate-500' : 'text-slate-300/75'}`}>Original Google reports · Sign-in required</span>
+                    </div>
+                    <ArrowUpRight className="w-3.5 h-3.5 shrink-0 opacity-70" aria-hidden="true" />
+                  </a>
                 </div>
               </div>
             </div>
@@ -499,6 +527,20 @@ export const Navbar: React.FC<NavbarProps> = ({
             >
               <ChartNoAxesCombined className="w-4 h-4 text-cyan-400 shrink-0" aria-hidden="true" />
               <span className="flex-1">SEO Intelligence <span className="block text-xs font-normal opacity-75">Administrator access only</span></span>
+              <ArrowUpRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+            </a>
+            <a
+              id="nav-link-google-search-console-mobile"
+              href={GOOGLE_SEARCH_CONSOLE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setMobileMenuOpen(false)}
+              className={`col-span-2 p-3 text-sm font-semibold rounded-lg flex items-center gap-2 ${
+                isLightMode ? 'bg-slate-100 text-slate-800 border border-slate-200' : 'bg-white/[0.04] text-slate-300 border border-white/[0.08]'
+              }`}
+            >
+              <Search className="w-4 h-4 text-blue-400 shrink-0" aria-hidden="true" />
+              <span className="flex-1">Google Search Console <span className="block text-xs font-normal opacity-75">Original Google reports · Sign-in required</span></span>
               <ArrowUpRight className="w-4 h-4 shrink-0" aria-hidden="true" />
             </a>
           </div>
