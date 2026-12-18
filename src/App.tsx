@@ -11,6 +11,7 @@ import { AiChatBot } from './components/AiChatBot';
 import { SITE_PRODUCTS } from './data/plainSummaries';
 import { updateSeo, updateServiceSeo } from './lib/seo';
 import { SeoServicePage, SeoServiceSlug } from './components/SeoServicePage';
+import { seoServices } from './data/seoServices.mjs';
 import { MigrationFactoryCaseStudy } from './components/MigrationFactoryCaseStudy';
 import { useProjects } from './hooks/useProjects';
 import { ServicesSection } from './components/ServicesSection';
@@ -80,7 +81,7 @@ export default function App() {
     return { tab: matchedTab, product: null };
   };
 
-  const serviceSlugs: SeoServiceSlug[] = ['sql-server-to-databricks-migration', 'power-bi-consulting-services', 'ai-application-development'];
+  const serviceSlugs = Object.keys(seoServices) as SeoServiceSlug[];
   const normalizedPath = window.location.pathname.replace(/\/$/, '') || '/';
   const currentServiceSlug = serviceSlugs.find(slug => normalizedPath === `/${slug}`) || null;
   const isMigrationCaseStudy = normalizedPath === '/case-studies/sql-server-to-databricks-migration-factory';
@@ -125,7 +126,7 @@ export default function App() {
 
   // ── Analytics: init once on mount ──────────────────────────────────────
   useEffect(() => {
-    initSession('home');
+    initSession(currentServiceSlug || (isMigrationCaseStudy ? 'migration-factory-case-study' : activeTab));
     return () => stopHeartbeat();
   }, []);
 
@@ -208,8 +209,8 @@ export default function App() {
 
   // ── Analytics: track every tab change ──────────────────────────────────
   useEffect(() => {
-    trackPageView(activeTab);
-  }, [activeTab]);
+    trackPageView(currentServiceSlug || (isMigrationCaseStudy ? 'migration-factory-case-study' : activeTab));
+  }, [activeTab, currentServiceSlug, isMigrationCaseStudy]);
 
   const toggleTheme = () => {
     const next = theme === 'dark' ? 'light' : 'dark';
@@ -218,7 +219,8 @@ export default function App() {
   };
 
   const handleOpenDemoModal = (interestArea?: string) => {
-    setDemoSource('website');
+    setDemoSource(currentServiceSlug ? `service-page:${currentServiceSlug}` : isMigrationCaseStudy ? 'migration-factory-case-study' : 'website');
+    if (currentServiceSlug) void trackEvent('service_enquiry_open', { service_slug: currentServiceSlug });
     if (interestArea) {
       setDemoInterest(interestArea);
     } else {
