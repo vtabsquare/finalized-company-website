@@ -1,13 +1,14 @@
 import type { NavTab, Product } from '../types';
+import { homeSeo, seoServices, hrAnalyticsCaseStudy } from '../data/seoServices.mjs';
 
 const SITE_URL = 'https://www.vtabsquare.com';
-const DEFAULT_DESCRIPTION = 'VTAB Square develops AI applications and provides SQL Server to Databricks migration, Power BI consulting, data engineering and custom software development for businesses in India and the United States.';
+const DEFAULT_DESCRIPTION = homeSeo.description;
 
 type SeoDetails = { title: string; description: string; path: string };
 
 const pageSeo: Partial<Record<NavTab, SeoDetails>> = {
   home: {
-    title: 'VTAB Square | AI Software, Databricks Migration & Power BI Consulting',
+    title: homeSeo.title,
     description: DEFAULT_DESCRIPTION,
     path: '/',
   },
@@ -86,32 +87,24 @@ export function updateSeo(tab: NavTab, product: Product | null): void {
 }
 
 
-const serviceSeo = {
-  'sql-server-to-databricks-migration': {
-    title: 'SQL Server to Databricks Migration Services | VTAB Square',
-    description: 'SQL Server to Databricks migration services covering assessment, schema and code conversion, Delta Lake, Unity Catalog, reconciliation and phased cutover.',
-  },
-  'power-bi-consulting-services': {
-    title: 'Power BI Consulting & Migration Services | VTAB Square',
-    description: 'Power BI consulting for semantic models, DAX, Power Query, dashboards, paginated reports, QlikView migration, optimization and governance.',
-  },
-  'ai-application-development': {
-    title: 'Enterprise AI Application Development | VTAB Square',
-    description: 'Enterprise AI application development with LLM and RAG integration, workflow automation, modern web engineering, governance and human oversight.',
-  },
-} as const;
-
-export function updateServiceSeo(slug: keyof typeof serviceSeo): void {
-  const detail = serviceSeo[slug];
-  const canonical = `${SITE_URL}/${slug}/`;
-  document.title = detail.title;
-  ensureMeta('meta[name="description"]', { name: 'description' }, detail.description);
-  ensureMeta('meta[property="og:title"]', { property: 'og:title' }, detail.title);
-  ensureMeta('meta[property="og:description"]', { property: 'og:description' }, detail.description);
+function applyLandingPageSeo(title: string, description: string, canonical: string): void {
+  document.title = title;
+  ensureMeta('meta[name="description"]', { name: 'description' }, description);
+  ensureMeta('meta[property="og:title"]', { property: 'og:title' }, title);
+  ensureMeta('meta[property="og:description"]', { property: 'og:description' }, description);
   ensureMeta('meta[property="og:url"]', { property: 'og:url' }, canonical);
-  ensureMeta('meta[name="twitter:title"]', { name: 'twitter:title' }, detail.title);
-  ensureMeta('meta[name="twitter:description"]', { name: 'twitter:description' }, detail.description);
+  ensureMeta('meta[name="twitter:title"]', { name: 'twitter:title' }, title);
+  ensureMeta('meta[name="twitter:description"]', { name: 'twitter:description' }, description);
   let link = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
   if (!link) { link = document.createElement('link'); link.rel = 'canonical'; document.head.appendChild(link); }
   link.href = canonical;
+}
+
+export function updateServiceSeo(slug: keyof typeof seoServices): void {
+  const detail = seoServices[slug];
+  applyLandingPageSeo(`${detail.title} | VTAB Square`, detail.description, `${SITE_URL}/${slug}/`);
+}
+
+export function updateHrCaseStudySeo(): void {
+  applyLandingPageSeo(hrAnalyticsCaseStudy.title, hrAnalyticsCaseStudy.description, `${SITE_URL}/${hrAnalyticsCaseStudy.slug}/`);
 }

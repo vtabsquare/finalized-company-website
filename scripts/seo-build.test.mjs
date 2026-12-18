@@ -1,0 +1,76 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, mkdirSync, copyFileSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { resolve, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { execFileSync } from 'node:child_process';
+import { seoServices, serviceLinks, hrAnalyticsCaseStudy } from '../src/data/seoServices.mjs';
+
+const repo = fileURLToPath(new URL('../', import.meta.url));
+const base = 'https://www.vtabsquare.com';
+const esc = value => value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
+
+test('crawlable page generator emits unique metadata, service content and discovery links for all sitemap URLs', () => {
+  const builtDist = process.env.SEO_DIST_PATH ? resolve(repo, process.env.SEO_DIST_PATH) : null;
+  const stage = builtDist ? null : mkdtempSync(join(tmpdir(), 'vtab-seo-test-'));
+  const dist = builtDist || join(stage, 'dist');
+  try {
+    if (stage) {
+      mkdirSync(dist);
+      copyFileSync(join(repo,'index.html'),join(dist,'index.html'));
+      execFileSync(process.execPath,[resolve(repo,'scripts/generate-service-seo.mjs')],{cwd:stage});
+    }
+    const sitemap=readFileSync(join(repo,'public/sitemap.xml'),'utf8');
+    const urls=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
+    assert.equal(urls.length,new Set(urls).size);
+    assert(!urls.some(url=>url.includes('/seo-intelligence')));
+    const titles=new Set(), descriptions=new Set();
+    for (const url of urls) {
+      const path=new URL(url).pathname.replace(/^\/|\/$/g,'');
+      const html=readFileSync(join(dist,path,'index.html'),'utf8');
+      const title=html.match(/<title>([^<]+)<\/title>/)?.[1];
+      const description=html.match(/<meta name="description" content="([^"]+)"/)?.[1];
+      assert(title&&!titles.has(title),url);titles.add(title);
+      assert(description&&!descriptions.has(description),url);descriptions.add(description);
+      assert(html.includes('<link rel="canonical" href="'+url+'"'),url);
+      assert(html.includes('<meta property="og:url" content="'+url+'"'),url);
+      assert(html.includes('<meta property="og:title" content="'+title+'"'),url);
+      assert(html.includes('<meta name="twitter:title" content="'+title+'"'),url);
+      assert.equal([...html.matchAll(/<h1>/g)].length,1,url);
+      const ld=[...html.matchAll(/<script type="application\/ld\+json">([^<]+)<\/script>/g)];
+      assert(ld.length,url);
+      for(const match of ld) JSON.parse(match[1]);
+    }
+    const hrUrl=base+'/'+hrAnalyticsCaseStudy.slug+'/';
+    assert(urls.includes(hrUrl), 'Historical case study must remain discoverable');
+    const hrHtml=readFileSync(join(dist,hrAnalyticsCaseStudy.slug,'index.html'),'utf8');
+    for (const section of hrAnalyticsCaseStudy.sections) assert(hrHtml.includes(esc(section.body)),section.title);
+    assert(hrHtml.includes('href="/power-bi-consulting-services/"'));
+    assert(hrHtml.includes('href="/contact"'));
+    const dbHtml=readFileSync(join(dist,'sql-server-to-databricks-migration','index.html'),'utf8');
+    assert(dbHtml.includes('Convert SQL Scripts to Databricks'));
+    assert(dbHtml.includes('Microsoft SSIS packages'));
+    assert(readFileSync(join(dist,'power-bi-consulting-services','index.html'),'utf8').includes('href="/'+hrAnalyticsCaseStudy.slug+'/"'));
+    for (const link of serviceLinks) {
+      const page=seoServices[link.slug];
+      assert(urls.includes(base+link.href),link.slug);
+      const html=readFileSync(join(dist,link.slug,'index.html'),'utf8');
+      for (const section of page.sections) {
+        assert(html.includes(esc(section.body)),section.title);
+        for (const point of section.points) assert(html.includes(esc(point)),point);
+      }
+      for (const [q,a] of page.faq) {
+        assert(html.includes(esc(q)),q);
+        assert(html.includes(esc(a)),a);
+      }
+      assert(html.includes('href="/contact"'),link.slug);
+      for (const route of ['', 'solutions']) {
+        const pageHtml=readFileSync(join(dist,route,'index.html'),'utf8');
+        assert(pageHtml.includes('href="'+link.href+'"'),route+' : '+link.href);
+      }
+    }
+  } finally {
+    if (stage) rmSync(stage,{recursive:true,force:true});
+  }
+});

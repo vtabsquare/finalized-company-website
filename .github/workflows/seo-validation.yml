@@ -58,4 +58,7 @@ jobs:
           done
           grep -q '<h1>Contact VTAB Square</h1>' dist/contact/index.html
           grep -q '<h1>AI Reporting Platform</h1>' dist/architecture/ai-reporting-platform/index.html
-          grep -q '<h1>Qlik to Power BI Migration</h1>' dist/architecture/qlik-to-powerbi-migration/index.html
+          grep -q '<h1>QlikView to Power BI Migration</h1>' dist/architecture/qlik-to-powerbi-migration/index.html
+
+      - name: Validate all sitemap routes in production build
+        run: SEO_DIST_PATH=dist node --test scripts/seo-build.test.mjs

@@ -9,9 +9,11 @@ import { DemoModal } from './components/DemoModal';
 import { InteractiveAiSandboxModal } from './components/InteractiveAiSandboxModal';
 import { AiChatBot } from './components/AiChatBot';
 import { SITE_PRODUCTS } from './data/plainSummaries';
-import { updateSeo, updateServiceSeo } from './lib/seo';
+import { updateSeo, updateServiceSeo, updateHrCaseStudySeo } from './lib/seo';
 import { SeoServicePage, SeoServiceSlug } from './components/SeoServicePage';
+import { seoServices, hrAnalyticsCaseStudy } from './data/seoServices.mjs';
 import { MigrationFactoryCaseStudy } from './components/MigrationFactoryCaseStudy';
+import { HrAnalyticsCaseStudy } from './components/HrAnalyticsCaseStudy';
 import { useProjects } from './hooks/useProjects';
 import { ServicesSection } from './components/ServicesSection';
 
@@ -80,10 +82,12 @@ export default function App() {
     return { tab: matchedTab, product: null };
   };
 
-  const serviceSlugs: SeoServiceSlug[] = ['sql-server-to-databricks-migration', 'power-bi-consulting-services', 'ai-application-development'];
+  const serviceSlugs = Object.keys(seoServices) as SeoServiceSlug[];
   const normalizedPath = window.location.pathname.replace(/\/$/, '') || '/';
   const currentServiceSlug = serviceSlugs.find(slug => normalizedPath === `/${slug}`) || null;
   const isMigrationCaseStudy = normalizedPath === '/case-studies/sql-server-to-databricks-migration-factory';
+  const isHrAnalyticsCaseStudy = normalizedPath === `/${hrAnalyticsCaseStudy.slug}`;
+  const caseStudyAttribution = isMigrationCaseStudy ? 'migration-factory-case-study' : isHrAnalyticsCaseStudy ? 'hr-analytics-case-study' : null;
 
   const initialRoute = readRoute();
   const [activeTab, setActiveTab] = useState<NavTab>(initialRoute.tab);
@@ -125,7 +129,7 @@ export default function App() {
 
   // ── Analytics: init once on mount ──────────────────────────────────────
   useEffect(() => {
-    initSession('home');
+    initSession(currentServiceSlug || caseStudyAttribution || activeTab);
     return () => stopHeartbeat();
   }, []);
 
@@ -180,9 +184,10 @@ export default function App() {
       const description = 'Explore VTAB Square’s SQL Server to Databricks migration factory approach for discovery, conversion, deployment, reconciliation and controlled promotion.';
       let meta = document.head.querySelector<HTMLMetaElement>('meta[name="description"]'); if (meta) meta.content = description;
       let canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]'); if (canonical) canonical.href = 'https://www.vtabsquare.com/case-studies/sql-server-to-databricks-migration-factory/';
-    } else if (currentServiceSlug) updateServiceSeo(currentServiceSlug);
+    } else if (isHrAnalyticsCaseStudy) updateHrCaseStudySeo();
+    else if (currentServiceSlug) updateServiceSeo(currentServiceSlug);
     else updateSeo(activeTab, selectedProduct);
-  }, [activeTab, selectedProduct, currentServiceSlug, isMigrationCaseStudy]);
+  }, [activeTab, selectedProduct, currentServiceSlug, isMigrationCaseStudy, isHrAnalyticsCaseStudy]);
 
   // ── Analytics: scroll depth (fires at 25/50/75/90/100%) ────────────────
   useEffect(() => {
@@ -208,8 +213,8 @@ export default function App() {
 
   // ── Analytics: track every tab change ──────────────────────────────────
   useEffect(() => {
-    trackPageView(activeTab);
-  }, [activeTab]);
+    trackPageView(currentServiceSlug || caseStudyAttribution || activeTab);
+  }, [activeTab, currentServiceSlug, caseStudyAttribution]);
 
   const toggleTheme = () => {
     const next = theme === 'dark' ? 'light' : 'dark';
@@ -218,7 +223,8 @@ export default function App() {
   };
 
   const handleOpenDemoModal = (interestArea?: string) => {
-    setDemoSource('website');
+    setDemoSource(currentServiceSlug ? `service-page:${currentServiceSlug}` : caseStudyAttribution || 'website');
+    if (currentServiceSlug) void trackEvent('service_enquiry_open', { service_slug: currentServiceSlug });
     if (interestArea) {
       setDemoInterest(interestArea);
     } else {
@@ -433,6 +439,8 @@ export default function App() {
         {/* Search-focused service landing pages */}
         {isMigrationCaseStudy ? (
           <MigrationFactoryCaseStudy onScheduleDemo={handleOpenDemoModal} />
+        ) : isHrAnalyticsCaseStudy ? (
+          <HrAnalyticsCaseStudy onScheduleDemo={handleOpenDemoModal} />
         ) : currentServiceSlug ? (
           <SeoServicePage slug={currentServiceSlug} onScheduleDemo={handleOpenDemoModal} />
         ) : selectedProduct && productsLoading && !allProducts.some(p => p.id === selectedProduct.id) ? (
