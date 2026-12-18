@@ -263,6 +263,7 @@ export const Vtab365HomeSection: React.FC<Vtab365HomeSectionProps> = ({
                   key={iframeKey}
                   src={embedUrl}
                   title="Vtab 365 Office Suite - Live Interactive Workspace"
+                  loading="lazy"
                   className="w-full h-full border-0"
                   onLoad={() => setIframeLoading(false)}
                   allow="clipboard-read; clipboard-write; fullscreen"
