@@ -2,7 +2,7 @@
 import http from 'node:http';
 import { randomBytes, createHash, createPublicKey, verify, timingSafeEqual } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
-import worker from './worker.mjs';
+import worker, {runScheduled} from './worker.mjs';
 
 const ROOT='/seo-intelligence/';
 const SESSION='__Secure-vtab_seo_google_session', STATE='__Secure-vtab_seo_google_state';
@@ -154,4 +154,10 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   if(!Number.isInteger(port)||port<1024||port>65535)throw Error('Invalid SEO_PORT');
   const server=createSeoServer();
   server.listen(port,'127.0.0.1',()=>console.log('VTAB SEO Intelligence listening on loopback port '+port));
+  if(process.env.SEO_SCHEDULE==='1'&&process.env.SEO_STATE_DIR){
+    let busy=false;
+    const tick=async()=>{if(busy)return;busy=true;try{await runScheduled(process.env)}catch{console.error('Scheduled SEO snapshot not available; will retry.')}finally{busy=false}};
+    setTimeout(tick,60000).unref();
+    setInterval(tick,30*60000).unref();
+  }
 }
