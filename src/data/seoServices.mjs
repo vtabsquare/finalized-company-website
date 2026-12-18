@@ -3,13 +3,13 @@ const originalServices = {
   'sql-server-to-databricks-migration': {
     title: 'SQL Server to Databricks Migration Services',
     eyebrow: 'Data Platform Modernization',
-    intro: 'Modernize SQL Server data warehouses and analytics workloads on Databricks with structured discovery, schema and code conversion, reconciliation, governance, and phased cutover support.',
+    intro: 'Plan a SQL Server to Databricks migration with a structured assessment of databases, T-SQL scripts, stored procedures, SQL Server Integration Services (SSIS) dependencies and reporting workloads. Evaluate conversion options, reconcile source and target results, and define a controlled cutover.',
     cta: 'Request a Databricks Migration Assessment',
-    deliverables: ['Source inventory and dependency map','Migration-wave and target architecture plan','Conversion and deployment artifacts','Technical and business reconciliation evidence','DEV-to-TEST promotion and cutover runbook'],
+    deliverables: ['Source inventory, SQL script and SSIS dependency map','Migration-wave and target architecture plan','Conversion and deployment artifacts','Technical and business reconciliation evidence','DEV-to-TEST promotion and cutover runbook'],
     related: [{href:'/architecture/ai-reporting-platform',label:'AI Reporting Platform'},{href:'/power-bi-consulting-services/',label:'Power BI Consulting'}],
     sections: [
-      { title:'Migration Discovery & Assessment', body:'We inventory SQL Server schemas, tables, procedures, dependencies and workload complexity before defining migration waves.', points:['Source inventory and dependency analysis','Migration complexity classification','Target architecture and delivery plan'] },
-      { title:'Conversion & Databricks Engineering', body:'Move data and transformation logic toward Delta Lake and Databricks SQL while keeping business rules traceable through review and validation.', points:['Schema and SQL conversion','Bronze, Silver and Gold design','Unity Catalog governance planning'] },
+      { title:'SQL Server Migration Discovery & Assessment', body:'We assess SQL Server schemas, tables, views, stored procedures, T-SQL scripts, scheduled jobs and ETL dependencies before defining migration waves. For SSIS, we establish package inventories, connections, transformations and orchestration dependencies to determine the appropriate target approach.', points:['Inventory T-SQL scripts, database objects and SSIS dependencies','Classify compatibility, business-critical workloads and migration complexity','Agree target architecture, delivery scope and validation requirements'] },
+      { title:'Convert SQL Scripts to Databricks & Assess SSIS Workloads', body:'Map T-SQL functions, joins, temporary tables, procedural dependencies and data types to appropriate Databricks SQL or pipeline patterns. For SSIS packages, assess which transformations and orchestration steps can be redesigned on Databricks and which require manual engineering or another integration approach.', points:['T-SQL to Databricks SQL compatibility assessment and conversion','SSIS control-flow, data-flow and integration mapping','Delta Lake, medallion design and Unity Catalog governance'] },
       { title:'Reconciliation & Controlled Cutover', body:'Technical and business reconciliation help teams compare source and target results before promotion and cutover.', points:['Row-count and data-quality checks','Business KPI reconciliation','Phased promotion and rollback planning'] },
     ],
   },
@@ -43,7 +43,7 @@ const originalServices = {
 
 export const seoServices = {
   "sql-server-to-databricks-migration": { ...originalServices["sql-server-to-databricks-migration"], ...{
-  "description": "SQL Server to Databricks migration consulting: assess T-SQL, convert pipelines, reconcile data and KPIs, plan Unity Catalog governance and controlled cutover.",
+  "description": "SQL Server to Databricks migration services: T-SQL script conversion, SSIS workload assessment, reconciliation, governance and phased cutover planning.",
   "faq": [
     [
       "Can existing SQL Server stored procedures be migrated to Databricks?",
@@ -52,6 +52,18 @@ export const seoServices = {
     [
       "How do you validate migration accuracy?",
       "We define source-to-target checks for row counts, data quality and agreed business KPIs before approving promotion or cutover."
+    ],
+    [
+      "How do you convert SQL Server scripts to Databricks SQL?",
+      "Inventory the SQL scripts and dependencies, review differences in syntax, functions, data types and procedural behavior, then convert compatible logic and test query outputs against the source. Complex scripts may require redesign rather than direct translation."
+    ],
+    [
+      "Can Microsoft SSIS packages be migrated to Databricks?",
+      "SSIS packages do not simply run as native Databricks workloads. Package discovery should identify sources, destinations, transformations, scheduling, scripts, error handling and external dependencies. Our migration assessment maps those requirements to an appropriate target design and identifies components needing manual remediation."
+    ],
+    [
+      "Can international teams request a Databricks migration assessment?",
+      "Teams in the United States, Ireland and other markets can discuss a remote discovery engagement with VTAB Square. We agree workshop timing, access requirements, scope, validation criteria and delivery arrangements before implementation."
     ]
   ],
   "related": [
@@ -93,6 +105,10 @@ export const seoServices = {
     {
       "href": "/power-bi-testing-services/",
       "label": "Power BI Testing & RCA"
+    },
+    {
+      "href": "/case-studies/hr-analytics-dashboard-case-study-driving-workforce-insights-for-better-decision-making/",
+      "label": "HR Analytics Dashboard Case Study"
     },
     {
       "href": "/sql-server-to-databricks-migration/",
@@ -409,4 +425,46 @@ export const homeSeo = {
   description: 'VTAB Square provides SQL Server to Databricks migration, Power BI consulting, Qlik and Tableau migrations, AI applications and custom software for international businesses.',
   heading: 'Your IT Partner for Data, Reports & Software',
   intro: 'We migrate your data to modern cloud platforms such as Databricks, build Power BI reports your leadership can act on, and develop AI applications that take routine work off your team.'
+};
+
+// Restores the established historical case-study slug with original, current-service content.
+export const hrAnalyticsCaseStudy = {
+  "slug": "case-studies/hr-analytics-dashboard-case-study-driving-workforce-insights-for-better-decision-making",
+  "title": "Power BI HR Analytics Dashboard Case Study | VTAB Square",
+  "heading": "HR Analytics Dashboard Case Study: Workforce Reporting with Power BI",
+  "description": "See how a Power BI HR analytics dashboard brings headcount, attendance, payroll and workforce measures together with HR-system integration and controlled reporting.",
+  "intro": "An enterprise workforce-reporting requirement brought together data from HR systems to give decision-makers a consolidated view of workforce metrics. The dashboard approach replaces fragmented manual reporting with a governed Power BI experience.",
+  "sections": [
+    {
+      "title": "The workforce reporting challenge",
+      "body": "HR and leadership teams needed a consistent way to understand workforce size, attendance and engagement across business departments. Fragmented source records and manual report preparation made it difficult to compare results."
+    },
+    {
+      "title": "The dashboard solution",
+      "body": "VTAB Square developed a Power BI workforce reporting approach that brings HR-system data and spreadsheet inputs into a reporting model. The dashboard presents headcount, attendance, workforce distribution and engagement measures with department-level analysis."
+    },
+    {
+      "title": "Data model and validation",
+      "body": "A workforce analytics engagement should define metric calculation rules, reconcile data against the source HR systems and establish refresh, report access and approval requirements. Sensitive workforce data requires access controls and appropriate aggregation."
+    },
+    {
+      "title": "How to apply this approach to your organisation",
+      "body": "Start by identifying reporting objectives, source HR systems and the measures to be reported. Agree definitions and reporting granularity, then scope a dashboard implementation, validation process and operational handover."
+    }
+  ],
+  "cta": "Discuss Your HR Analytics Dashboard",
+  "related": [
+    {
+      "href": "/power-bi-consulting-services/",
+      "label": "Power BI Consulting & Migration Services"
+    },
+    {
+      "href": "/power-bi-testing-services/",
+      "label": "Power BI Testing & Root Cause Analysis"
+    },
+    {
+      "href": "/architecture/ai-reporting-platform",
+      "label": "Explore the AI Reporting Platform"
+    }
+  ]
 };
