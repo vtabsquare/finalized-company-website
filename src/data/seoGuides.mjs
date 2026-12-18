@@ -1,3 +1,4 @@
+import { newGuides } from './organicGrowthContent.mjs';
 export const seoGuides = {
   'sql-server-to-databricks-migration-checklist': {
     title: 'SQL Server to Databricks Migration: Assessment and Cutover Checklist',
@@ -66,6 +67,7 @@ export const seoGuides = {
       { title: 'Agree the delivery and rollout gates', body: 'Validate the pilot against acceptance criteria, security review and integration requirements before widening access. Document operational ownership, monitoring and incident handling. For a distributed team, agree collaboration hours, escalation contacts and customer-controlled deployment expectations.' },
     ],
   },
+  ...newGuides,
 };
 export const guideLinks = Object.entries(seoGuides).map(([slug, guide]) => ({slug, href: '/insights/'+slug+'/', label: guide.title, description: guide.description}));
 export const insightsSeo = { title: 'Data, BI & AI Technical Insights | VTAB Square', description: 'Practical technical guides for Databricks migration, Power BI migration and testing, and enterprise AI application readiness.', heading: 'Data, BI & AI technical insights', intro: 'Practical checklists for planning data modernization, reporting migration, Power BI quality assurance and enterprise AI projects.' };
