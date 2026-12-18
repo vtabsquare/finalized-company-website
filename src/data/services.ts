@@ -84,6 +84,7 @@ export const SERVICES: Service[] = [
       'faceauth',
       'buildsmart-estimator',
     ],
+    link: { label: 'About Custom Software Development', href: '/custom-software-development/' },
   },
   {
     id: 'testing',
@@ -97,6 +98,7 @@ export const SERVICES: Service[] = [
       'Defect reports with the failing step, evidence and root cause',
     ],
     productIds: ['qa-ai-autonomous-testing-platform'],
+    link: { label: 'About Power BI Testing & RCA', href: '/power-bi-testing-services/' },
   },
 ];
 
