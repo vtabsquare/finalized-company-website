@@ -231,6 +231,45 @@ function RichText({ text, onLink }: { text: string; onLink: (href: string) => vo
   return <div className="space-y-2">{blocks}</div>;
 }
 
+/** Cuts a partly revealed reply so an unfinished link or bold mark never shows as raw symbols. */
+function tidyPartial(text: string): string {
+  let t = text;
+  const open = t.lastIndexOf('[');
+  if (open >= 0 && t.indexOf(')', open) === -1) t = t.slice(0, open);
+  if ((t.match(/\*\*/g) || []).length % 2) t += '**';
+  return t;
+}
+
+/** Shows a reply word by word, like a model writing it, then calls onDone. */
+function TypingReply({ text, onLink, onProgress, onDone }: {
+  text: string; onLink: (href: string) => void; onProgress: () => void; onDone: () => void;
+}) {
+  const parts = React.useMemo(() => text.split(/(\s+)/), [text]);
+  const [count, setCount] = useState(0);
+  useEffect(() => {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) { onDone(); return; }
+    // About 2.5 seconds at most, however long the answer is.
+    const step = Math.max(2, Math.ceil(parts.length / 80));
+    const timer = window.setInterval(() => {
+      setCount(c => {
+        const next = Math.min(parts.length, c + step);
+        if (next >= parts.length) { window.clearInterval(timer); window.setTimeout(onDone, 0); }
+        return next;
+      });
+    }, 30);
+    return () => window.clearInterval(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [parts]);
+  useEffect(() => { onProgress(); }, [count, onProgress]);
+  const shown = tidyPartial(parts.slice(0, count).join(''));
+  return (
+    <div className="relative">
+      <RichText text={shown} onLink={onLink} />
+      <span className="inline-block w-1.5 h-3 ml-0.5 align-middle bg-blue-400 animate-pulse rounded-sm" aria-hidden="true" />
+    </div>
+  );
+}
+
 export const AiChatBot: React.FC<AiChatBotProps> = ({
   onScheduleDemo,
   onSelectProduct,
@@ -242,6 +281,9 @@ export const AiChatBot: React.FC<AiChatBotProps> = ({
   const [isMinimized, setIsMinimized] = useState(false);
   const [input, setInput] = useState('');
   const [isTyping, setIsTyping] = useState(false);
+  // The reply that is still being written out on screen; its buttons appear when it finishes.
+  const [writingId, setWritingId] = useState<string | null>(null);
+  const finishWriting = React.useCallback(() => setWritingId(null), []);
   const [messages, setMessages] = useState<ChatMessage[]>(loadMessages);
   const [suggestions, setSuggestions] = useState<string[]>(STARTERS);
   const endRef = useRef<HTMLDivElement>(null);
@@ -251,13 +293,15 @@ export const AiChatBot: React.FC<AiChatBotProps> = ({
     try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify(messages.slice(-30))); } catch { /* storage full or blocked */ }
   }, [messages]);
 
+  const scrollToEnd = React.useCallback(() => { endRef.current?.scrollIntoView({ block: 'end' }); }, []);
+
   useEffect(() => {
     if (isOpen && !isMinimized) {
       endRef.current?.scrollIntoView({ behavior: 'smooth' });
       // On phones, focusing would open the keyboard after every reply.
       if (window.matchMedia?.('(pointer: fine)').matches) inputRef.current?.focus();
     }
-  }, [isOpen, isMinimized, messages, isTyping]);
+  }, [isOpen, isMinimized, messages, isTyping, writingId]);
 
   const openPath = (path: string) => {
     const productMatch = path.match(/^\/architecture\/([^/?#]+)/);
@@ -320,8 +364,10 @@ export const AiChatBot: React.FC<AiChatBotProps> = ({
       const isJson = (res.headers.get('content-type') || '').includes('application/json');
       const data = isJson ? await res.json() : null;
       if (!res.ok || !data?.reply) throw new Error(data?.error || 'unavailable');
+      const replyId = newId();
+      setWritingId(replyId);
       setMessages(prev => [...prev, {
-        id: newId(), sender: 'bot', time: now(), text: data.reply, actions: data.actions, messageId: data.messageId,
+        id: replyId, sender: 'bot', time: now(), text: data.reply, actions: data.actions, messageId: data.messageId,
       }]);
       setSuggestions(Array.isArray(data.suggestions) && data.suggestions.length ? data.suggestions : STARTERS);
     } catch (e) {
@@ -418,7 +464,9 @@ export const AiChatBot: React.FC<AiChatBotProps> = ({
                     <div className={`max-w-[88%] p-3.5 rounded-2xl leading-relaxed shadow-sm ${
                       msg.sender === 'user' ? 'bg-blue-600 text-white rounded-tr-none whitespace-pre-wrap' : bubbleBot
                     }`}>
-                      {msg.sender === 'user' ? msg.text : <RichText text={msg.text} onLink={openPath} />}
+                      {msg.sender === 'user' ? msg.text : msg.id === writingId ? (
+                        <TypingReply text={msg.text} onLink={openPath} onProgress={scrollToEnd} onDone={finishWriting} />
+                      ) : <RichText text={msg.text} onLink={openPath} />}
 
                       {msg.kind === 'enquiry' && !msg.sent && (
                         <EnquiryForm
@@ -439,7 +487,7 @@ export const AiChatBot: React.FC<AiChatBotProps> = ({
                         </div>
                       )}
 
-                      {msg.actions && msg.actions.length > 0 && (
+                      {msg.actions && msg.actions.length > 0 && msg.id !== writingId && (
                         <div className={`mt-3 pt-2.5 border-t flex flex-wrap gap-1.5 ${isLightMode ? 'border-slate-200' : 'border-white/10'}`}>
                           {msg.actions.map((a, i) => (
                             <button key={i} onClick={() => runAction(a)} className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition-all flex items-center gap-1 cursor-pointer ${actionBtn}`}>
@@ -451,7 +499,7 @@ export const AiChatBot: React.FC<AiChatBotProps> = ({
                       )}
                     </div>
 
-                    {msg.messageId && (
+                    {msg.messageId && msg.id !== writingId && (
                       <div className="flex items-center gap-1 mt-1 px-1 text-slate-400">
                         {msg.rating ? (
                           <span className="text-[10px]">Thanks for the feedback</span>
