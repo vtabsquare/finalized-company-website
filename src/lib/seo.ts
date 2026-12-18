@@ -1,5 +1,5 @@
 import type { NavTab, Product } from '../types';
-import { homeSeo, seoServices } from '../data/seoServices.mjs';
+import { homeSeo, seoServices, hrAnalyticsCaseStudy } from '../data/seoServices.mjs';
 
 const SITE_URL = 'https://www.vtabsquare.com';
 const DEFAULT_DESCRIPTION = homeSeo.description;
@@ -87,18 +87,24 @@ export function updateSeo(tab: NavTab, product: Product | null): void {
 }
 
 
-export function updateServiceSeo(slug: keyof typeof seoServices): void {
-  const detail = seoServices[slug];
-  const canonical = `${SITE_URL}/${slug}/`;
-  const title = `${detail.title} | VTAB Square`;
+function applyLandingPageSeo(title: string, description: string, canonical: string): void {
   document.title = title;
-  ensureMeta('meta[name="description"]', { name: 'description' }, detail.description);
+  ensureMeta('meta[name="description"]', { name: 'description' }, description);
   ensureMeta('meta[property="og:title"]', { property: 'og:title' }, title);
-  ensureMeta('meta[property="og:description"]', { property: 'og:description' }, detail.description);
+  ensureMeta('meta[property="og:description"]', { property: 'og:description' }, description);
   ensureMeta('meta[property="og:url"]', { property: 'og:url' }, canonical);
   ensureMeta('meta[name="twitter:title"]', { name: 'twitter:title' }, title);
-  ensureMeta('meta[name="twitter:description"]', { name: 'twitter:description' }, detail.description);
+  ensureMeta('meta[name="twitter:description"]', { name: 'twitter:description' }, description);
   let link = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
   if (!link) { link = document.createElement('link'); link.rel = 'canonical'; document.head.appendChild(link); }
   link.href = canonical;
+}
+
+export function updateServiceSeo(slug: keyof typeof seoServices): void {
+  const detail = seoServices[slug];
+  applyLandingPageSeo(`${detail.title} | VTAB Square`, detail.description, `${SITE_URL}/${slug}/`);
+}
+
+export function updateHrCaseStudySeo(): void {
+  applyLandingPageSeo(hrAnalyticsCaseStudy.title, hrAnalyticsCaseStudy.description, `${SITE_URL}/${hrAnalyticsCaseStudy.slug}/`);
 }
