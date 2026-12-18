@@ -7,6 +7,7 @@ export type FeatureCategory =
   | 'Data Connectivity'
   | 'Data Transformation'
   | 'Semantic Modelling'
+  | 'Unified Data Modelling'
   | 'VTAB Measure Engine'
   | 'Interactive Dashboards'
   | 'Advanced Reporting';
