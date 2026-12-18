@@ -59,7 +59,7 @@ export function trackGa4PageView() {
   gtag('event', 'page_view', {send_to: measurementId, page_location: location, page_title: 'VTAB Square', page_referrer: referrer});
   previous = location;
 }
-export function trackGa4Event(name: 'generate_lead' | 'demo_cta_click') {
+export function trackGa4Event(name: 'generate_lead' | 'demo_cta_click' | 'demo_submit_attempt' | 'demo_submit_error') {
   if (!ga4Configured || preference !== 'granted') return;
   initialize();
   // Only event name and a sanitized page location. Never pass form content, email or phone.
