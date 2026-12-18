@@ -4,7 +4,7 @@ import { NavTab, Product } from '../types';
 import { SITE_PRODUCTS } from '../data/plainSummaries';
 import { trackClick } from '../lib/analyticsService';
 
-const GOOGLE_SEARCH_CONSOLE_URL = 'https://search.google.com/search-console/performance/search-analytics?resource_id=sc-domain%3Avtabsquare.com';
+const GOOGLE_SEARCH_CONSOLE_URL = 'https://accounts.google.com/AccountChooser?continue=https%3A%2F%2Fsearch.google.com%2Fsearch-console%2Fperformance%2Fsearch-analytics%3Fresource_id%3Dsc-domain%253Avtabsquare.com';
 
 interface NavbarProps {
   activeTab: NavTab;
@@ -398,7 +398,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     </div>
                     <div className="flex flex-col flex-1 min-w-0">
                       <span className="text-[13px] font-semibold tracking-tight leading-tight">Google Search Console</span>
-                      <span className={`text-[11px] leading-snug mt-0.5 ${isLightMode ? 'text-slate-500' : 'text-slate-300/75'}`}>Original Google reports · Sign-in required</span>
+                      <span className={`text-[11px] leading-snug mt-0.5 ${isLightMode ? 'text-slate-500' : 'text-slate-300/75'}`}>Choose your Google account</span>
                     </div>
                     <ArrowUpRight className="w-3.5 h-3.5 shrink-0 opacity-70" aria-hidden="true" />
                   </a>
@@ -540,7 +540,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               }`}
             >
               <Search className="w-4 h-4 text-blue-400 shrink-0" aria-hidden="true" />
-              <span className="flex-1">Google Search Console <span className="block text-xs font-normal opacity-75">Original Google reports · Sign-in required</span></span>
+              <span className="flex-1">Google Search Console <span className="block text-xs font-normal opacity-75">Choose your Google account</span></span>
               <ArrowUpRight className="w-4 h-4 shrink-0" aria-hidden="true" />
             </a>
           </div>
