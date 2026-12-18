@@ -1,5 +1,5 @@
 import { trackGa4Event } from '../lib/ga4';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { X, Calendar, CheckCircle2, Briefcase, Loader2 } from 'lucide-react';
 import { DemoFormState } from '../types';
 import { trackBusinessEvent } from '../lib/analyticsService';
@@ -33,6 +33,18 @@ export const DemoModal: React.FC<DemoModalProps> = ({
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
   const [submitError, setSubmitError] = useState('');
+  const submitting = useRef(false);
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    if (isOpen && !wasOpen.current) {
+      setSubmitError('');
+      if (submitted) {
+        setForm({fullName:'',workEmail:'',companyName:'',teamSize:'10-50 Employees',interestArea:initialInterest || 'General Inquiry',preferredDate:'',message:''});
+        setSubmitted(false);
+      }
+    }
+    wasOpen.current = isOpen;
+  }, [isOpen, submitted, initialInterest]);
 
   useEffect(() => {
     if (initialInterest) {
@@ -62,7 +74,10 @@ export const DemoModal: React.FC<DemoModalProps> = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitting.current || submitted) return;
+    submitting.current = true;
     setLoading(true);
+    trackGa4Event('demo_submit_attempt');
     
     setSubmitError('');
     try {
@@ -102,18 +117,21 @@ export const DemoModal: React.FC<DemoModalProps> = ({
         if (isPricingEnquiry) sessionStorage.removeItem('vtab_reporting_cost_estimate');
         setSubmitted(true);
       } else {
+        trackGa4Event('demo_submit_error');
         setSubmitError('We could not deliver your demo request. Please try again later.');
       }
     } catch (error) {
       console.error('Demo request failed:', error);
-      setSubmitError('We could not deliver your demo request. Please try again later.');
+      trackGa4Event('demo_submit_error');
+        setSubmitError('We could not deliver your demo request. Please try again later.');
     } finally {
+      submitting.current = false;
       setLoading(false);
     }
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-2 sm:p-4 bg-slate-900/40 backdrop-blur-sm animate-in fade-in duration-200">
+    <div role="dialog" aria-modal="true" aria-labelledby="demo-enquiry-title" className="fixed inset-0 z-[100] flex items-center justify-center p-2 sm:p-4 bg-slate-900/40 backdrop-blur-sm animate-in fade-in duration-200">
       <div className="relative w-full max-w-2xl bg-white dark:bg-[#0b1120] rounded-2xl border border-slate-200 dark:border-slate-800/60 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.1)] dark:shadow-[0_20px_60px_-15px_rgba(0,0,0,0.6)] overflow-hidden flex flex-col max-h-[95vh]">
         
         {/* Header Section */}
@@ -123,12 +141,13 @@ export const DemoModal: React.FC<DemoModalProps> = ({
               <Briefcase className="w-5 h-5 text-slate-700 dark:text-slate-300" />
             </div>
             <div>
-              <h2 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">{enquiryTitle}</h2>
+              <h2 id="demo-enquiry-title" className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">{enquiryTitle}</h2>
               <p className="text-sm text-slate-500 dark:text-slate-400 mt-1 font-medium">{enquiryDescription}</p>
             </div>
           </div>
           <button
             onClick={onClose}
+            disabled={loading} aria-label="Close enquiry dialog"
             className="p-2 -mr-2 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
           >
             <X className="w-5 h-5" />
@@ -139,15 +158,15 @@ export const DemoModal: React.FC<DemoModalProps> = ({
         <div className="px-4 sm:px-8 pb-6 sm:pb-8 overflow-y-auto custom-scrollbar">
           {!submitted ? (
             <form id="demo-modal-form" onSubmit={handleSubmit} className="space-y-5 mt-2">
-              {submitError && <p role="alert" className="text-sm text-red-500">{submitError}</p>}
+              {submitError && <p role="alert" className="text-sm text-red-500">{submitError} <a href="mailto:Contactsales@vtabsquare.com" className="underline">Email our sales team instead</a>.</p>}
               
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">Full Name</label>
+                  <label className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400" htmlFor="demo-fullName">Full Name</label>
                   <input
                     type="text"
                     required
-                    value={form.fullName}
+                    id="demo-fullName" value={form.fullName}
                     onChange={(e) => setForm({ ...form, fullName: e.target.value })}
                     placeholder="e.g. Sarah Jenkins"
                     className="w-full bg-transparent border border-slate-200 dark:border-slate-700/80 rounded-xl px-4 py-3 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-teal-600/30 dark:focus:ring-teal-500/30 focus:border-teal-600 dark:focus:border-teal-500 transition-all shadow-sm"
@@ -155,11 +174,11 @@ export const DemoModal: React.FC<DemoModalProps> = ({
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">Work Email</label>
+                  <label className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400" htmlFor="demo-workEmail">Work Email</label>
                   <input
                     type="email"
                     required
-                    value={form.workEmail}
+                    id="demo-workEmail" value={form.workEmail}
                     onChange={(e) => setForm({ ...form, workEmail: e.target.value })}
                     placeholder="sarah@company.com"
                     className="w-full bg-transparent border border-slate-200 dark:border-slate-700/80 rounded-xl px-4 py-3 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-teal-600/30 dark:focus:ring-teal-500/30 focus:border-teal-600 dark:focus:border-teal-500 transition-all shadow-sm"
@@ -169,11 +188,11 @@ export const DemoModal: React.FC<DemoModalProps> = ({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">Company Name</label>
+                  <label className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400" htmlFor="demo-companyName">Company Name</label>
                   <input
                     type="text"
                     required
-                    value={form.companyName}
+                    id="demo-companyName" value={form.companyName}
                     onChange={(e) => setForm({ ...form, companyName: e.target.value })}
                     placeholder="Acme Corp"
                     className="w-full bg-transparent border border-slate-200 dark:border-slate-700/80 rounded-xl px-4 py-3 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-teal-600/30 dark:focus:ring-teal-500/30 focus:border-teal-600 dark:focus:border-teal-500 transition-all shadow-sm"
@@ -181,9 +200,9 @@ export const DemoModal: React.FC<DemoModalProps> = ({
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">Team Size</label>
+                  <label className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400" htmlFor="demo-teamSize">Team Size</label>
                   <select
-                    value={form.teamSize}
+                    id="demo-teamSize" value={form.teamSize}
                     onChange={(e) => setForm({ ...form, teamSize: e.target.value })}
                     className="w-full bg-transparent border border-slate-200 dark:border-slate-700/80 rounded-xl px-4 py-3 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-600/30 dark:focus:ring-teal-500/30 focus:border-teal-600 dark:focus:border-teal-500 transition-all shadow-sm appearance-none cursor-pointer"
                     style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2364748b'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E")`, backgroundPosition: 'right 1rem center', backgroundRepeat: 'no-repeat', backgroundSize: '1.2em' }}
@@ -198,9 +217,9 @@ export const DemoModal: React.FC<DemoModalProps> = ({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">Area of Interest</label>
+                  <label className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400" htmlFor="demo-interestArea">Area of Interest</label>
                   <select
-                    value={form.interestArea}
+                    id="demo-interestArea" value={form.interestArea}
                     onChange={(e) => setForm({ ...form, interestArea: e.target.value })}
                     className="w-full bg-transparent border border-slate-200 dark:border-slate-700/80 rounded-xl px-4 py-3 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-600/30 dark:focus:ring-teal-500/30 focus:border-teal-600 dark:focus:border-teal-500 transition-all shadow-sm appearance-none cursor-pointer"
                     style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2364748b'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E")`, backgroundPosition: 'right 1rem center', backgroundRepeat: 'no-repeat', backgroundSize: '1.2em' }}
@@ -215,14 +234,14 @@ export const DemoModal: React.FC<DemoModalProps> = ({
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 flex items-center gap-1.5">
+                  <label className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 flex items-center gap-1.5" htmlFor="demo-preferredDate">
                     <Calendar className="w-3.5 h-3.5 text-slate-400" />
-                    Preferred Date
+                    Preferred Date (optional)
                   </label>
                   <input
                     type="date"
                     min={new Date().toISOString().split('T')[0]}
-                    value={form.preferredDate}
+                    id="demo-preferredDate" value={form.preferredDate}
                     onClick={(e) => {
                       try {
                         if ('showPicker' in e.currentTarget) {
@@ -244,14 +263,15 @@ export const DemoModal: React.FC<DemoModalProps> = ({
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">Project Requirements / Notes</label>
+                <label className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400" htmlFor="demo-message">Project Requirements / Notes</label>
                 <textarea
                   rows={3}
-                  value={form.message}
+                  id="demo-message" value={form.message}
                   onChange={(e) => setForm({ ...form, message: e.target.value })}
-                  placeholder="What is your current data stack or automation goal?"
+                  placeholder="Current platform, approximate report or object count, target outcome and timeline"
                   className="w-full bg-transparent border border-slate-200 dark:border-slate-700/80 rounded-xl px-4 py-3 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-teal-600/30 dark:focus:ring-teal-500/30 focus:border-teal-600 dark:focus:border-teal-500 transition-all shadow-sm resize-none"
                 />
+                <p className="text-xs text-slate-500 dark:text-slate-400">Optional. Please do not enter credentials, customer data or confidential records. Our team will use your contact details to respond to this enquiry; no meeting is booked until confirmed.</p>
               </div>
 
             </form>
@@ -281,7 +301,6 @@ export const DemoModal: React.FC<DemoModalProps> = ({
           {submitted ? (
             <button
               onClick={() => {
-                setSubmitted(false);
                 onClose();
               }}
               className="px-6 py-2.5 rounded-xl font-semibold text-sm text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors cursor-pointer shadow-sm"
@@ -293,6 +312,7 @@ export const DemoModal: React.FC<DemoModalProps> = ({
               <button
                 type="button"
                 onClick={onClose}
+                disabled={loading}
                 className="px-6 py-2.5 rounded-xl font-semibold text-sm text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
               >
                 Cancel
