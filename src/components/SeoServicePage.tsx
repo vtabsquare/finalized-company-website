@@ -58,9 +58,9 @@ export const SeoServicePage: React.FC<{ slug: SeoServiceSlug; onScheduleDemo:(in
     </section>
     <section className="rounded-3xl border border-cyan-500/20 bg-cyan-500/[0.05] p-7 md:p-10">
       <h2 className="text-2xl font-bold text-white">Talk to VTAB Square</h2>
-      <p className="mt-3 text-slate-300">Share your current platform, target outcome and delivery constraints. We can start with a focused assessment before defining implementation scope.</p>
+      <p className="mt-3 text-slate-300">Share your platform, approximate workload size and target outcome. We will discuss assessment scope, acceptance criteria and next steps before any implementation commitment. Do not send production credentials or customer data.</p>
       <div className="mt-5 flex flex-wrap items-center gap-5">
-        <button onClick={()=>onScheduleDemo(service.title)} className="text-cyan-300 font-semibold inline-flex items-center gap-2">Start a Conversation <ArrowRight className="w-4 h-4"/></button>
+        <button onClick={()=>onScheduleDemo(service.title)} className="rounded-xl bg-blue-600 hover:bg-blue-500 px-5 py-3 text-white font-semibold inline-flex items-center gap-2">{service.cta} <ArrowRight className="w-4 h-4"/></button>
         <a href={enquiryHref} onClick={()=>trackBusinessEvent('service_email_click')} className="text-cyan-300 font-semibold inline-flex items-center gap-2"><Mail className="w-4 h-4"/> Email Our Sales Team</a>
       </div>
     </section>
