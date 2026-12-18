@@ -1,3 +1,4 @@
+import { serviceGrowth } from './organicGrowthContent.mjs';
 // Shared public service content for the React UI and crawlable build output.
 const originalServices = {
   'sql-server-to-databricks-migration': {
@@ -430,6 +431,12 @@ const internationalDelivery = {
 };
 for (const [slug, service] of Object.entries(seoServices)) {
   service.sections.push({title:'International project delivery', body:internationalDelivery[slug], points:['Remote scope discovery and assessment','Customer-approved access and delivery constraints','Agree milestones and acceptance criteria before implementation']});
+}
+for (const [slug, extra] of Object.entries(serviceGrowth)) {
+  const service = seoServices[slug];
+  service.sections.push(extra.section);
+  service.faq.push(...extra.faq);
+  service.related.push(...extra.links);
 }
 export const serviceLinks = Object.entries(seoServices).map(([slug, service]) => ({ slug, href: '/' + slug + '/', label: service.title, description: service.description }));
 export const homeSeo = {
