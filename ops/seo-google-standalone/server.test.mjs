@@ -84,7 +84,7 @@ test('private Google OAuth app, verified identity, and read-only data boundaries
   const page=await dashboard.text();assert.match(page,/VTAB SEO Intelligence/);assert.ok(!page.includes(fakeToken));assert.ok(!page.includes('test-secret-only'));assert.ok(!page.includes('service account JSON'));
   const script=page.match(/<script>([\s\S]*?)<\/script>/)[1];new vm.Script(script);
   assert.match(dashboard.headers.get('content-security-policy'),/script-src 'sha256-/);
-  status=await (await assertApi('status',cookie)).json();assert.deepEqual(status,{email:'vtabsquare@gmail.com',searchReady:true,gaReady:false,gaId:null});
+  status=await (await assertApi('status',cookie)).json();assert.equal(status.email,'vtabsquare@gmail.com');assert.equal(status.searchReady,true);assert.equal(status.gaReady,false);assert.equal(status.gaId,null);assert.equal(status.v2.storage,false);
   assert.equal((await assertApi('status',cookie,{},{origin:'https://attacker.example'})).status,403);
   assert.equal((await assertApi('ga',cookie)).status,403);
   assert.equal((await assertApi('connect',cookie,{key:'fake'})).status,404);
