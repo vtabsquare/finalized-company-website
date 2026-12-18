@@ -2,6 +2,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { seoServices, serviceLinks, homeSeo, hrAnalyticsCaseStudy } from '../src/data/seoServices.mjs';
 
+import { migrationFactoryStudy } from '../src/data/organicGrowthContent.mjs';
 import { seoGuides, guideLinks, insightsSeo } from '../src/data/seoGuides.mjs';
 
 const base = 'https://www.vtabsquare.com';
@@ -47,7 +48,7 @@ for (const [slug, guide] of Object.entries(seoGuides)) {
   let html = meta(template,guide.title+' | VTAB Square',guide.description,url);
   html = schema(html,[organisation,{'@type':'Article',headline:guide.title,description:guide.description,url,author:{'@id':base+'/#organization'},publisher:{'@id':base+'/#organization'}}]);
   const sections = guide.sections.map(s=>'<section><h2>'+escape(s.title)+'</h2><p>'+escape(s.body)+'</p></section>').join('');
-  html = staticRoot(html,'<main><nav><a href="/">Home</a> / <a href="/insights/">Insights</a></nav><h1>'+escape(guide.title)+'</h1><p>'+escape(guide.intro)+'</p>'+sections+'<section><h2>Discuss your project</h2><a href="/contact">Schedule a consultation</a>'+linkList([{href:guide.service,label:guide.serviceLabel},{href:guide.caseStudy,label:guide.caseLabel}])+'</section></main>');
+  html = staticRoot(html,'<main><nav><a href="/">Home</a> / <a href="/insights/">Insights</a></nav><h1>'+escape(guide.title)+'</h1><p>'+escape(guide.intro)+'</p>'+sections+'<section><h2>Discuss your project</h2><a href="/contact">Schedule a consultation</a>'+linkList([{href:guide.service,label:guide.serviceLabel},{href:guide.caseStudy,label:guide.caseLabel},...(guide.resource?[{href:guide.resource,label:'Download the migration assessment checklist (CSV)'}]:[])])+'</section></main>');
   mkdirSync(join('dist',path),{recursive:true}); writeFileSync(join('dist',path,'index.html'),html);
 }
 {
@@ -64,7 +65,7 @@ for (const [slug, page] of Object.entries(seoServices)) {
   html=schema(html,[organisation,{'@type':'Service','@id':url+'#service',name:page.title,description:page.intro,url,provider:{'@id':base+'/#organization'}},breadcrumb(url,page.title)]);
   const sections=page.sections.map(s=>'<section><h2>'+escape(s.title)+'</h2><p>'+escape(s.body)+'</p>'+list(s.points)+'</section>').join('');
   const faqs=page.faq.map(([question,answer])=>'<details><summary>'+escape(question)+'</summary><p>'+escape(answer)+'</p></details>').join('');
-  html=staticRoot(html,'<main><nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/solutions">Solutions</a></nav><h1>'+escape(page.title)+'</h1><p>'+escape(page.intro)+'</p><p><a href="/contact">'+escape(page.cta)+'</a></p>'+sections+'<section><h2>Typical Engagement Deliverables</h2>'+list(page.deliverables)+'</section><section><h2>Related VTAB Square Capabilities</h2>'+linkList(page.related)+'</section>'+guideDirectory()+'<section><h2>Frequently Asked Questions</h2>'+faqs+'</section><section><h2>Talk to VTAB Square</h2><p>Share your current platform, target outcome and delivery constraints. We can start with a focused assessment before defining implementation scope.</p><a href="/contact">Start a Conversation</a> · <a href="mailto:Contactsales@vtabsquare.com">Email Our Sales Team</a></section></main>');
+  html=staticRoot(html,'<main><nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/solutions">Solutions</a></nav><h1>'+escape(page.title)+'</h1><p>'+escape(page.intro)+'</p><p><a href="/contact">'+escape(page.cta)+'</a></p>'+sections+'<section><h2>Typical Engagement Deliverables</h2>'+list(page.deliverables)+'</section><section><h2>Related VTAB Square Capabilities</h2>'+linkList(page.related)+'</section>'+guideDirectory()+'<section><h2>Frequently Asked Questions</h2>'+faqs+'</section><section><h2>Talk to VTAB Square</h2><p>Share your platform, approximate workload size and target outcome. We will discuss assessment scope, acceptance criteria and next steps before any implementation commitment. Do not send production credentials or customer data.</p><a href="/contact">Start a Conversation</a> · <a href="mailto:Contactsales@vtabsquare.com">Email Our Sales Team</a></section></main>');
   mkdirSync(join('dist',slug),{recursive:true});
   writeFileSync(join('dist',slug,'index.html'),html);
 }
@@ -75,20 +76,12 @@ let home = schema(meta(template,homeSeo.title,homeSeo.description,base+'/'),[org
 home=staticRoot(home,'<main><h1>'+escape(homeSeo.heading)+'</h1><p>'+escape(homeSeo.intro)+'</p><p><a href="/solutions">See Our Services</a> · <a href="/contact">Schedule a Demo</a></p>'+serviceDirectory()+guideDirectory()+'<nav aria-label="Company"><a href="/about">About VTAB Square</a> · <a href="/contact">Contact</a></nav></main>');
 writeFileSync('dist/index.html',home);
 
-const caseStudy = {
-  slug:'case-studies/sql-server-to-databricks-migration-factory',
-  title:'SQL Server to Databricks AI Migration Factory Case Study | VTAB Square',
-  description:'Explore VTAB Square’s SQL Server to Databricks migration factory approach for discovery, conversion, deployment, reconciliation and controlled promotion.',
-  heading:'SQL Server to Databricks AI Migration Factory',
-  intro:'A reusable migration-factory approach for assessing SQL Server estates, converting database objects and data pipelines, deploying to Databricks, reconciling results and controlling promotion through review gates.'
-};
 {
-  const page=caseStudy, url=`${base}/${page.slug}/`;
-  let html=meta(template,page.title,page.description,url);
-  const structured=JSON.stringify({'@context':'https://schema.org','@graph':[{'@type':'Organization','@id':base+'/#organization',name:'VTAB Square Private Limited',url:base},{'@type':'Article',headline:page.heading,description:page.description,url,author:{'@id':base+'/#organization'},publisher:{'@id':base+'/#organization'}},{'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Home',item:base+'/'},{'@type':'ListItem',position:2,name:'Case Studies',item:base+'/case-studies/'},{'@type':'ListItem',position:3,name:page.heading,item:url}]}]}).replaceAll('<','\\u003c');
-  html=html.replace('</head>',`<script type="application/ld+json">${structured}</script>\n</head>`);
-  html=html.replace('<div id="root"></div>',`<div id="root"><main><h1>${escape(page.heading)}</h1><p>${escape(page.intro)}</p><h2>Migration lifecycle</h2><p>Discovery, conversion, controlled deployment, technical reconciliation, business reconciliation and reviewed remediation.</p><p><a href="/sql-server-to-databricks-migration/">Explore SQL Server to Databricks migration services</a></p></main></div>`);
-  mkdirSync(join('dist',page.slug),{recursive:true}); writeFileSync(join('dist',page.slug,'index.html'),html);
+  const page=migrationFactoryStudy, path='case-studies/sql-server-to-databricks-migration-factory',url=base+'/'+path+'/';
+  let html=schema(meta(template,page.title,page.description,url),[organisation,{'@type':'Article',headline:page.heading,description:page.description,url,author:{'@id':base+'/#organization'},publisher:{'@id':base+'/#organization'}}]);
+  const sections=page.sections.map(s=>'<section><h2>'+escape(s.title)+'</h2><p>'+escape(s.body)+'</p></section>').join('');
+  html=staticRoot(html,'<main><nav><a href="/">Home</a> / <a href="/sql-server-to-databricks-migration/">Databricks migration</a></nav><h1>'+escape(page.heading)+'</h1><p>'+escape(page.intro)+'</p>'+sections+'<section><h2>Evaluate your migration scope</h2><a href="/contact">Request a Migration Assessment</a>'+linkList(page.links)+'</section></main>');
+  mkdirSync(join('dist',path),{recursive:true}); writeFileSync(join('dist',path,'index.html'),html);
 }
 console.log('Generated migration case study');
 
