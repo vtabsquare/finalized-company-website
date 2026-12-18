@@ -1,3 +1,4 @@
+import {growthState,captureOrganicWeek,needsOrganicWeek,setOutreach,OUTREACH} from "./organic-growth.mjs";
 import {growthReport,realtimeReport,readHistory,storeSnapshot,alerts,crmSummary,competitorReport,localAdvice,serviceGoogle,historyWorkbook,ranges} from "./intelligence.mjs";
 import {internationalReport,marketPlan,MARKETS as TARGET_MARKETS} from "./international.mjs";
 const ROOT="https://www.vtabsquare.com";
@@ -184,6 +185,7 @@ main{min-width:0}.topbar{padding:18px 32px;background:#fff;border-bottom:1px sol
 <button data-tab="realtime"><span class="sym">◷</span>Realtime analytics</button>
 <button data-tab="growth"><span class="sym">↗</span>Growth intelligence</button>
 <button data-tab="international"><span class="sym">◎</span>International SEO</button>
+<button data-tab="organicGrowth"><span class="sym">↗</span>Organic lead growth</button>
 <button data-tab="funnel"><span class="sym">▾</span>Lead funnel</button>
 <button data-tab="automation"><span class="sym">◉</span>Reports & alerts</button>
 <button data-tab="actions"><span class="sym">⚑</span>Action center</button>
@@ -207,7 +209,9 @@ const priorityNames=["SQL Server → Databricks migration","Power BI consulting"
 let tab="overview",duration=28,segment="query",search="",audit=get("audit"),history=get("history",[]),gsc=null,inspections=[],issues=null,ga=null,speed=null,desktopSpeed=null,searchReady=false,loading=false,gaId="",gaReady=false,googleEmail="",v2=null,live=null,crm=null,competitors=null,advice=null,archive=null,systemInfo=null;
 const marketPlans=${JSON.stringify(TARGET_MARKETS.map(m=>marketPlan(m.code)))};
 let selectedMarket="irl",internationalDays=28,international=null;
-const labels={international:"International SEO",overview:"Overview",performance:"Search performance",indexing:"Indexing & sitemap",audit:"Technical audit",pages:"Service pages",analytics:"Analytics",realtime:"Realtime analytics",growth:"Growth intelligence",funnel:"Lead funnel",automation:"Reports & alerts",actions:"Action center",reports:"Weekly reports",settings:"Integrations"};
+const outreachCandidates=${JSON.stringify(OUTREACH)};
+let organicGrowth=null,organicMarket="irl",organicWeek="";
+const labels={organicGrowth:"Organic lead growth",international:"International SEO",overview:"Overview",performance:"Search performance",indexing:"Indexing & sitemap",audit:"Technical audit",pages:"Service pages",analytics:"Analytics",realtime:"Realtime analytics",growth:"Growth intelligence",funnel:"Lead funnel",automation:"Reports & alerts",actions:"Action center",reports:"Weekly reports",settings:"Integrations"};
 function connected(){return searchReady}
 function pill(x){const v=String(x??"Unverified"),c=/^(Pass|Connected|Indexed \/ eligible|closed|Live|Ready|Verified)$/i.test(v)?"good":/^(Attention|Not indexed|Not indexed or blocked|open|High|Blocked)$/i.test(v)?"warn":/^(Failed|Critical)$/i.test(v)?"bad":/^(Unverified|Unavailable|Not inspected|Not connected)$/i.test(v)?"":"info";return '<span class="pill '+c+'"><span class="dot"></span>'+safe(v)+'</span>'}
 function ext(u,label){try{const z=new URL(u);if(z.protocol!=="https:"&&z.protocol!=="http:")return safe(label||u);return '<a href="'+safe(z.href)+'" target="_blank" rel="noopener noreferrer">'+safe(label||u)+'</a>'}catch{return safe(label||u)}}
@@ -260,6 +264,22 @@ function realtimeView(){
   providerRows("Realtime events","Events are not unique prospects.",live?.events,["Event","Count"],r=>[safe(r.name),fmt(r.count)])+'</div>'+
   providerRows("Views by page title","GA4 Realtime returns page title/screen name, not URL paths. The site currently uses a shared page title.",live?.pages,["Page title / screen","Views"],r=>[safe(r.name),fmt(r.views)]);
 }
+function organicGrowthView(){
+  const data=organicGrowth,week=data?.weeks?.find(w=>w.range.endDate===organicWeek)||data?.weeks?.[0],targets=data?.outreach||outreachCandidates;
+  const market=week?.markets?.find(m=>m.code===organicMarket);
+  const weekSelect=week?'<select class="select" id="organic-week" aria-label="Saved reporting period">'+data.weeks.map(w=>'<option value="'+safe(w.range.endDate)+'"'+(w.range.endDate===week.range.endDate?' selected':'')+'>'+safe(w.range.startDate+' – '+w.range.endDate)+'</option>').join('')+'</select>':'';
+  const countries='<select class="select" id="organic-market" aria-label="Keyword country">'+marketPlans.map(p=>'<option value="'+safe(p.market.code)+'"'+(p.market.code===organicMarket?' selected':'')+'>'+safe(p.market.name)+'</option>').join('')+'</select>';
+  const statusSelect='<select id="outreach-status" class="select" aria-label="Outreach status">'+["Research","Ready","Contacted","Accepted","Published (reported)","Declined"].map(s=>'<option>'+safe(s)+'</option>').join('')+'</select>';
+  const gap=(x,y)=>x==null||y==null?"—":safe((x-y>0?"+":"")+String(Math.round((x-y)*10)/10));
+  return heading("Organic lead growth","Weekly market and keyword monitoring, educational backlink opportunities and conversion actions.",btn("Load saved reports","v4-load")+btn("Capture latest week","v4-capture","")+btn("Export keyword report","v4-export"))+
+    panel("Weekly reporting",'<p>'+safe(data?.storage?'Private snapshot storage ready.':'Load saved reports to check private snapshot storage.')+'</p><p>'+safe(data?.automation?'Scheduled collection configured; Google service-account access must also be valid.':'Scheduled private access is not confirmed. Sign in and capture the latest week manually.')+'</p><p>Capture the latest completed Monday–Sunday reporting period with a three-day data lag. Reports are retained for up to 26 weeks; missing query rows are unknown, not zero.</p>'+weekSelect,"No Ads or keyword subscription. Fixed watchlist includes the observed SQL Server to Databricks query.")+
+    panel("Country totals — current and prior week",week?table(["Country","Impressions","Prior impressions","Clicks","Prior clicks","Position","Position change"],week.markets.map(m=>[safe(m.name),fmt(m.current?.impressions),fmt(m.previous?.impressions),fmt(m.current?.clicks),fmt(m.previous?.clicks),fmt(m.current?.position),gap(m.current?.position,m.previous?.position)])):empty("No saved weekly snapshot","Capture the latest week with your authorized Search Console account.","v4-capture","Capture week"),week?safe(week.range.startDate+" – "+week.range.endDate+" vs "+week.range.previousStartDate+" – "+week.range.previousEndDate):"All nine target markets; positive position change is worse.")+
+    panel("Commercial keyword watchlist",market?table(["Observed term if returned","Impressions","Prior impressions","Clicks","Position","Prior position","Landing page"],market.keywords.map(k=>[safe(k.query),fmt(k.current?.impressions),fmt(k.previous?.impressions),fmt(k.current?.clicks),fmt(k.current?.position),fmt(k.previous?.position),k.page?ext(k.page,"Review page"):"Validate offering"])):empty("No keyword snapshot","Capture a week to see verified keyword details."),"Exact monitored queries, not estimated market search volume.",countries)+
+    panel("Weekly backlink opportunity tracker",table(["Market","Community / research opportunity","Educational contribution","Resource","Status","Reported publication"],targets.map(o=>[safe(o.market),ext(o.url,o.name),safe(o.action),ext(o.resource,"Shareable walkthrough"),pill(o.status||"Research"),o.publishedUrl?ext(o.publishedUrl,"Reported link"):"—"])), "These are prospective communities, not acquired backlinks. Check current rules and activity; no automated posting, link purchases or promise of acceptance.",btn("Export outreach plan","v4-outreach-export"))+
+    panel("Update outreach status",'<div class="actions"><select id="outreach-item" aria-label="Opportunity" class="select">'+targets.map(o=>'<option value="'+safe(o.id)+'">'+safe(o.market+" · "+o.name)+'</option>').join('')+'</select>'+statusSelect+'<input class="select" id="outreach-url" aria-label="Published external HTTPS URL" placeholder="Publication URL (only if published)">'+btn("Save status","v4-outreach-save","")+'</div><p>Only mark published when you have seen the external page. A reported URL is not independently verified by this dashboard.</p>')+
+    panel("Content and conversion actions",'<ul><li>'+ext("https://www.vtabsquare.com/case-studies/sql-server-to-databricks-migration-factory/","Review the Migration Factory case study")+'</li><li>'+ext("https://www.vtabsquare.com/insights/databricks-migration-reconciliation-case-study/","Reconciliation worked example")+'</li><li>'+ext("https://www.vtabsquare.com/insights/legacy-bi-migration-validation-case-study/","Qlik/Tableau migration walkthrough")+'</li><li>'+ext("https://www.vtabsquare.com/insights/power-bi-semantic-model-qa-case-study/","Power BI semantic model QA walkthrough")+'</li><li>'+ext("https://www.vtabsquare.com/resources/migration-assessment-checklist.csv","Download/share the ungated assessment checklist")+'</li><li>Review demo CTA clicks, submit attempts, delivery errors and confirmed generate_lead events in Google Analytics; check actual qualified enquiries and sales in CRM.</li></ul>',"Use real evidence, improve pages with demonstrated buyer demand, and verify enquiry delivery without sending synthetic production leads.");
+}
+
 function internationalView(){
   const plan=marketPlans.find(p=>p.market.code===selectedMarket),r=international,market=plan.market,seeds=r?.seeds||plan.seeds;
   const select='<select class="select" aria-label="Target market" id="international-market"'+(loading?' disabled':'')+'>'+marketPlans.map(p=>'<option value="'+safe(p.market.code)+'"'+(p.market.code===selectedMarket?' selected':'')+'>'+safe(p.market.name)+'</option>').join('')+'</select>';
@@ -318,7 +338,7 @@ function automationView(){
   panel("Report delivery",'<p>Capture dated snapshots automatically, then download the native Excel workbook or print this management view to PDF. Weekly and monthly trends are available from matching date ranges; email delivery is not enabled until an authorized notification channel is chosen.</p>');
 }
 
-const views={overview,performance,indexing,audit:auditView,pages:pagesView,analytics:analyticsView,realtime:realtimeView,growth:growthView,international:internationalView,funnel:funnelView,automation:automationView,actions:actionsView,reports:reportsView,settings:settingsView};
+const views={overview,performance,indexing,audit:auditView,pages:pagesView,analytics:analyticsView,realtime:realtimeView,growth:growthView,international:internationalView,organicGrowth:organicGrowthView,funnel:funnelView,automation:automationView,actions:actionsView,reports:reportsView,settings:settingsView};
 function render(){$("#crumb").textContent=labels[tab];document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));$("#view").innerHTML=views[tab]()}
 function navigate(t){tab=t;search="";render();window.scrollTo({top:0,behavior:"instant"})}
 function notice(s,err=false){$("#notice").textContent=s;$("#notice").classList.toggle("err",err)}
@@ -331,6 +351,11 @@ out+="\nSite-wide indexed page count unavailable via API. Inspected eligible: "+
 function csvCell(v){const s=String(v??"");return '"'+(/^[=+@-]/.test(s)?"'":"")+s.replace(/"/g,'""')+'"'}
 document.addEventListener("click",e=>{const n=e.target.closest("[data-tab]");if(n){navigate(n.dataset.tab);return}const b=e.target.closest("[data-action]");if(!b)return;const a=b.dataset.action;
 if(a in views){navigate(a);return}
+if(a==="v4-load")work("Loading organic growth snapshots",async()=>{organicGrowth=await api("v4/growth")});
+if(a==="v4-capture")work("Capturing finalized weekly country and keyword metrics",async()=>{organicGrowth=await api("v4/capture");organicWeek=organicGrowth.weeks[0]?.range.endDate||""});
+if(a==="v4-outreach-save"){const id=$("#outreach-item").value,status=$("#outreach-status").value,publishedUrl=$("#outreach-url").value;work("Saving outreach status",async()=>{organicGrowth=await api("v4/outreach",{id,status,publishedUrl})});return}
+if(a==="v4-export"){const w=organicGrowth?.weeks?.find(x=>x.range.endDate===organicWeek)||organicGrowth?.weeks?.[0];if(!w){notice("Capture a weekly report first.",true);return}const rows=[["Start","End","Country","Keyword","Impressions","Previous impressions","Clicks","Previous clicks","Position","Previous position","Page"],...w.markets.flatMap(m=>m.keywords.map(k=>[w.range.startDate,w.range.endDate,m.name,k.query,k.current?.impressions,k.previous?.impressions,k.current?.clicks,k.previous?.clicks,k.current?.position,k.previous?.position,k.page]))];download("VTAB-Weekly-Keywords-"+w.range.endDate+".csv",rows.map(r=>r.map(csvCell).join(",")).join("\r\n"),"text/csv;charset=utf-8");return}
+if(a==="v4-outreach-export"){const rows=[["Market","Opportunity","Community URL","Contribution","Resource","Status","Reported publication"],...(organicGrowth?.outreach||outreachCandidates).map(o=>[o.market,o.name,o.url,o.action,o.resource,o.status||"Research",o.publishedUrl])];download("VTAB-Outreach-Worklist.csv",rows.map(r=>r.map(csvCell).join(",")).join("\r\n"),"text/csv;charset=utf-8");return}
 if(a==="v3-international")work("Retrieving organic market research",async()=>{international=await api("v3/international",{market:selectedMarket,days:internationalDays})});
 if(a==="v3-export"){const plan=marketPlans.find(p=>p.market.code===selectedMarket),seeds=international?.seeds||plan.seeds;const rows=[["Market","Suggested keyword","Exact query impressions (if returned)","Clicks","Position","Existing landing page","Content brief","Google Trends","Research notes","Status"],...seeds.map(s=>[plan.market.name,s.seed,s.observed?.impressions,s.observed?.clicks,s.observed?.position,s.page,s.brief,s.trends,"","To research"])];download("VTAB-Organic-SEO-"+selectedMarket+".csv",rows.map(r=>r.map(csvCell).join(",")).join("\r\n"),"text/csv;charset=utf-8");return}
 if(a==="v2-live")work("Retrieving GA4 realtime reports",async()=>{live=await api("v2/realtime")});
@@ -353,7 +378,7 @@ if(a==="logout"){work("Signing out",async()=>{await api("logout");location.repla
 if(a==="csv"){const rows=gsc?.data?.[segment];if(!rows){notice("No verified data to export.",true);return}const content=[["Dimension","Clicks","Impressions","CTR","Position"],...rows.filter(r=>String(r.keys[0]).toLowerCase().includes(search.toLowerCase())).map(r=>[r.keys[0],r.clicks,r.impressions,r.ctr,r.position])].map(r=>r.map(csvCell).join(",")).join("\n");download("VTAB-SEO-"+segment+"-"+gsc.range.endDate+".csv",content,"text/csv")}
 if(a==="download"){const r=markdownReport();if(!r){notice("Run an audit first.",true);return}download("VTAB-SEO-Health-"+audit.finished.slice(0,10)+".md",r,"text/markdown")}
 });
-document.addEventListener("change",e=>{if(e.target.id==="international-market"){selectedMarket=e.target.value;international=null;render();return}if(e.target.id==="international-duration"){internationalDays=Number(e.target.value);international=null;render();return}if(e.target.id==="duration"){duration=Number(e.target.value);gsc=null;ga=null;v2=null;crm=null;advice=null;render();if(connected())work("Refreshing selected date range",async()=>{gsc=await api("gsc",{days:duration})})}if(e.target.id==="segment"){segment=e.target.value;search="";render()}});
+document.addEventListener("change",e=>{if(e.target.id==="organic-week"){organicWeek=e.target.value;render();return}if(e.target.id==="organic-market"){organicMarket=e.target.value;render();return}if(e.target.id==="international-market"){selectedMarket=e.target.value;international=null;render();return}if(e.target.id==="international-duration"){internationalDays=Number(e.target.value);international=null;render();return}if(e.target.id==="duration"){duration=Number(e.target.value);gsc=null;ga=null;v2=null;crm=null;advice=null;render();if(connected())work("Refreshing selected date range",async()=>{gsc=await api("gsc",{days:duration})})}if(e.target.id==="segment"){segment=e.target.value;search="";render()}});
 document.addEventListener("input",e=>{if(e.target.id==="search"){search=e.target.value;$("#segment-table").innerHTML=gsctable(segment)}});
 render();
 (async()=>{try{const r=await api("status");$("#identity").textContent=r.email||"Private account";searchReady=r.searchReady;gaReady=r.gaReady;gaId=r.gaId||"";googleEmail=r.email||"";systemInfo=r.v2||null;render();if(connected())work("Loading Google Search Console data",async()=>{gsc=await api("gsc",{days:duration})})}catch(e){notice(e.message,true)}})();
@@ -375,6 +400,9 @@ export default {async fetch(request,env,ctx){
     if(route==="speed"){const result=await speed(env,data.strategy??"mobile");await storeSnapshot(env,{[result.strategy==="desktop"?"desktop":"mobile"]:result,kind:"speed"}).catch(()=>{});return json(result)}
     const reportDays=[7,28,90].includes(data.days)?data.days:28;
     if(route==="v2/realtime")return json(await realtimeReport(google,env.SEO_GA_PROPERTY_ID));
+    if(route==="v4/growth")return json(await growthState(env));
+    if(route==="v4/capture")return json(await captureOrganicWeek(env,google));
+    if(route==="v4/outreach")return json(await setOutreach(env,data));
     if(route==="v3/international")return json(await internationalReport(google,env.SEO_GA_PROPERTY_ID,reportDays,data.market??"irl"));
     if(route==="v2/growth"){const growth=await growthReport(google,env.SEO_GA_PROPERTY_ID,reportDays);return json(growth)}
     if(route==="v2/crm")return json(await crmSummary(env,ranges(reportDays).analytics));
@@ -398,13 +426,16 @@ export async function collectSnapshot(env,google,days=28,kind="scheduled"){
   if(!a&&!g)throw Error("No provider report returned");
   return storeSnapshot(env,{audit:a,growth:g,kind,days});
 }
+let nextOrganicAttempt=0;
 export async function runScheduled(env){
   if(env.SEO_SCHEDULE!=="1"||!env.SEO_STATE_DIR)return null;
   const rows=await readHistory(env),now=new Date(),day=now.toISOString().slice(0,10);
   const already=kind=>rows?.some(r=>r.kind===kind&&r.capturedAt.slice(0,10)===day);
   const daily=!already("scheduled"),weekly=now.getUTCDay()===1&&!already("scheduled-weekly"),monthly=now.getUTCDate()===1&&!already("scheduled-monthly");
-  if(!daily&&!weekly&&!monthly)return null;
+  const organicDue=Date.now()>=nextOrganicAttempt&&await needsOrganicWeek(env);
+  if(!daily&&!weekly&&!monthly&&!organicDue)return null;
   const google=await serviceGoogle(env);
+  if(organicDue){nextOrganicAttempt=Date.now()+2*3600000;if(google?.searchReady)await captureOrganicWeek(env,google).catch(()=>{});}
   if(daily)await collectSnapshot(env,google,28,"scheduled");
   if(weekly)await storeSnapshot(env,{growth:google?await growthReport(google,env.SEO_GA_PROPERTY_ID,7):null,days:7,kind:"scheduled-weekly"});
   if(monthly)await storeSnapshot(env,{growth:google?await growthReport(google,env.SEO_GA_PROPERTY_ID,28):null,days:28,kind:"scheduled-monthly"});
