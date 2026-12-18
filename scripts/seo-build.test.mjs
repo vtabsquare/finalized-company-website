@@ -74,3 +74,55 @@ test('crawlable page generator emits unique metadata, service content and discov
     if (stage) rmSync(stage,{recursive:true,force:true});
   }
 });
+
+test('SEO route changes notify the app even when Home is already the active tab', async () => {
+  const { getSitePath, subscribeToSitePath, pushSitePath } = await import('../src/lib/siteNavigation.mjs');
+  const oldWindow = globalThis.window;
+  const browser = new EventTarget();
+  const entries = [
+    '/power-bi-consulting-services/',
+    '/ai-application-development/',
+  ];
+  let position = 0;
+  browser.location = new URL(entries[position], base);
+  browser.history = {
+    pushState(state, unused, path) {
+      entries.splice(position + 1, entries.length, path);
+      position += 1;
+      browser.location = new URL(path, base);
+    },
+    back() {
+      position -= 1;
+      browser.location = new URL(entries[position], base);
+      browser.dispatchEvent(new Event('popstate'));
+    },
+    forward() {
+      position += 1;
+      browser.location = new URL(entries[position], base);
+      browser.dispatchEvent(new Event('popstate'));
+    },
+  };
+  globalThis.window = browser;
+  let unsubscribe;
+  try {
+    const seen = [];
+    unsubscribe = subscribeToSitePath(() => seen.push(getSitePath()));
+    assert.equal(getSitePath(), '/power-bi-consulting-services');
+    pushSitePath('/', { view: 'tab', tab: 'home' });
+    assert.equal(getSitePath(), '/');
+    browser.history.back();
+    assert.equal(getSitePath(), '/power-bi-consulting-services');
+    browser.history.forward();
+    assert.equal(getSitePath(), '/');
+    pushSitePath('/ai-application-development/', { view: 'seo' });
+    pushSitePath('/', { view: 'tab', tab: 'home' });
+    assert.deepEqual(seen, ['/', '/power-bi-consulting-services', '/', '/ai-application-development', '/']);
+    unsubscribe();
+    pushSitePath('/solutions', { view: 'tab', tab: 'solutions' });
+    assert.equal(seen.length, 5);
+  } finally {
+    unsubscribe?.();
+    if (oldWindow === undefined) delete globalThis.window;
+    else globalThis.window = oldWindow;
+  }
+});
