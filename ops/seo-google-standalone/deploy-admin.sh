@@ -33,6 +33,39 @@ finish(){
   exit "$rc"
 }
 trap finish EXIT
+trap 'echo "Deployment stopped at line $LINENO" >&2' ERR
+# Use the URLs in the pinned release as the authority for staging and production.
+check_sitemap() {
+  node --input-type=module - "$STAGE/public/sitemap.xml" "$1" <<'NODE'
+import {readFileSync} from 'node:fs';
+import assert from 'node:assert/strict';
+function urls(file) {
+  const entries = Array.from(readFileSync(file, 'utf8').matchAll(/<loc>\s*([^<]+?)\s*<\/loc>/g), m => m[1]).sort();
+  assert(entries.length > 0, 'Empty sitemap');
+  assert.equal(new Set(entries).size, entries.length, 'Duplicate sitemap entries');
+  for (const entry of entries) assert.equal(new URL(entry).origin,'https://www.vtabsquare.com');
+  return entries;
+}
+const expected = urls(process.argv[2]);
+assert.deepEqual(urls(process.argv[3]),expected,'Sitemap URLs differ from the release');
+console.log('Sitemap verified:',expected.length,'URLs');
+NODE
+}
+entry_asset(){
+  node --input-type=module - "$1" <<'NODE'
+import {readFileSync} from 'node:fs';
+const html = readFileSync(process.argv[2], 'utf8');
+const match = html.match(/<script\b[^>]*\bsrc=["'](\/assets\/index-[A-Za-z0-9_-]+\.js)["']/i);
+if(!match) throw Error('Main Vite entry script not found');
+console.log(match[1]);
+NODE
+}
+check_nav(){
+  grep -qF 'Admin login' "$1" || { echo 'Admin login missing from entry script'; return 1; }
+  if grep -Eq 'nav-link-seo-intelligence|accounts.google.com/AccountChooser' "$1"; then
+    echo 'Old admin menu remains in entry script'; return 1
+  fi
+}
 cd "$REPO"
 git fetch --no-tags origin main
 git merge-base --is-ancestor "$COMMIT" FETCH_HEAD
@@ -84,7 +117,9 @@ done
   if grep -rqF --include='*.js' 'accounts.google.com/AccountChooser' dist/assets; then echo 'STOP: public account chooser remains'; exit 1; fi
   test -s dist/resources/migration-assessment-checklist.csv
   grep -rqF --include='*.js' G-N3XPTEQ4KK dist/assets
-  test "$(grep -c '<loc>' dist/sitemap.xml)" -eq 25
+  check_sitemap dist/sitemap.xml
+  ASSET=$(entry_asset dist/index.html)
+  check_nav "dist$ASSET"
 )
 # Refuse dependency/config changes to the live repository checkout during this release.
 git diff --quiet HEAD "$COMMIT" -- package.json package-lock.json || { echo 'STOP: dependency manifest differs from installed checkout'; exit 1; }
@@ -125,8 +160,18 @@ while IFS= read -r url; do
   printf 'Verified: %s\n' "$url"
 done < <(sed -n 's@.*<loc>\([^<]*\)</loc>.*@\1@p' "$STAGE/dist/sitemap.xml")
 curl -fsS --max-time 20 -o /dev/null https://www.vtabsquare.com/resources/migration-assessment-checklist.csv
-REMOTE_SITEMAP=$(curl -fsS --max-time 20 https://www.vtabsquare.com/sitemap.xml)
-test "$(grep -c '<loc>' <<< "$REMOTE_SITEMAP")" -eq 25
+curl -fsS --compressed --max-time 20 -H 'Cache-Control: no-cache' https://www.vtabsquare.com/sitemap.xml -o "$STAGE/live-sitemap.xml"
+check_sitemap "$STAGE/live-sitemap.xml"
+echo 'Verifying the homepage JavaScript served to visitors...'
+curl -fsS --compressed --max-time 20 -H 'Cache-Control: no-cache' https://www.vtabsquare.com/ -o "$STAGE/live-home.html"
+ASSET=$(entry_asset "$STAGE/dist/index.html")
+LIVE_ASSET=$(entry_asset "$STAGE/live-home.html")
+echo "Staged $ASSET / public $LIVE_ASSET"
+[[ "$ASSET" == "$LIVE_ASSET" ]] || { echo 'STOP: public homepage references another build. Check web root or upstream cache.'; exit 1; }
+curl -fsS --compressed --max-time 30 "https://www.vtabsquare.com$ASSET" -o "$STAGE/live-entry.js"
+check_nav "$STAGE/live-entry.js"
+cmp "$STAGE/dist$ASSET" "$STAGE/live-entry.js"
+echo 'Verified public Admin login and removal of old menu links.'
 # Track the published code only after successful runtime checks.
 git merge --ff-only "$COMMIT"
 changed=0
