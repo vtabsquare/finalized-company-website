@@ -1,10 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Menu, X, ArrowUpRight, ArrowRight, Sparkle, Sun, Moon, ChevronDown, Building2, Briefcase, Mail, ChartNoAxesCombined, Search } from 'lucide-react';
+import { Menu, X, ArrowUpRight, ArrowRight, Sparkle, Sun, Moon, ChevronDown, Building2, Briefcase, Mail, LockKeyhole } from 'lucide-react';
 import { NavTab, Product } from '../types';
 import { SITE_PRODUCTS } from '../data/plainSummaries';
 import { trackClick } from '../lib/analyticsService';
-
-const GOOGLE_SEARCH_CONSOLE_URL = 'https://accounts.google.com/AccountChooser?continue=https%3A%2F%2Fsearch.google.com%2Fsearch-console%2Fperformance%2Fsearch-analytics%3Fresource_id%3Dsc-domain%253Avtabsquare.com';
 
 interface NavbarProps {
   activeTab: NavTab;
@@ -151,6 +149,23 @@ export const Navbar: React.FC<NavbarProps> = ({
     ? 'text-slate-300 hover:bg-white/10'
     : isLightMode ? 'text-slate-500 hover:bg-slate-100' : 'text-slate-400 hover:bg-white/[0.06]';
 
+  const adminLogin = (
+    <a
+      href="/seo-intelligence/"
+      aria-label="Admin login"
+      title="Admin login"
+      className={`inline-flex h-10 min-w-10 shrink-0 items-center justify-center gap-1.5 rounded-full border sm:px-3 text-[13px] font-semibold whitespace-nowrap transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${
+        isLightMode
+          ? 'border-slate-300 text-slate-800 hover:bg-slate-100'
+          : 'border-white/20 text-slate-100 hover:bg-white/10'
+      }`}
+    >
+      <LockKeyhole aria-hidden="true" className="hidden h-4 w-4 sm:block" />
+      <span className="hidden sm:inline">Admin login</span>
+      <span className="px-1.5 text-xs sm:hidden">Login</span>
+    </a>
+  );
+
   return (
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 py-3 ${
@@ -168,30 +183,30 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* Logo */}
           <button
             onClick={() => handleNavClick('home')}
-            className="flex items-center gap-3.5 group text-left cursor-pointer focus:outline-none shrink-0"
+            className="flex items-center gap-1 min-[400px]:gap-2 sm:gap-3.5 group text-left cursor-pointer focus:outline-none shrink-0"
             id="vtab-logo-button"
           >
-            <div className="flex items-center justify-center relative w-11 h-11 shrink-0">
+            <div className="flex items-center justify-center relative w-8 h-8 sm:w-11 sm:h-11 shrink-0">
               <img src="/logo.png" alt="Logo" className="relative z-10 w-full h-full object-contain transition-transform duration-500 group-hover:scale-105" />
             </div>
             
             <div className="flex flex-col justify-center">
               <div className="flex items-center gap-2">
                 <span 
-                  className={`text-[22px] font-bold tracking-[0.1em] leading-none transition-colors ${logoTitleClass}`}
+                  className={`text-[13px] min-[400px]:text-[17px] sm:text-[22px] font-bold tracking-[0.1em] leading-none transition-colors ${logoTitleClass}`}
                   style={{ fontFamily: "'Cinzel', serif" }}
                 >
                   VTAB <span className={logoAccentClass}>SQUARE</span>
                 </span>
               </div>
-              <span className={`text-[9px] tracking-[0.25em] font-semibold uppercase leading-none mt-1.5 ${useHeroNav ? 'text-slate-400' : 'text-slate-400'}`}>
+              <span className={`hidden min-[400px]:block text-[9px] tracking-[0.25em] font-semibold uppercase leading-none mt-1.5 ${useHeroNav ? 'text-slate-400' : 'text-slate-400'}`}>
                 IT Service Provider
               </span>
             </div>
           </button>
 
           {/* Editorial Desktop Nav */}
-          <nav className="hidden lg:flex items-center justify-center gap-6 xl:gap-8 flex-1 px-4">
+          <nav className="hidden lg:flex items-center justify-center gap-4 xl:gap-5 2xl:gap-8 flex-1 px-3">
             {primaryNavItems.map((item) => {
               const isActive = activeTab === item.id;
               return (
@@ -331,65 +346,13 @@ export const Navbar: React.FC<NavbarProps> = ({
                       </button>
                     );
                   })}
-
-                  <a
-                    id="nav-link-seo-intelligence"
-                    href="/seo-intelligence/auth/start"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    role="menuitem"
-                    tabIndex={moreDropdownOpen ? 0 : -1}
-                    onClick={() => setMoreDropdownOpen(false)}
-                    className={`relative w-full px-3 py-2.5 rounded-xl text-left flex items-center gap-3.5 cursor-pointer group border border-transparent transition-colors ${
-                      isLightMode
-                        ? 'hover:bg-slate-900/[0.04] hover:border-slate-900/[0.07] text-slate-700 hover:text-slate-950'
-                        : 'hover:bg-white/[0.08] hover:border-white/[0.14] text-slate-200 hover:text-white'
-                    }`}
-                  >
-                    <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border ${
-                      isLightMode ? 'bg-white/80 border-slate-900/[0.06]' : 'bg-white/[0.07] border-white/[0.1]'
-                    }`}>
-                      <ChartNoAxesCombined className="w-4 h-4 text-cyan-400" aria-hidden="true" />
-                    </div>
-                    <div className="flex flex-col flex-1 min-w-0">
-                      <span className="text-[13px] font-semibold tracking-tight leading-tight">SEO Intelligence</span>
-                      <span className={`text-[11px] leading-snug mt-0.5 ${isLightMode ? 'text-slate-500' : 'text-slate-300/75'}`}>Administrator access only</span>
-                    </div>
-                    <ArrowUpRight className="w-3.5 h-3.5 shrink-0 opacity-70" aria-hidden="true" />
-                  </a>
-
-                  <a
-                    id="nav-link-google-search-console"
-                    href={GOOGLE_SEARCH_CONSOLE_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    role="menuitem"
-                    tabIndex={moreDropdownOpen ? 0 : -1}
-                    onClick={() => setMoreDropdownOpen(false)}
-                    className={`relative w-full px-3 py-2.5 rounded-xl text-left flex items-center gap-3.5 cursor-pointer group border border-transparent transition-colors ${
-                      isLightMode
-                        ? 'hover:bg-slate-900/[0.04] hover:border-slate-900/[0.07] text-slate-700 hover:text-slate-950'
-                        : 'hover:bg-white/[0.08] hover:border-white/[0.14] text-slate-200 hover:text-white'
-                    }`}
-                  >
-                    <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border ${
-                      isLightMode ? 'bg-white/80 border-slate-900/[0.06]' : 'bg-white/[0.07] border-white/[0.1]'
-                    }`}>
-                      <Search className="w-4 h-4 text-blue-400" aria-hidden="true" />
-                    </div>
-                    <div className="flex flex-col flex-1 min-w-0">
-                      <span className="text-[13px] font-semibold tracking-tight leading-tight">Google Search Console</span>
-                      <span className={`text-[11px] leading-snug mt-0.5 ${isLightMode ? 'text-slate-500' : 'text-slate-300/75'}`}>Choose your Google account</span>
-                    </div>
-                    <ArrowUpRight className="w-3.5 h-3.5 shrink-0 opacity-70" aria-hidden="true" />
-                  </a>
                 </div>
               </div>
             </div>
           </nav>
 
           {/* Action CTAs */}
-          <div className="hidden lg:flex items-center gap-3.5 lg:gap-4 xl:gap-5">
+          <div className="hidden lg:flex items-center gap-2 xl:gap-3 2xl:gap-5">
             {/* Dark/Light Mode Switch */}
             {onToggleTheme && (
               <button
@@ -423,6 +386,8 @@ export const Navbar: React.FC<NavbarProps> = ({
               </button>
             )}
 
+            {adminLogin}
+
             {/* Primary CTA — solid monochrome */}
             <button
               onClick={() => onOpenDemoModal('General Inquiry')}
@@ -435,7 +400,8 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
 
           {/* Mobile Menu Button */}
-          <div className="lg:hidden flex items-center gap-2">
+          <div className="lg:hidden flex items-center gap-1 sm:gap-2">
+            {adminLogin}
             {onToggleTheme && (
               <button
                 onClick={onToggleTheme}
@@ -496,34 +462,6 @@ export const Navbar: React.FC<NavbarProps> = ({
                 )}
               </button>
             ))}
-            <a
-              id="nav-link-seo-intelligence-mobile"
-              href="/seo-intelligence/auth/start"
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => setMobileMenuOpen(false)}
-              className={`col-span-2 p-3 text-sm font-semibold rounded-lg flex items-center gap-2 ${
-                isLightMode ? 'bg-slate-100 text-slate-800 border border-slate-200' : 'bg-white/[0.04] text-slate-300 border border-white/[0.08]'
-              }`}
-            >
-              <ChartNoAxesCombined className="w-4 h-4 text-cyan-400 shrink-0" aria-hidden="true" />
-              <span className="flex-1">SEO Intelligence <span className="block text-xs font-normal opacity-75">Administrator access only</span></span>
-              <ArrowUpRight className="w-4 h-4 shrink-0" aria-hidden="true" />
-            </a>
-            <a
-              id="nav-link-google-search-console-mobile"
-              href={GOOGLE_SEARCH_CONSOLE_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => setMobileMenuOpen(false)}
-              className={`col-span-2 p-3 text-sm font-semibold rounded-lg flex items-center gap-2 ${
-                isLightMode ? 'bg-slate-100 text-slate-800 border border-slate-200' : 'bg-white/[0.04] text-slate-300 border border-white/[0.08]'
-              }`}
-            >
-              <Search className="w-4 h-4 text-blue-400 shrink-0" aria-hidden="true" />
-              <span className="flex-1">Google Search Console <span className="block text-xs font-normal opacity-75">Choose your Google account</span></span>
-              <ArrowUpRight className="w-4 h-4 shrink-0" aria-hidden="true" />
-            </a>
           </div>
 
           <div className="pt-2 border-t border-slate-200 dark:border-slate-800/80 flex flex-col gap-2">
