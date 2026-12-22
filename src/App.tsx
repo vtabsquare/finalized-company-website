@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 import React, { useState, useEffect, useRef, Suspense, lazy, useSyncExternalStore } from 'react';
 import { initSession, trackPageView, trackEvent, stopHeartbeat, initScrollTracking, trackSectionTime, trackClick, trackBusinessEvent } from './lib/analyticsService';
 import { NavTab, Product } from './types';
@@ -251,7 +252,6 @@ export default function App() {
     };
     const topic = topics[currentServiceSlug || ''] || '';
     const success = () => trackGa4Event('generate_lead');
-    let gone = false;
     const open = (e: Event) => {
       void import('./lib/consultation.mjs').then(m => {
         m.openConsultation({topic, success, withdraw: e.type === 'vtab:withdraw'});
@@ -259,20 +259,7 @@ export default function App() {
     };
     window.addEventListener('vtab:consult', open);
     window.addEventListener('vtab:withdraw', open);
-    // Keep one deadline across route changes. Never open the form automatically.
-    let timer: number | undefined;
-    if (!isDemoModalOpen && !isSandboxModalOpen &&
-        !/^\/(?:seo-intelligence|admin|login|auth)(?:\/|$)/i.test(normalizedPath)) {
-      let delay = Math.max(0, 3000 - performance.now());
-      try { if (sessionStorage.getItem('vtab-consult-ready')) delay = 0; } catch {}
-      timer = window.setTimeout(() => {
-        void import('./lib/consultation.mjs').then(m => { if (!gone) m.offer(topic, success); });
-      }, delay);
-    }
     return () => {
-      gone = true;
-      window.clearTimeout(timer);
-      document.getElementById('vt-offer')?.remove();
       window.removeEventListener('vtab:consult', open);
       window.removeEventListener('vtab:withdraw', open);
     };
@@ -519,6 +506,8 @@ export default function App() {
     return () => document.removeEventListener('click', handleSiteLink);
   }, [selectedProduct, activeTab, normalizedPath]);
 
+  const showConsultation = !isDemoModalOpen && !isSandboxModalOpen && !contactAdminAppName &&
+    !/^\/(?:seo-intelligence|admin|login|auth)(?:\/|$)/i.test(normalizedPath);
   return (
     <div className={`min-h-screen selection:bg-blue-500 selection:text-white relative transition-colors duration-300 ${
       isLightMode ? 'light-mode bg-slate-50 text-slate-900' : 'dark-mode bg-slate-950 text-slate-100'
@@ -677,6 +666,15 @@ export default function App() {
         />
       )}
 
+      {showConsultation && createPortal(
+        <aside id="vt-offer" aria-label="Project enquiries">
+          <button type="button" className="vt-launch" aria-haspopup="dialog"
+            onClick={() => window.dispatchEvent(new Event('vtab:consult'))}>
+            Free consultation
+          </button>
+        </aside>,
+        document.body
+      )}
       <AnalyticsConsent path={normalizedPath} />
 
       {/* Modals & Dialogs */}

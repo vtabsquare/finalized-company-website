@@ -12,7 +12,7 @@
 #vt-consult .vt-primary:hover{background:#064458}
 #vt-consult :disabled{opacity:.65;cursor:wait}
 #vt-consult .vt-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-#vt-consult label{display:block;min-width:0;font-size:13px;font-weight:650}
+#vt-consult label{display:block;min-width:0;font-size:14px;font-weight:650}
 #vt-consult :is(input:not([type=checkbox]):not([hidden]),select){display:block;width:100%;border:1px solid #afc1d0;border-radius:8px;padding:9px;font-size:16px;font-weight:400;color:#11283f;background:white;margin-top:4px}
 #vt-consult details{padding:12px 0}
 #vt-consult .vt-check{display:flex;gap:10px;align-items:flex-start;font-size:14px}
@@ -30,25 +30,23 @@
 /* Keep the shortcut in reach without covering the bottom navigation. */
 #vt-offer{
   position:fixed;right:env(safe-area-inset-right,0px);top:50%;transform:translateY(-50%);
-  z-index:45;display:flex;flex-direction:column;align-items:stretch;overflow:hidden;
-  background:#075d73;color:white;border-radius:14px 0 0 14px;box-shadow:0 4px 18px #06142840;
+  z-index:70;display:flex;flex-direction:column;align-items:stretch;overflow:hidden;
+  background:#075d73;color:white;border:1px solid #68e4ee;border-right:0;border-radius:14px 0 0 14px;box-shadow:0 4px 18px #06142840;
 }
 #vt-offer button{
   appearance:none;border:0;color:white;background:transparent;cursor:pointer;
-  display:grid;place-items:center;min-width:44px;min-height:44px;padding:0;
+  display:grid;place-items:center;min-width:50px;min-height:44px;padding:0;
 }
 #vt-offer .vt-launch{
   writing-mode:vertical-rl;transform:rotate(180deg);padding:15px 0;white-space:nowrap;
-  font:650 14px/1.25 system-ui,sans-serif;letter-spacing:.015em;
+  font:700 16px/1.25 system-ui,sans-serif;letter-spacing:.015em;
 }
-#vt-offer .vt-hide{border-top:1px solid #ffffff55;font:22px/1 system-ui,sans-serif}
 #vt-offer button:hover{background:#064458}
 #vt-offer button:focus-visible{outline:3px solid #ffdc83;outline-offset:-4px}
-body:has(dialog[open],[role="dialog"]:not([aria-hidden="true"]),[aria-modal="true"],[role="menu"][aria-hidden="false"],input:focus,textarea:focus,select:focus) #vt-offer{display:none}
+body:has(dialog[open],[role="dialog"]:not([aria-hidden="true"]),[aria-modal="true"],[role="menu"][aria-hidden="false"],input:focus-visible,textarea:focus-visible,select:focus-visible) #vt-offer{display:none}
 @media(max-width:640px),(max-height:550px){
   #vt-offer{top:auto;bottom:calc(78px + env(safe-area-inset-bottom,0px));transform:none;flex-direction:row}
   #vt-offer .vt-launch{writing-mode:horizontal-tb;transform:none;padding:0 12px;font-size:13px}
-  #vt-offer .vt-hide{border-top:0;border-left:1px solid #ffffff55}
   body:has(section[aria-label="Optional Google Analytics preferences"]) #vt-offer{top:28%;bottom:auto}
 }
 @media print{#vt-offer{display:none}}

@@ -1,6 +1,5 @@
 // Public, optional contact flow. No cookies, account identifiers or location in analytics.
 const root='/seo-intelligence/consult/';
-const sessionKey='vtab-consult-dismissed';
 const random=()=>btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32)))).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
 const whatsapp='https://wa.me/919962597975?text='+encodeURIComponent('Hello VTAB Square, I would like to discuss a project.');
 async function post(action,data={}){
@@ -9,13 +8,6 @@ async function post(action,data={}){
   const j=await r.json();
   if(!r.ok)throw Error(j.error||'Please try again later.');
   return j;
-}
-function dismiss(){
-  try{sessionStorage.setItem(sessionKey,'1')}catch{}
-  document.getElementById('vt-offer')?.remove();
-}
-function dismissed(){
-  try{return !!sessionStorage.getItem(sessionKey)}catch{return false}
 }
 const title='Free project consultation';
 const wrap=(body)=>'<button type="button" data-close aria-label="Close consultation">×</button><div class="vt-brand">VTAB SQUARE &nbsp; / &nbsp; CONSULTATION</div>'+body;
@@ -65,7 +57,6 @@ export function openConsultation({topic='',withdraw=false,success=()=>{}}={}){
     };
   }
   function done(code){
-    dismiss();
     screen('<h2 id="vt-title">Request received</h2><p>We’ll follow up by email. Save this private code to withdraw your request from the website footer at any time.</p><code></code><button class="vt-primary" type="button" id="vt-copy">Copy private code</button><p role="status" id="vt-status"></p><div class="vt-links"><button id="vt-remove">Withdraw this request</button><button data-close>Done</button></div>');
     $('code').textContent=code;
     $('#vt-copy').onclick=async()=>{
@@ -195,17 +186,4 @@ export function openConsultation({topic='',withdraw=false,success=()=>{}}={}){
   }
   if(withdraw)removeForm();else void form();
   dialog.showModal();
-}
-
-export function offer(topic,success){
-  if(dismissed() || document.getElementById('vt-offer'))return false;
-  try{sessionStorage.setItem('vtab-consult-ready','1')}catch{}
-  const box=document.createElement('aside');
-  box.id='vt-offer';
-  box.setAttribute('aria-label','Project enquiries');
-  box.innerHTML='<button type="button" class="vt-launch" aria-haspopup="dialog">Free consultation</button><button type="button" class="vt-hide" aria-label="Dismiss consultation shortcut">×</button>';
-  box.querySelector('.vt-hide').onclick=dismiss;
-  box.querySelector('.vt-launch').onclick=()=>openConsultation({topic,success});
-  document.body.append(box);
-  return true;
 }

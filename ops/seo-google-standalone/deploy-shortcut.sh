@@ -6,7 +6,7 @@ REPO=$PWD
 DIST=$REPO/dist
 SITE=https://www.vtabsquare.com
 REV=$(git rev-parse --verify "$1^{commit}")
-BASE=4a484bed676b33707703ede30157556432c37320
+BASE=95bad0961d0d8c449c8d7364ed15bc451fabe157
 [[ $EUID == 0 && $(git rev-parse "$REV^") == "$BASE" ]]
 [[ -d node_modules && -s dist/index.html && ! -L dist && ! -L dist/assets ]]
 exec 9>/run/vtab-visitor-upgrade.lock
@@ -59,9 +59,9 @@ build
 SEO_DIST_PATH=dist node --test scripts/seo-build.test.mjs scripts/organic-content.test.mjs ops/seo-google-standalone/*.test.mjs > "$WORK/test.log" 2>&1 || { grep -E 'not ok|✖|fail ' "$WORK/test.log" || true; exit 1; }
 new=$(entry dist/index.html)
 [[ -n "$new" && "$old" != "$new" && "$old" == "$(entry "$DIST/index.html")" ]]
-grep -qF 'vtab-consult-ready' "dist$new"
+grep -qF 'vt-offer' "dist$new"
 grep -rqF --include='*.css' '.vt-launch' dist/assets
-grep -rqF --include='*.js' 'Dismiss consultation shortcut' dist/assets
+grep -qF 'Free consultation' "dist$new"
 BACKUP=$(mktemp -d /root/vtab-shortcut.XXXXXX)
 echo "Backup: $BACKUP"
 cp -a "$DIST" "$BACKUP/dist"
@@ -76,4 +76,4 @@ done
 download "$new" bundle
 cmp "$WORK/bundle" "dist$new"
 providers
-echo "PASS: 3-second consultation shortcut deployed. Google and Microsoft provider pages reachable."
+echo "PASS: Persistent consultation shortcut deployed. Google and Microsoft provider pages reachable."
