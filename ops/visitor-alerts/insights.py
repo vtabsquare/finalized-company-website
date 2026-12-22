@@ -15,7 +15,7 @@ import threading
 import time
 import datetime as dt
 import telegram as original
-from location_db import Location, MARKETS, CREDIT, refresh
+from location_db import Location, MARKETS, CREDIT, refresh, reason, PROBES
 from receipts import FEED
 from reports import Store, clock, window
 
@@ -174,13 +174,31 @@ def follow(path):
         f.close()
 
 def update():
+    delay=300
     while True:
         try:
-            path=refresh(GEO)
-            print('Local city database ready: '+path.name,flush=True)
-        except Exception:
-            print('City refresh unavailable. Retaining prior database and retrying.',flush=True)
-        time.sleep(43200)
+            selected=refresh(GEO)
+            check=Location(GEO)
+            check.check()
+            try:
+                for version in selected:
+                    if not any(check(ip)[0]!='??' for ip in PROBES[version]):
+                        raise RuntimeError('lookup')
+                    print(f'Geo IPv{version} lookup OK: '+selected[version].name,flush=True)
+            finally:
+                for _,reader in check.readers.values():
+                    reader.close()
+            if len(selected)==2:
+                print('Geo ready: local country and city database loaded',flush=True)
+                delay=300
+                time.sleep(43200)
+                continue
+            print('Geo partial: one address family unavailable',flush=True)
+        except Exception as exc:
+            print('Geo refresh failed: '+reason(exc),flush=True)
+        print(f'Geo retry in {delay} seconds',flush=True)
+        time.sleep(delay)
+        delay=min(delay*2,43200)
 
 def deliver(config):
     # A slow Telegram request must not block log reads or scheduled aggregation.

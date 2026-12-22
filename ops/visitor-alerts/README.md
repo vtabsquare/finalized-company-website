@@ -24,3 +24,9 @@ journalctl -u vtab-visitor-alerts -n 15 --no-pager
 ```
 
 Inspect for a ready database and enquiry log availability. Test a fresh public visit, an internal transition to a priority service, then an authorised test request. Do not count a click as a confirmation. Existing GA4 consent and credentials stay unchanged. To stop both services use `systemctl stop vtab-visitor-alerts vtab-receipts`. To roll back a successful installation, stop both services, move only the v2 drop-in and vtab-receipts.service out of /etc/systemd/system, reload systemd and start vtab-visitor-alerts. The v1 script and pairing remain intact. Restore the printed backup's dist directory with rsync if still on this release. Do not restore over newer deployments.
+
+## Location repair
+
+On a v2 server, run the reviewed repair-geo.sh with its full Git commit as argument. This checks the installed files, retains a private backup of two code files, installs the updater and restarts only the visitor service. The in-memory session window resets. No new pairing or website rebuild is needed. The repair reports success only after testing real local IPv4 and IPv6 records. A city name may still be unavailable for some addresses.
+
+First try current and previous monthly [DB-IP City Lite](https://db-ip.com/db/download/ip-to-city-lite) snapshots. If both fail, use the separate IPv4 and IPv6 DB-IP Lite files converted by [sapics/ip-location-db](https://github.com/sapics/ip-location-db), verified against the SHA-256 published with each release. Only dataset names are requested. These data are provided under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Geo status lines show provider, error category and status without a raw exception, credentials, visitor IP or signed URL. If no database is usable or coverage is partial, retry after 5 minutes, doubling up to 12 hours. Check healthy datasets every 12 hours.
