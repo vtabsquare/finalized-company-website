@@ -1,18 +1,10 @@
 import React from 'react';
-import { Sparkles, Workflow, ShieldCheck, Clock, Wallet, Server } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
 import { Product } from '../types';
 import { serviceOrder } from '../data/services';
 import { ScrollReveal } from './animations/ScrollReveal';
 import { ProductSlideshow } from './ProductSlideshow';
 import { CatalogueGrid } from './CatalogueGrid';
-
-const benefits = [
-  { icon: Workflow, title: 'Process automation', text: 'Capture invoice details once and route each invoice to the right approver.' },
-  { icon: ShieldCheck, title: 'Quality checks', text: 'Compare source and target totals to catch missing data before a migration goes live.' },
-  { icon: Clock, title: 'Time savings', text: 'Reuse Power BI tests so analysts can investigate exceptions without rechecking every report.' },
-  { icon: Wallet, title: 'OpEx savings', text: 'Schedule cloud jobs around demand to cut the cost of idle computing time.' },
-  { icon: Server, title: 'CapEx savings', text: 'Use spare capacity on your existing platform to defer new server purchases.' },
-];
 
 interface PortfolioSectionProps {
   onSelectProduct: (product: Product) => void;
@@ -61,20 +53,6 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({
         ) : (
           <ProductSlideshow products={products} onSelectProduct={onSelectProduct} onScheduleDemo={onScheduleDemo} isLightMode={isLightMode} />
         )}
-      </div>
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <dl className={`mb-12 grid gap-x-6 gap-y-6 rounded-2xl border p-5 sm:grid-cols-2 sm:p-6 xl:grid-cols-5 ${isLightMode ? 'border-blue-100 bg-white/90' : 'border-cyan-200/15 bg-slate-900/70'}`}>
-          {benefits.map(({ icon: Icon, title, text }) => (
-            <div key={title} className="sm:last:col-span-2 xl:last:col-span-1">
-              <dt className="flex items-center gap-2 text-base font-bold">
-                <Icon aria-hidden="true" className={`size-5 shrink-0 ${isLightMode ? 'text-blue-700' : 'text-cyan-300'}`} />
-                {title}
-              </dt>
-              <dd className={`mt-2 text-sm leading-relaxed ${isLightMode ? 'text-slate-600' : 'text-slate-300'}`}>{text}</dd>
-            </div>
-          ))}
-        </dl>
       </div>
 
       <div id="ai-portfolio-catalogue" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 scroll-mt-24">

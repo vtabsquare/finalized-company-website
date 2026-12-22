@@ -68,8 +68,40 @@ test('section titles, accelerator search and business examples match the navigat
   const hub=readFileSync('src/components/Vtab365HomeSection.tsx','utf8');
   assert.match(portfolio,/<h2[^>]*>\s*<span[^>]*>Accelerators<\/span>/);
   assert.match(portfolio,/noun="accelerators"/);
-  for(const label of ['Process automation','Quality checks','Time savings','OpEx savings','CapEx savings'])assert.ok(portfolio.includes(label));
+  const benefits=readFileSync('src/components/HeroBenefits.tsx','utf8');
+  for(const label of ['Process automation','Quality checks','Time savings','OpEx savings','CapEx savings']){
+    assert.ok(benefits.includes(label));
+    assert.ok(!portfolio.includes(label));
+  }
   assert.match(reports,/Reporting <span[^>]*>&amp; Analytics/);
   assert.match(hub,/\['One', 'Platform\.'\]/);
   assert.match(hub,/\['Infinite', 'Enterprise', 'Power\.'\]/);
+});
+
+test('five illustrated benefits follow the hero actions before the mobile video and service links',()=>{
+  const hero=readFileSync('src/components/HeroSection.tsx','utf8');
+  const benefits=readFileSync('src/components/HeroBenefits.tsx','utf8');
+  const style=readFileSync('src/styles/hero-benefits.css','utf8');
+  assert.equal(hero.split('<HeroBenefits />').length,2);
+  let previous=-1;
+  for(const part of ['hero-explore-services-btn','hero-schedule-demo-btn','<HeroBenefits />','Play company video','Popular VTAB Square services']){
+    const position=hero.indexOf(part);
+    assert.ok(position>previous,part);
+    previous=position;
+  }
+  for(const slug of ['sql-server-to-databricks-migration','power-bi-consulting-services','ai-application-development']){
+    assert.ok(hero.includes('href="/'+slug+'/"'));
+  }
+  assert.match(benefits,/<dl [^>]*aria-label="Business benefits"/);
+  const marks=Array.from(benefits.matchAll(/art: '([^']+)'/g),match=>match[1]);
+  assert.equal(marks.length,5);
+  assert.equal(new Set(marks).size,5);
+  for(const mark of marks){
+    assert.ok(style.includes('assets/benefits/'+mark+'.svg'));
+    const svg=readFileSync('src/assets/benefits/'+mark+'.svg','utf8');
+    assert.match(svg,/<svg [^>]*viewBox="0 0 64 64"/);
+    assert.doesNotMatch(svg,/<script|<foreignObject|href\s*=\s*["'](?!#)/i);
+  }
+  assert.match(style,/grid-template-columns: repeat\(5,/);
+  assert.match(style,/@media \(max-width: 60rem\)\s*\{\s*\.vt-benefits \{ grid-template-columns: minmax\(0,1fr\)/);
 });

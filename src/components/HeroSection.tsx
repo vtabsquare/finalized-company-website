@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Zap, ArrowRight, Layers, User, ShieldCheck, Volume2, VolumeX, Database, Gauge, Bot } from 'lucide-react';
 import { useIsMobile } from '../hooks/useIsMobile';
+import { HeroBenefits } from './HeroBenefits';
 import TypewriterHeadline from './TypewriterHeadline';
 import { Product } from '../types';
 import { SITE_PRODUCTS } from '../data/plainSummaries';
@@ -336,7 +337,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
       {/* Main Content Area */}
       <div className="relative z-10 flex-1 flex flex-col justify-center w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 pb-8 sm:pt-5 sm:pb-12 md:pt-6">
-        <div className="w-full lg:w-[55%] space-y-6 sm:space-y-7 text-left">
+        <div className="vt-intro w-full lg:w-[55%] text-left">
             <div className="fx-enter" style={{ animationDelay: '0.09s' }}>
               <div className="hero-badge inline-flex items-center gap-2.5 px-3.5 sm:px-4 py-1.5 rounded-full border border-blue-500/20 bg-blue-500/5 backdrop-blur-md">
                 <span className="hero-badge-dot bg-blue-400" />
@@ -354,16 +355,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               We migrate your data to modern cloud platforms such as Databricks, build Power BI reports your leadership can act on, and develop AI applications that take routine work off your team.
             </p>
 
-            {/* Mobile Video Container (shown only on small screens) */}
-            {isMobile && (
-              <div className="fx-enter w-full aspect-[16/10] sm:aspect-video rounded-2xl overflow-hidden border border-white/10 shadow-2xl relative my-6" style={{ animationDelay: '0.29s' }}>
-                <img src="/media/videos/company-overview-poster.jpg" fetchPriority="high" className="absolute inset-0 w-full h-full object-cover" alt="" />
-                {mobileVideoRequested ? <video ref={videoRef} className="absolute inset-0 w-full h-full object-cover" src={HERO_VIDEO_SRC} poster="/media/videos/company-overview-poster.jpg" autoPlay muted playsInline controls preload="metadata" /> :
-                  <button type="button" onClick={() => setMobileVideoRequested(true)} className="absolute inset-0 m-auto w-fit h-fit px-5 py-3 rounded-xl bg-slate-950/85 border border-white/30 font-semibold text-white">▶ Play company video</button>}
-              </div>
-            )}
-
-            <div className="fx-enter flex flex-col sm:flex-row items-stretch sm:items-center gap-4 pt-2" style={{ animationDelay: '0.33s' }}>
+            <div className="fx-enter vt-intro-actions" style={{ animationDelay: '0.33s' }}>
               <button
                 onClick={onExploreServices}
                 className="hero-btn-primary group w-full sm:w-auto justify-center"
@@ -382,31 +374,43 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 <span className="tracking-wide">Schedule a Demo</span>
               </button>
             </div>
+        </div>
 
-            <div className="fx-enter grid grid-cols-1 sm:grid-cols-3 gap-3 pt-5" style={{ animationDelay: '0.41s' }} aria-label="Popular VTAB Square services">
-              <a href="/sql-server-to-databricks-migration/" className="group rounded-xl border border-white/10 bg-white/[0.035] px-4 py-3 hover:border-blue-400/40 hover:bg-blue-500/[0.08] transition-all">
-                <Database className="w-4 h-4 text-blue-400 mb-2" />
-                <span className="block text-sm font-bold text-white">SQL Server → Databricks</span>
-                <span className="block text-[11px] text-slate-400 mt-1">Lakehouse migration with full data reconciliation</span>
-              </a>
-              <a href="/power-bi-consulting-services/" className="group rounded-xl border border-white/10 bg-white/[0.035] px-4 py-3 hover:border-cyan-400/40 hover:bg-cyan-500/[0.08] transition-all">
-                <Gauge className="w-4 h-4 text-cyan-400 mb-2" />
-                <span className="block text-sm font-bold text-white">Power BI & Reporting</span>
-                <span className="block text-[11px] text-slate-400 mt-1">Power BI dashboards for leadership teams</span>
-              </a>
-              <a href="/ai-application-development/" className="group rounded-xl border border-white/10 bg-white/[0.035] px-4 py-3 hover:border-violet-400/40 hover:bg-violet-500/[0.08] transition-all">
-                <Bot className="w-4 h-4 text-violet-400 mb-2" />
-                <span className="block text-sm font-bold text-white">AI Applications</span>
-                <span className="block text-[11px] text-slate-400 mt-1">AI agents that automate repetitive work</span>
-              </a>
-            </div>
+        <HeroBenefits />
 
-            <div className="fx-enter grid grid-cols-1 min-[480px]:grid-cols-3 gap-3 sm:gap-4 pt-6 sm:pt-8 border-t border-white/5 mt-8" style={{ animationDelay: '0.48s' }}>
-              {STATS.map((stat, idx) => (
-                <HeroStatCard key={stat.label} stat={stat} index={idx} animate={statsVisible} />
-              ))}
-            </div>
+        {/* Mobile Video Container (shown only on small screens) */}
+        {isMobile && (
+          <div className="fx-enter w-full max-w-xl mx-auto aspect-video rounded-2xl overflow-hidden border border-white/10 shadow-2xl relative mt-5" style={{ animationDelay: '0.29s' }}>
+            <img src="/media/videos/company-overview-poster.jpg" fetchPriority="high" className="absolute inset-0 w-full h-full object-cover" alt="" />
+            {mobileVideoRequested ? <video ref={videoRef} className="absolute inset-0 w-full h-full object-cover" src={HERO_VIDEO_SRC} poster="/media/videos/company-overview-poster.jpg" autoPlay muted playsInline controls preload="metadata" /> :
+              <button type="button" onClick={() => setMobileVideoRequested(true)} className="absolute inset-0 m-auto w-fit h-fit px-5 py-3 rounded-xl bg-slate-950/85 border border-white/30 font-semibold text-white">▶ Play company video</button>}
           </div>
+        )}
+
+        <div className="vt-hero-extra">
+          <div className="fx-enter vt-service-shortcuts" style={{ animationDelay: '0.41s' }} aria-label="Popular VTAB Square services">
+            <a href="/sql-server-to-databricks-migration/" className="group rounded-xl border border-white/10 bg-white/[0.035] px-4 py-3 hover:border-blue-400/40 hover:bg-blue-500/[0.08] transition-all">
+              <Database className="w-4 h-4 text-blue-400 mb-2" />
+              <span className="block text-sm font-bold text-white">SQL Server → Databricks</span>
+              <span className="block text-[11px] text-slate-400 mt-1">Lakehouse migration with full data reconciliation</span>
+            </a>
+            <a href="/power-bi-consulting-services/" className="group rounded-xl border border-white/10 bg-white/[0.035] px-4 py-3 hover:border-cyan-400/40 hover:bg-cyan-500/[0.08] transition-all">
+              <Gauge className="w-4 h-4 text-cyan-400 mb-2" />
+              <span className="block text-sm font-bold text-white">Power BI & Reporting</span>
+              <span className="block text-[11px] text-slate-400 mt-1">Power BI dashboards for leadership teams</span>
+            </a>
+            <a href="/ai-application-development/" className="group rounded-xl border border-white/10 bg-white/[0.035] px-4 py-3 hover:border-violet-400/40 hover:bg-violet-500/[0.08] transition-all">
+              <Bot className="w-4 h-4 text-violet-400 mb-2" />
+              <span className="block text-sm font-bold text-white">AI Applications</span>
+              <span className="block text-[11px] text-slate-400 mt-1">AI agents that automate repetitive work</span>
+            </a>
+          </div>
+          <div className="fx-enter vt-stat-row" style={{ animationDelay: '0.48s' }}>
+            {STATS.map((stat, idx) => (
+              <HeroStatCard key={stat.label} stat={stat} index={idx} animate={statsVisible} />
+            ))}
+          </div>
+        </div>
 
       </div>
 
