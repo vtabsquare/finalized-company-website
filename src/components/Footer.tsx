@@ -115,7 +115,7 @@ export const Footer: React.FC<FooterProps> = ({ setActiveTab, onOpenDemoModal, o
 
           {/* Nav Column 1 */}
           <div className="space-y-3">
-            <h4 className={`text-xs font-bold uppercase tracking-wider ${isLightMode ? 'text-slate-900' : 'text-white'}`}>Products</h4>
+            <h4 className={`text-xs font-bold uppercase tracking-wider ${isLightMode ? 'text-slate-900' : 'text-white'}`}>Accelerators</h4>
             <ul className="space-y-2">
               <li>
                 <button onClick={() => handlePortfolioClick('ai-reporting-platform')} className="hover:text-blue-400 transition-colors cursor-pointer text-left">
@@ -167,7 +167,7 @@ export const Footer: React.FC<FooterProps> = ({ setActiveTab, onOpenDemoModal, o
               </li>
               <li>
                 <button onClick={() => { trackBusinessEvent('contact_click'); setActiveTab('contact'); }} className="hover:text-blue-400 transition-colors cursor-pointer">
-                  Contact
+                  Reach Us
                 </button>
               </li>
             </ul>
