@@ -1,0 +1,26 @@
+[Unit]
+Description=VTAB private enquiry log to counts only
+Before=vtab-visitor-alerts.service
+
+[Service]
+Type=exec
+ExecStart=/usr/bin/python3 -I -B /opt/vtab-visitor-alerts/v2/receipts.py watch
+Group=adm
+RuntimeDirectory=vtab-receipts
+RuntimeDirectoryMode=0750
+UMask=0027
+Restart=always
+RestartSec=5
+PrivateNetwork=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+NoNewPrivileges=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+CapabilityBoundingSet=CAP_DAC_READ_SEARCH
+InaccessiblePaths=-/etc/vtab-visitor-alerts -/var/lib/vtab-visitor-alerts
+LimitCORE=0

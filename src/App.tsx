@@ -236,6 +236,22 @@ export default function App() {
     trackPageView(currentServiceSlug || caseStudyAttribution || (isInsights ? guideSlug || 'insights' : activeTab));
   }, [activeTab, currentServiceSlug, caseStudyAttribution, isInsights, guideSlug]);
 
+  // Service routes reached through React history don't issue an HTML request.
+  // Send only a fixed event name, without the URL, query or form contents.
+  const previousServicePath = useRef(normalizedPath);
+  useEffect(() => {
+    if (previousServicePath.current === normalizedPath) return;
+    previousServicePath.current = normalizedPath;
+    const signal = new Map([
+      ['/sql-server-to-databricks-migration', 'interest_databricks'],
+      ['/power-bi-consulting-services', 'interest_powerbi'],
+      ['/power-bi-testing-services', 'interest_biqa'],
+      ['/qlik-to-power-bi-migration', 'interest_qlik'],
+      ['/tableau-to-power-bi-migration', 'interest_tableau'],
+    ]).get(normalizedPath);
+    if (signal) trackBusinessEvent(signal);
+  }, [normalizedPath]);
+
   const toggleTheme = () => {
     const next = theme === 'dark' ? 'light' : 'dark';
     try { localStorage.setItem('vtab_theme', next); } catch {}
