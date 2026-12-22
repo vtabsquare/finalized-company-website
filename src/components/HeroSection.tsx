@@ -271,7 +271,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       {!isMobile && (
         <div className="absolute top-0 bottom-0 left-0 right-0 z-0 flex justify-end pointer-events-none">
           {/* Left Gradient Mask for text readability */}
-          <div className="absolute inset-0 z-10 w-full lg:w-[55%] bg-gradient-to-r from-[#030712] via-[#030712]/80 to-transparent pointer-events-none" />
+          <div className="absolute inset-0 z-10 vt-hero-shade pointer-events-none" />
           
           {/* Bottom Gradient Mask - Subtle */}
           <div className="absolute bottom-0 left-0 right-0 h-48 z-10 bg-gradient-to-t from-[#030712] via-[#030712]/60 to-transparent pointer-events-none" />
@@ -336,8 +336,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       )}
 
       {/* Main Content Area */}
-      <div className="relative z-10 flex-1 flex flex-col justify-center w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 pb-8 sm:pt-5 sm:pb-12 md:pt-6">
-        <div className="vt-intro w-full lg:w-[55%] text-left">
+      <div className="relative z-10 flex-1 flex flex-col justify-center w-full mx-auto px-4 sm:px-6 lg:px-8 pt-3 pb-8 sm:pt-5 sm:pb-12 md:pt-6">
+        <div className="vt-hero-stage">
+          <div className="vt-intro text-left">
             <div className="fx-enter" style={{ animationDelay: '0.09s' }}>
               <div className="hero-badge inline-flex items-center gap-2.5 px-3.5 sm:px-4 py-1.5 rounded-full border border-blue-500/20 bg-blue-500/5 backdrop-blur-md">
                 <span className="hero-badge-dot bg-blue-400" />
@@ -374,9 +375,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 <span className="tracking-wide">Schedule a Demo</span>
               </button>
             </div>
+          </div>
+          <HeroBenefits />
         </div>
-
-        <HeroBenefits />
 
         {/* Mobile Video Container (shown only on small screens) */}
         {isMobile && (

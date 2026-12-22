@@ -102,6 +102,17 @@ test('five illustrated benefits follow the hero actions before the mobile video 
     assert.match(svg,/<svg [^>]*viewBox="0 0 64 64"/);
     assert.doesNotMatch(svg,/<script|<foreignObject|href\s*=\s*["'](?!#)/i);
   }
-  assert.match(style,/grid-template-columns: repeat\(5,/);
-  assert.match(style,/@media \(max-width: 60rem\)\s*\{\s*\.vt-benefits \{ grid-template-columns: minmax\(0,1fr\)/);
+  assert.match(style,/\.vt-benefits\s*\{[^}]*grid-template-columns: minmax\(0, 1fr\)/);
+});
+
+test('desktop hero places the benefits left of the headline and returns to one column on small screens',()=>{
+  const hero=readFileSync('src/components/HeroSection.tsx','utf8');
+  const style=readFileSync('src/styles/hero-benefits.css','utf8');
+  assert.match(hero,/<div className="vt-hero-stage">\s*<div className="vt-intro text-left">[\s\S]*?<HeroBenefits \/>\s*<\/div>/);
+  assert.match(style,/\.vt-hero-stage\s*\{[^}]*grid-template-columns: minmax\(0, 1fr\)/);
+  const desktop=style.split('@media (min-width: 56rem) {')[1].split('@media')[0];
+  assert.match(desktop,/\.vt-hero-stage\s*\{[^}]*grid-template-columns: clamp\([^)]+\) minmax\(0, 1fr\)/);
+  assert.match(desktop,/\.vt-benefits\s*\{\s*grid-column: 1; grid-row: 1;/);
+  assert.match(desktop,/\.vt-intro\s*\{\s*grid-column: 2;\s*grid-row: 1;/);
+  assert.doesNotMatch(style,/position:\s*(fixed|sticky)/);
 });
