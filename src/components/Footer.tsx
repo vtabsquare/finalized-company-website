@@ -162,7 +162,7 @@ export const Footer: React.FC<FooterProps> = ({ setActiveTab, onOpenDemoModal, o
               </li>
               <li>
                 <button onClick={() => setActiveTab('careers')} className="hover:text-blue-400 transition-colors cursor-pointer">
-                  Careers <span className={`text-[9px] px-1.5 py-0.5 rounded ml-1 ${isLightMode ? 'bg-blue-100 text-blue-700' : 'bg-blue-900/80 text-blue-300'}`}>Hiring</span>
+                  Opportunity <span className={`text-[9px] px-1.5 py-0.5 rounded ml-1 ${isLightMode ? 'bg-blue-100 text-blue-700' : 'bg-blue-900/80 text-blue-300'}`}>Hiring</span>
                 </button>
               </li>
               <li>

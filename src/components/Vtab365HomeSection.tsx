@@ -113,9 +113,9 @@ export const Vtab365HomeSection: React.FC<Vtab365HomeSectionProps> = ({
               <span>Try VTAB 365</span>
             </div>
 
-            <h2 className="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight leading-[1.08]">
-              <span className="inline-flex flex-wrap justify-center gap-x-[0.26em]">
-                {['One', 'Unified', 'Hub.'].map((word, idx) => (
+            <h2 aria-label="One Platform. Infinite Enterprise Power." className="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight leading-[1.08]">
+              <span className="flex flex-wrap justify-center gap-x-[0.26em]">
+                {['One', 'Platform.'].map((word, idx) => (
                   <span
                     key={word}
                     className="vtab-word-primary bg-gradient-to-r from-white via-cyan-200 to-indigo-200 bg-clip-text text-transparent"
@@ -125,13 +125,12 @@ export const Vtab365HomeSection: React.FC<Vtab365HomeSectionProps> = ({
                   </span>
                 ))}
               </span>
-              <br className="hidden sm:block" />
-              <span className="inline-flex flex-wrap justify-center gap-x-[0.26em]">
+              <span className="flex flex-wrap justify-center gap-x-[0.26em]">
                 {['Infinite', 'Enterprise', 'Power.'].map((word, idx) => (
                   <span
                     key={word}
                     className="vtab-word-accent bg-gradient-to-r from-cyan-300 via-sky-300 via-indigo-400 to-violet-400 bg-clip-text text-transparent"
-                    style={{ animationDelay: `${(idx + 3) * 0.28}s, 0s` }}
+                    style={{ animationDelay: `${(idx + 2) * 0.28}s, 0s` }}
                   >
                     {word}
                   </span>

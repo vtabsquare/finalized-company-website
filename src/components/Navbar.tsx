@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Menu, X, ArrowUpRight, ArrowRight, Sparkle, Sun, Moon, LockKeyhole } from 'lucide-react';
+import { Menu, X, ArrowUpRight, ArrowRight, Sparkle, Sun, Moon, LockKeyhole, ChevronDown, Building2, Briefcase, Mail } from 'lucide-react';
 import { NavTab, Product } from '../types';
 import { SITE_PRODUCTS } from '../data/plainSummaries';
 import { trackClick } from '../lib/analyticsService';
@@ -8,11 +8,14 @@ import { trackClick } from '../lib/analyticsService';
 const primaryNavItems: { id: NavTab; label: string }[] = [
   { id: 'home', label: 'Home' },
   { id: 'products', label: 'Accelerators' },
-  { id: 'bi-dashboards', label: 'Dashboard Gallery' },
-  { id: 'about', label: 'Company' },
-  { id: 'careers', label: 'Careers' },
-  { id: 'contact', label: 'Reach Us' },
+  { id: 'bi-dashboards', label: 'Reporting & Analytics' },
 ];
+
+const moreNavItems = [
+  { id: 'about', label: 'Company', detail: 'Meet VTAB Square and our team', icon: Building2 },
+  { id: 'careers', label: 'Opportunity', detail: 'Explore careers at VTAB Square', icon: Briefcase },
+  { id: 'contact', label: 'Reach Us', detail: 'Discuss your project with our team', icon: Mail },
+] as const;
 
 interface NavbarProps {
   activeTab: NavTab;
@@ -39,6 +42,9 @@ export const Navbar: React.FC<NavbarProps> = ({
 }) => {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const morePanel = useRef<HTMLDivElement>(null);
+  const moreButton = useRef<HTMLButtonElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
   const header = useRef<HTMLElement>(null);
 
@@ -57,29 +63,40 @@ export const Navbar: React.FC<NavbarProps> = ({
   }, []);
 
   useEffect(() => {
-    if (!mobileMenuOpen) return;
+    if (!mobileMenuOpen && !moreOpen) return;
     const desktop = window.matchMedia('(min-width: 64rem)');
-    const close = () => setMobileMenuOpen(false);
-    const outside = (event: PointerEvent) => {
+    const close = () => {
+      setMoreOpen(false);
+      setMobileMenuOpen(false);
+    };
+    const outside = (event: Event) => {
       if (!header.current?.contains(event.target as Node)) close();
+      else if (!morePanel.current?.contains(event.target as Node)) setMoreOpen(false);
     };
     const escape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
+      if (event.key !== 'Escape') return;
+      if (moreOpen) {
+        setMoreOpen(false);
+        moreButton.current?.focus();
+      } else {
         close();
         menuButton.current?.focus();
       }
     };
     desktop.addEventListener('change', close);
     document.addEventListener('pointerdown', outside);
+    document.addEventListener('focusin', outside);
     document.addEventListener('keydown', escape);
     return () => {
       desktop.removeEventListener('change', close);
       document.removeEventListener('pointerdown', outside);
+      document.removeEventListener('focusin', outside);
       document.removeEventListener('keydown', escape);
     };
-  }, [mobileMenuOpen]);
+  }, [mobileMenuOpen, moreOpen]);
 
   const handleNavClick = (tabId: NavTab) => {
+    setMoreOpen(false);
     setActiveTab(tabId);
     setMobileMenuOpen(false);
     trackClick('Nav Bar Link', { target_tab: tabId });
@@ -132,6 +149,53 @@ export const Navbar: React.FC<NavbarProps> = ({
   const mobileThemeClass = useHeroNav && !isLightMode
     ? 'text-slate-300 hover:bg-white/10'
     : isLightMode ? 'text-slate-500 hover:bg-slate-100' : 'text-slate-400 hover:bg-white/[0.06]';
+
+  const moreActive = moreNavItems.some(item => item.id === activeTab);
+  const renderMore = (mobile: boolean) => {
+    const id = mobile ? 'mobile-more' : 'more-dropdown';
+    // Only the current disclosure owns the focus and outside-click refs.
+    const current = mobile === mobileMenuOpen;
+    const expanded = current && moreOpen;
+    return (
+      <div ref={current ? morePanel : undefined} className="relative">
+        <button
+          ref={current ? moreButton : undefined}
+          id={`${id}-btn`}
+          type="button"
+          aria-expanded={expanded}
+          aria-controls={expanded ? id : undefined}
+          onClick={() => setMoreOpen(open => !open)}
+          className={`group relative flex items-center gap-1 cursor-pointer focus-visible:outline-offset-2 ${mobile
+            ? 'w-full justify-between p-3 text-sm font-semibold rounded-lg ' + (isLightMode ? 'bg-slate-100' : 'bg-white/5')
+            : 'h-11 text-[13px] min-[99rem]:text-sm font-medium'
+          } ${expanded || moreActive ? navActiveClass : navInactiveClass}`}
+        >
+          More
+          <ChevronDown aria-hidden="true" className={`size-4 motion-safe:transition-transform ${expanded ? 'rotate-180' : ''}`} />
+          {!mobile && <span aria-hidden="true" className={`absolute bottom-0 left-0 h-px motion-safe:transition-all ${navUnderlineClass} ${expanded || moreActive ? 'w-full' : 'w-0 group-hover:w-full'}`} />}
+        </button>
+        {expanded && (
+          <div id={id} className={`mt-2 p-1.5 rounded-2xl border ${mobile ? '' : 'absolute right-0 top-full w-80 shadow-2xl backdrop-blur-xl'} ${isLightMode ? 'bg-white border-slate-200 text-slate-900' : 'bg-slate-950/95 border-white/15 text-white'}`}>
+            {moreNavItems.map(({ id, label, detail, icon: Icon }) => (
+              <button
+                key={id}
+                id={`${mobile ? 'mobile-' : ''}nav-link-${id}`}
+                type="button"
+                aria-current={activeTab === id ? 'page' : undefined}
+                onClick={() => handleNavClick(id)}
+                className={`flex w-full items-center gap-3 p-3 rounded-xl text-left cursor-pointer transition-colors focus-visible:outline-offset-[-2px] ${isLightMode ? 'hover:bg-slate-50 aria-[current=page]:bg-blue-50' : 'hover:bg-white/10 aria-[current=page]:bg-cyan-400/10'}`}
+              >
+                <Icon aria-hidden="true" className={`size-9 shrink-0 p-2 rounded-xl ${isLightMode ? 'bg-blue-50 text-blue-700' : 'bg-cyan-400/10 text-cyan-300'}`} />
+                <span className="text-sm font-semibold">{label}
+                  <span className={`block text-xs mt-0.5 font-normal ${isLightMode ? 'text-slate-600' : 'text-slate-300'}`}>{detail}</span>
+                </span>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  };
 
   const adminLogin = (
     <a
@@ -209,6 +273,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 </button>
               );
             })}
+            {renderMore(false)}
           </nav>
 
           {/* Action CTAs */}
@@ -274,7 +339,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             )}
 
             <button
-              onClick={() => { setMobileMenuOpen(false); onOpenDemoModal('General Inquiry'); }}
+              onClick={() => { setMoreOpen(false); setMobileMenuOpen(false); onOpenDemoModal('General Inquiry'); }}
               className={`hidden min-[43rem]:block whitespace-nowrap px-4 h-10 text-[13px] font-semibold rounded-lg transition-colors ${
                 isLightMode ? 'bg-slate-950 text-white' : 'bg-white text-slate-950'
               }`}
@@ -287,7 +352,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               type="button"
               aria-expanded={mobileMenuOpen}
               aria-controls={mobileMenuOpen ? 'mobile-navigation' : undefined}
-              onClick={() => setMobileMenuOpen(open => !open)}
+              onClick={() => { setMoreOpen(false); setMobileMenuOpen(open => !open); }}
               className={`p-2 rounded-full transition-colors ${mobileMenuBtnClass}`}
               aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
               id="mobile-menu-toggle"
@@ -303,7 +368,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         <nav aria-label="Mobile" id="mobile-navigation" className={`lg:hidden max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain backdrop-blur-2xl border-b px-4 pt-4 pb-6 mt-3 space-y-3 shadow-2xl animate-in slide-in-from-top-2 ${
           isLightMode ? 'bg-white/95 border-slate-200 text-slate-900' : 'bg-slate-950/95 border-slate-800 text-white'
         }`}>
-          <div className="grid grid-cols-1 min-[25rem]:grid-cols-2 gap-2 pb-2">
+          <div className="grid grid-cols-1 gap-2 pb-2">
             {primaryNavItems.map((item) => (
               <button
                 key={item.id}
@@ -323,11 +388,13 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <span>{item.label}</span>
               </button>
             ))}
+            {renderMore(true)}
           </div>
 
           <div className="pt-2 border-t border-slate-200 dark:border-slate-800/80 flex flex-col gap-2">
             <button
               onClick={() => {
+                setMoreOpen(false);
                 setMobileMenuOpen(false);
                 onOpenDemoModal('General Inquiry');
               }}

@@ -27,10 +27,10 @@ export const BiDashboardsSection: React.FC<BiDashboardsSectionProps> = ({
       <ScrollReveal animation="fade-up">
         <div className="text-center max-w-3xl mx-auto space-y-4 mb-12">
           <h2 className="text-4xl sm:text-6xl font-extrabold tracking-tight">
-            Dashboards <span className="hero-gradient-text">We Have Built</span>
+            Reporting <span className={isLightMode ? 'text-blue-700' : 'hero-gradient-text'}>&amp; Analytics</span>
           </h2>
           <p className={`text-base sm:text-lg leading-relaxed ${isLightMode ? 'text-slate-600' : 'text-slate-300'}`}>
-            Each one shows how a part of a business is doing at a glance. Choose the area closest to yours.
+            Explore dashboards by business area. See how teams can track performance, spot changes and decide where to act.
           </p>
         </div>
       </ScrollReveal>

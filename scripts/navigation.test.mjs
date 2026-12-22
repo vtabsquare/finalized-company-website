@@ -8,19 +8,31 @@ const app=readFileSync('src/App.tsx','utf8');
 const footer=readFileSync('src/components/Footer.tsx','utf8');
 const targets=[
   ['home','Home','/'],['products','Accelerators','/'],
-  ['bi-dashboards','Dashboard Gallery','/#section-bi-dashboards'],
-  ['about','Company','/about'],['careers','Careers','/careers'],['contact','Reach Us','/contact'],
+  ['bi-dashboards','Reporting & Analytics','/#section-bi-dashboards'],
+  ['about','Company','/about'],['careers','Opportunity','/careers'],['contact','Reach Us','/contact'],
 ];
-test('desktop and mobile use the same flat list with no nested More menu',()=>{
-  const links=Array.from(navbar.matchAll(/\{ id: '([^']+)', label: '([^']+)' \}/g),m=>[m[1],m[2]]);
-  assert.deepEqual(links,targets.map(([id,label])=>[id,label]));
+test('desktop and mobile share three primary links and a More disclosure',()=>{
+  const links=src=>Array.from(src.matchAll(/\{ id: '([^']+)', label: '([^']+)'/g),m=>[m[1],m[2]]);
+  const [primary,other]=navbar.split('const moreNavItems =');
+  const labels=targets.map(([id,label])=>[id,label]);
+  assert.deepEqual(links(primary),labels.slice(0,3));
+  assert.deepEqual(links(other),labels.slice(3));
+  assert.match(navbar,/moreNavItems.map/);
+  assert.match(navbar,/aria-expanded=\{expanded\}/);
+  assert.match(navbar,/moreButton.current\?\.focus/);
+  assert.match(navbar,/handleNavClick\(id\)/);
+  assert.match(navbar,/>\s*More\s*<ChevronDown/);
+  assert.match(readFileSync('src/lib/consultation.css','utf8'),/body:has\(#mobile-navigation,.*#vt-offer\{display:none/);
+  assert.match(footer,/Opportunity <span/);
   const menus=[...navbar.matchAll(/<nav\b[^>]*>[\s\S]*?<\/nav>/g)];
   assert.equal(menus.length,2);
+  assert.match(menus[0][0],/renderMore\(false\)/);
+  assert.match(menus[1][0],/renderMore\(true\)/);
   for(const [menu] of menus){
     assert.match(menu,/primaryNavItems.map/);
     assert.match(menu,/handleNavClick\(item.id\)/);
     assert.match(menu,/aria-current/);
-    assert.doesNotMatch(menu,/More|BI Showcase|>Products<|Services|adminLogin|role="menu"/);
+    assert.doesNotMatch(menu,/Dashboard Gallery|BI Showcase|>Products<|Services|adminLogin|role="menu"/);
   }
   assert.match(navbar,/aria-expanded=\{mobileMenuOpen\}/);
   assert.match(navbar,/menuButton.current\?\.focus/);
@@ -37,14 +49,27 @@ test('each navigation item closes the menu, preserves routing, section targets a
     const events={};
     const ctx={sectionScrollVersion:{current:0},selectedProduct:null,window:{location:{pathname:'/test',hash:''},scrollTo(){events.top=true}},
       pushSitePath:path=>events.path=path,setSelectedProduct(){},setActiveTab:t=>events.active=t,
-      scrollWhenReady:ids=>events.section=ids[0],setMobileMenuOpen:v=>events.open=v,trackClick:(name,data)=>events.analytics=data.target_tab};
+      scrollWhenReady:ids=>events.section=ids[0],setMoreOpen:v=>events.more=v,setMobileMenuOpen:v=>events.open=v,trackClick:(name,data)=>events.analytics=data.target_tab};
     vm.runInNewContext('const tabRoutes='+routes+';'+navigate+';const run=(setActiveTab)=>{'+click+';handleNavClick('+JSON.stringify(id)+')};run(handleNavigateTab)',ctx);
     assert.equal(events.active,id);
     assert.equal(events.analytics,id);
     assert.equal(events.open,false);
+    assert.equal(events.more,false);
     assert.equal(events.path,dest);
     if(id==='products')assert.equal(events.section,'ai-portfolio');
     else if(id==='bi-dashboards')assert.equal(events.section,'bi-dashboards-section');
     else assert.equal(events.top,true);
   }
+});
+
+test('section titles, accelerator search and business examples match the navigation',()=>{
+  const portfolio=readFileSync('src/components/PortfolioSection.tsx','utf8');
+  const reports=readFileSync('src/components/BiDashboardsSection.tsx','utf8');
+  const hub=readFileSync('src/components/Vtab365HomeSection.tsx','utf8');
+  assert.match(portfolio,/<h2[^>]*>\s*<span[^>]*>Accelerators<\/span>/);
+  assert.match(portfolio,/noun="accelerators"/);
+  for(const label of ['Process automation','Quality checks','Time savings','OpEx savings','CapEx savings'])assert.ok(portfolio.includes(label));
+  assert.match(reports,/Reporting <span[^>]*>&amp; Analytics/);
+  assert.match(hub,/\['One', 'Platform\.'\]/);
+  assert.match(hub,/\['Infinite', 'Enterprise', 'Power\.'\]/);
 });
