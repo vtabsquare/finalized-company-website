@@ -4,7 +4,7 @@ import vm from 'node:vm';
 import {mkdtempSync,writeFileSync,readFileSync,statSync,rmSync} from 'node:fs';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
-import {generateKeyPairSync,randomBytes,sign,webcrypto} from 'node:crypto';
+import {createHash,generateKeyPairSync,randomBytes,sign,webcrypto} from 'node:crypto';
 import {leadStore,visitorConfig,providerPage,consultation} from './leads.mjs';
 
 const code=()=>randomBytes(32).toString('base64url');
@@ -89,21 +89,42 @@ test('optional Google prefill verifies visitor client, signature and nonce witho
 test('Microsoft prefill uses a single matching state and returns only editable fields',async()=>{
   const page=providerPage('microsoft','11111111-2222-3333-4444-555555555555');
   const script=page.html.match(/<script>([\s\S]*?)<\/script>/)[1];
-  const storage=new Map(),messages=[];
+  const storage=new Map(),messages=[],calls=[];
   const ctx={URLSearchParams,TextEncoder,crypto:webcrypto,btoa,history:{replaceState(){}},
     sessionStorage:{setItem:(k,v)=>storage.set(k,v),getItem:k=>storage.get(k),removeItem:k=>storage.delete(k)},
     document:{querySelector:()=>({})},location:{origin:'https://example.org',pathname:'/seo-intelligence/consult/microsoft',hash:'#channel='+code(),replace:url=>ctx.redirect=new URL(url)},
     BroadcastChannel:class{postMessage(v){messages.push({...v})}close(){}},setTimeout(){},
-    fetch:async url=>Response.json(url.endsWith('token')?{access_token:'fixture'}:{email:'person@example.org',name:'Person',sub:'hidden'})};
+    fetch:async (url,opts)=>{
+      calls.push({url,opts});
+      return Response.json(url.endsWith('token')?{access_token:'fixture'}:{email:'person@example.org',name:'Person',sub:'hidden'});
+    }};
   await vm.runInNewContext(script,ctx);
   assert.equal(ctx.redirect.searchParams.get('code_challenge_method'),'S256');
+  assert.equal(ctx.redirect.origin+ctx.redirect.pathname,'https://login.microsoftonline.com/organizations/oauth2/v2.0/authorize');
+  assert.equal(ctx.redirect.searchParams.get('response_mode'),'fragment');
+  assert.equal(ctx.redirect.searchParams.get('response_type'),'code');
+  assert.equal(ctx.redirect.searchParams.get('scope'),'openid profile email');
+  assert.equal(ctx.redirect.searchParams.get('redirect_uri'),'https://example.org/seo-intelligence/consult/microsoft');
   const original=storage.get('vtab-ms');
   ctx.location.hash='#code=test&state=wrong';
   await vm.runInNewContext(script,ctx);assert.equal(messages.length,0);
+  assert.equal(calls.length,0);
+  storage.set('vtab-ms',JSON.stringify({...JSON.parse(original),until:1}));
+  ctx.location.hash='#code=expired&state='+ctx.redirect.searchParams.get('state');
+  await vm.runInNewContext(script,ctx);
+  assert.equal(calls.length,0);
   storage.set('vtab-ms',original);
   ctx.location.hash='#code=test&state='+ctx.redirect.searchParams.get('state');
   await vm.runInNewContext(script,ctx);await vm.runInNewContext(script,ctx);
   assert.deepEqual(messages,[{email:'person@example.org',name:'Person'}]);
+  assert.equal(storage.size,0);
+  assert.deepEqual(calls.map(c=>c.url),['https://login.microsoftonline.com/organizations/oauth2/v2.0/token','https://graph.microsoft.com/oidc/userinfo']);
+  const form=calls[0].opts.body;
+  assert.equal(form.get('client_secret'),null);
+  assert.equal(form.get('scope'),'openid profile email');
+  assert.equal(form.get('redirect_uri'),ctx.redirect.searchParams.get('redirect_uri'));
+  assert.equal(createHash('sha256').update(form.get('code_verifier')).digest('base64url'),ctx.redirect.searchParams.get('code_challenge'));
+  assert.equal(calls[1].opts.headers.Authorization,'Bearer fixture');
 });
 
 test('public dialog only sends coordinates after a second choice and fires a lead event after acceptance',async t=>{

@@ -1,4 +1,5 @@
-"""Set only the visitor web client ID on an installed VTAB V3 server."""
+"""Set one public visitor client ID. Defaults to Google for existing deployments."""
+import argparse
 import fcntl
 import getpass
 import json
@@ -16,16 +17,23 @@ ORIGIN = 'https://www.vtabsquare.com'
 ROOT = ORIGIN + '/seo-intelligence/'
 PROVIDERS = Path('/etc/vtab-lead-intelligence/providers.env')
 SERVICE = 'vtab-seo-google.service'
-VAR = 'VTAB_VISITOR_GOOGLE_ID'
+VARS = {'google':'VTAB_VISITOR_GOOGLE_ID', 'microsoft':'VTAB_VISITOR_MICROSOFT_ID'}
 CLIENT = re.compile(r'[0-9]+(?:-[a-zA-Z0-9_-]+)?\.apps\.googleusercontent\.com')
 
 
-def settings(content, client):
-    if not CLIENT.fullmatch(client) or len(client) > 255:
+MICROSOFT = re.compile(r'[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}', re.I)
+
+
+def settings(content, client, provider='google'):
+    var = VARS[provider]
+    if provider == 'microsoft':
+        if not MICROSOFT.fullmatch(client) or not int(client.replace('-', ''), 16):
+            raise ValueError('Use the public Application (client) ID from the Microsoft Entra app overview.')
+    elif not CLIENT.fullmatch(client) or len(client) > 255:
         raise ValueError('Enter the public Google OAuth web client ID ending in .apps.googleusercontent.com.')
     lines = content.splitlines()
-    lines = [s for s in lines if not re.match(r'^\s*' + VAR + r'\s*=', s)]
-    return '\n'.join(lines + [VAR + '=' + client]) + '\n'
+    lines = [s for s in lines if not re.match(r'^\s*' + var + r'\s*=', s)]
+    return '\n'.join(lines + [var + '=' + client]) + '\n'
 
 
 def replace(path, data):
@@ -56,7 +64,7 @@ def request(route, post=False):
 
 def options():
     values = json.loads(request('consult/options', True))
-    if not isinstance(values.get('topics'), list) or not isinstance(values.get('google'), str):
+    if not isinstance(values.get('topics'), list) or any(not isinstance(values.get(k), str) for k in VARS):
         raise RuntimeError('Unexpected public consultation response.')
     return values
 
@@ -73,23 +81,33 @@ def restart():
     raise RuntimeError('The dashboard did not become ready.')
 
 
-def activate(path, client):
+def check_popup(provider, client):
+    page = request('consult/' + provider)
+    required = (['https://accounts.google.com/gsi/client'] if provider == 'google' else
+                ['https://login.microsoftonline.com/organizations/oauth2/v2.0/',
+                 'https://graph.microsoft.com/oidc/userinfo', 'code_challenge_method', 'S256'])
+    if client not in page or any(term not in page for term in required):
+        raise RuntimeError(provider.title() + ' prefill page check failed.')
+
+
+def activate(path, client, provider='google'):
+    other = 'google' if provider == 'microsoft' else 'microsoft'
     original = path.read_bytes()
-    updated = settings(original.decode('utf-8'), client).encode('utf-8')
+    updated = settings(original.decode('utf-8'), client, provider).encode('utf-8')
     before = options()
-    if before['google'] and before['google'] != client:
+    if before[provider] and before[provider] != client:
         raise RuntimeError('Another visitor client is already active. No settings changed.')
-    changed = before['google'] != client
+    changed = before[provider] != client
     try:
         if changed:
             replace(path, updated)
             restart()
         current = options()
-        if current['google'] != client or current.get('microsoft') != before.get('microsoft'):
+        if current[provider] != client or current[other] != before[other]:
             raise RuntimeError('Visitor configuration check failed. Use a separate web client from Admin login.')
-        page = request('consult/google')
-        if client not in page or 'https://accounts.google.com/gsi/client' not in page:
-            raise RuntimeError('Google prefill page check failed.')
+        check_popup(provider, client)
+        if before[other]:
+            check_popup(other, before[other])
         if 'auth/start' not in request(''):
             raise RuntimeError('Admin login page check failed.')
     except BaseException:
@@ -97,17 +115,21 @@ def activate(path, client):
             try:
                 replace(path, original)
                 restart()
-                if options()['google'] != before['google']:
+                restored = options()
+                if any(restored[k] != before[k] for k in VARS):
                     raise RuntimeError()
                 print('Restored previous provider settings and verified dashboard health.')
             except BaseException as exc:
                 raise RuntimeError('Recovery incomplete. Check the provider settings and dashboard service.') from exc
         raise
-    print('VTAB GOOGLE VISITOR PREFILL CONFIGURED')
-    print('Open Free consultation and choose Fill with Google. Verify the fields without submitting.')
+    print('VTAB ' + provider.upper() + ' VISITOR PREFILL CONFIGURED')
+    print('Open Free consultation and choose Fill with ' + provider.title() + '. Verify the fields without submitting.')
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--microsoft', action='store_true', help='Configure Microsoft work and school account autofill.')
+    provider = 'microsoft' if parser.parse_args().microsoft else 'google'
     if os.geteuid() != 0:
         raise RuntimeError('Run on the V3 host as root.')
     if PROVIDERS.parent.is_symlink() or PROVIDERS.is_symlink() or not PROVIDERS.is_file():
@@ -118,8 +140,8 @@ def main():
             raise RuntimeError('Check ownership and permissions on the V3 configuration.')
     with open('/run/vtab-visitor-upgrade.lock', 'a') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        client = getpass.getpass('Paste the public Google visitor client ID (hidden), then press Enter: ').strip()
-        activate(PROVIDERS, client)
+        client = getpass.getpass('Paste the public ' + provider.title() + ' visitor client ID (hidden), then press Enter: ').strip()
+        activate(PROVIDERS, client, provider)
 
 
 if __name__ == '__main__':
