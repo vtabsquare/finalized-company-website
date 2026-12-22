@@ -23,7 +23,6 @@ const contact='<a href="mailto:Information@vtabsquare.com">Information@vtabsquar
 
 export function openConsultation({topic='',withdraw=false,success=()=>{}}={}){
   if(document.getElementById('vt-consult'))return;
-  dismiss();
   const dialog=document.createElement('dialog');
   dialog.id='vt-consult';
   dialog.setAttribute('aria-labelledby','vt-title');
@@ -66,6 +65,7 @@ export function openConsultation({topic='',withdraw=false,success=()=>{}}={}){
     };
   }
   function done(code){
+    dismiss();
     screen('<h2 id="vt-title">Request received</h2><p>We’ll follow up by email. Save this private code to withdraw your request from the website footer at any time.</p><code></code><button class="vt-primary" type="button" id="vt-copy">Copy private code</button><p role="status" id="vt-status"></p><div class="vt-links"><button id="vt-remove">Withdraw this request</button><button data-close>Done</button></div>');
     $('code').textContent=code;
     $('#vt-copy').onclick=async()=>{
@@ -198,14 +198,14 @@ export function openConsultation({topic='',withdraw=false,success=()=>{}}={}){
 }
 
 export function offer(topic,success){
-  if(dismissed()||document.querySelector('#vt-consult,#vt-offer,dialog[open],[role=dialog],section[aria-label="Optional Google Analytics preferences"]'))return false;
+  if(dismissed() || document.getElementById('vt-offer'))return false;
+  try{sessionStorage.setItem('vtab-consult-ready','1')}catch{}
   const box=document.createElement('aside');
   box.id='vt-offer';
-  box.setAttribute('aria-label','Free consultation');
-  box.innerHTML='<button data-close type="button" aria-label="Dismiss offer">×</button><div class="vt-brand">VTAB SQUARE</div><h2>Planning a migration?</h2><p>Discuss your project with our team. No sign-in required.</p><button class="vt-primary" type="button">Get a free consultation →</button>';
-  if(!/migration|databricks|qlik|tableau/i.test(topic))box.querySelector('h2').textContent='Have a project in mind?';
-  box.querySelector('[data-close]').onclick=dismiss;
-  box.querySelector('.vt-primary').onclick=()=>openConsultation({topic,success});
+  box.setAttribute('aria-label','Project enquiries');
+  box.innerHTML='<button type="button" class="vt-launch" aria-haspopup="dialog">Free consultation</button><button type="button" class="vt-hide" aria-label="Dismiss consultation shortcut">×</button>';
+  box.querySelector('.vt-hide').onclick=dismiss;
+  box.querySelector('.vt-launch').onclick=()=>openConsultation({topic,success});
   document.body.append(box);
   return true;
 }

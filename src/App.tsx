@@ -259,20 +259,19 @@ export default function App() {
     };
     window.addEventListener('vtab:consult', open);
     window.addEventListener('vtab:withdraw', open);
-    let seconds = 0;
+    // Keep one deadline across route changes. Never open the form automatically.
     let timer: number | undefined;
-    if (!isDemoModalOpen && !isSandboxModalOpen && !selectedProduct && (currentServiceSlug || (activeTab === 'home' && normalizedPath === '/'))) {
-      timer = window.setInterval(() => {
-        if (document.hidden || document.querySelector('[role="dialog"],dialog[open]')) return;
-        if (++seconds < 30) return;
-        if (document.querySelector('section[aria-label="Optional Google Analytics preferences"]')) return;
-        window.clearInterval(timer);
+    if (!isDemoModalOpen && !isSandboxModalOpen &&
+        !/^\/(?:seo-intelligence|admin|login|auth)(?:\/|$)/i.test(normalizedPath)) {
+      let delay = Math.max(0, 3000 - performance.now());
+      try { if (sessionStorage.getItem('vtab-consult-ready')) delay = 0; } catch {}
+      timer = window.setTimeout(() => {
         void import('./lib/consultation.mjs').then(m => { if (!gone) m.offer(topic, success); });
-      }, 1000);
+      }, delay);
     }
     return () => {
       gone = true;
-      window.clearInterval(timer);
+      window.clearTimeout(timer);
       document.getElementById('vt-offer')?.remove();
       window.removeEventListener('vtab:consult', open);
       window.removeEventListener('vtab:withdraw', open);
