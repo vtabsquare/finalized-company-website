@@ -157,6 +157,12 @@ export const DemoModal: React.FC<DemoModalProps> = ({
         {/* Form Body - Scrollable */}
         <div className="px-4 sm:px-8 pb-6 sm:pb-8 overflow-y-auto custom-scrollbar">
           {!submitted ? (
+            <>
+            {!isPricingEnquiry && !isServicesEnquiry && <button type="button" disabled={loading}
+              className="mb-4 text-sm font-semibold text-teal-700 dark:text-cyan-300 underline underline-offset-4"
+              onClick={() => { window.dispatchEvent(new Event('vtab:consult')); onClose(); }}>
+              Prefer a shorter form? Request a free consultation
+            </button>}
             <form id="demo-modal-form" onSubmit={handleSubmit} className="space-y-5 mt-2">
               {submitError && <p role="alert" className="text-sm text-red-500">{submitError} <a href="mailto:Contactsales@vtabsquare.com" className="underline">Email our sales team instead</a>.</p>}
               
@@ -166,7 +172,7 @@ export const DemoModal: React.FC<DemoModalProps> = ({
                   <input
                     type="text"
                     required
-                    id="demo-fullName" value={form.fullName}
+                    id="demo-fullName" autoComplete="name" value={form.fullName}
                     onChange={(e) => setForm({ ...form, fullName: e.target.value })}
                     placeholder="e.g. Sarah Jenkins"
                     className="w-full bg-transparent border border-slate-200 dark:border-slate-700/80 rounded-xl px-4 py-3 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-teal-600/30 dark:focus:ring-teal-500/30 focus:border-teal-600 dark:focus:border-teal-500 transition-all shadow-sm"
@@ -178,7 +184,7 @@ export const DemoModal: React.FC<DemoModalProps> = ({
                   <input
                     type="email"
                     required
-                    id="demo-workEmail" value={form.workEmail}
+                    id="demo-workEmail" autoComplete="email" value={form.workEmail}
                     onChange={(e) => setForm({ ...form, workEmail: e.target.value })}
                     placeholder="sarah@company.com"
                     className="w-full bg-transparent border border-slate-200 dark:border-slate-700/80 rounded-xl px-4 py-3 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-teal-600/30 dark:focus:ring-teal-500/30 focus:border-teal-600 dark:focus:border-teal-500 transition-all shadow-sm"
@@ -192,7 +198,7 @@ export const DemoModal: React.FC<DemoModalProps> = ({
                   <input
                     type="text"
                     required
-                    id="demo-companyName" value={form.companyName}
+                    id="demo-companyName" autoComplete="organization" value={form.companyName}
                     onChange={(e) => setForm({ ...form, companyName: e.target.value })}
                     placeholder="Acme Corp"
                     className="w-full bg-transparent border border-slate-200 dark:border-slate-700/80 rounded-xl px-4 py-3 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-teal-600/30 dark:focus:ring-teal-500/30 focus:border-teal-600 dark:focus:border-teal-500 transition-all shadow-sm"
@@ -275,6 +281,7 @@ export const DemoModal: React.FC<DemoModalProps> = ({
               </div>
 
             </form>
+            </>
           ) : (
             <div className="text-center py-10 space-y-6">
               <div className="w-20 h-20 rounded-2xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 flex items-center justify-center text-emerald-500 mx-auto">

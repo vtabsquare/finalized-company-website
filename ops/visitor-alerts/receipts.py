@@ -10,19 +10,21 @@ import time
 from pathlib import Path
 
 LOG=Path('/var/log/vtabsquare-lead-events.log')
+SIGNALS=Path('/var/lib/vtab-lead-intelligence/events.log')
+CONSULT={f'consult_{x}':f'consult_{x}' for x in ('hot','warm','cold')}
 BOOKINGS=Path('/var/lib/vtab-bookings')
 FEED=Path('/run/vtab-receipts/events.json')
 KINDS={'enquiry_received':'enquiry','demo_booked':'booking','booking_confirmed':'booking'}
 
-def parse(line):
+def parse(line,kinds=KINDS):
     parts=line.split('|',2)
-    if len(parts)<2 or parts[1].strip() not in KINDS:
+    if len(parts)<2 or parts[1].strip() not in kinds:
         return
     try:
         stamp=dt.datetime.fromisoformat(parts[0].strip().replace('Z','+00:00'))
         if stamp.tzinfo is None:
             return
-        return int(stamp.timestamp()), KINDS[parts[1].strip()]
+        return int(stamp.timestamp()), kinds[parts[1].strip()]
     except (ValueError,OverflowError):
         return
 
@@ -37,7 +39,7 @@ def confirm(ref):
         return False
     return True
 
-def read_tail(path):
+def read_tail(path,kinds=KINDS):
     fd=os.open(path,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK)
     with os.fdopen(fd,'rb') as stream:
         info=os.fstat(fd)
@@ -48,7 +50,7 @@ def read_tail(path):
         if start:
             stream.readline(524288)
         for line in stream.read(524288).split(b'\n')[:-1]:
-            event=parse(line.decode('utf-8','replace'))
+            event=parse(line.decode('utf-8','replace'),kinds)
             if event:
                 yield event
 
@@ -66,6 +68,11 @@ def snapshot(now):
         available=True
     except (OSError,ValueError):
         pass
+    try:
+        for stamp,kind in read_tail(SIGNALS,CONSULT):
+            add(stamp,kind)
+    except (OSError,ValueError):
+        pass
     for f in BOOKINGS.glob('*'):
         if re.fullmatch('[a-f0-9]{64}',f.name):
             add(int(f.stat().st_mtime),'booking')
@@ -78,7 +85,7 @@ def main():
     while True:
         now=int(time.time())
         current=[]
-        for path in (LOG, BOOKINGS):
+        for path in (LOG, BOOKINGS, SIGNALS):
             try:
                 st=path.lstat()
                 current.append((st.st_ino,st.st_size,st.st_mtime_ns))

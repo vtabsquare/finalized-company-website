@@ -207,6 +207,7 @@ main{min-width:0}.topbar{padding:18px 32px;background:#fff;border-bottom:1px sol
 <button data-tab="growth"><span class="sym">↗</span>Growth intelligence</button>
 <button data-tab="international"><span class="sym">◎</span>International SEO</button>
 <button data-tab="organicGrowth"><span class="sym">↗</span>Organic lead growth</button>
+<button data-tab="inbox"><span class="sym">✉</span>Lead inbox</button>
 <button data-tab="funnel"><span class="sym">▾</span>Lead funnel</button>
 <button data-tab="automation"><span class="sym">◉</span>Reports & alerts</button>
 <button data-tab="actions"><span class="sym">⚑</span>Action center</button>
@@ -232,7 +233,8 @@ const marketPlans=${JSON.stringify(TARGET_MARKETS.map(m=>marketPlan(m.code)))};
 let selectedMarket="irl",internationalDays=28,international=null;
 const outreachCandidates=${JSON.stringify(OUTREACH)};
 let organicGrowth=null,organicMarket="irl",organicWeek="";
-const labels={admin:"Admin home",organicGrowth:"Organic lead growth",international:"International SEO",overview:"Overview",performance:"Search performance",indexing:"Indexing & sitemap",audit:"Technical audit",pages:"Service pages",analytics:"Analytics",realtime:"Realtime analytics",growth:"Growth intelligence",funnel:"Lead funnel",automation:"Reports & alerts",actions:"Action center",reports:"Weekly reports",settings:"Integrations"};
+let inbox=null;
+const labels={inbox:"Lead inbox",admin:"Admin home",organicGrowth:"Organic lead growth",international:"International SEO",overview:"Overview",performance:"Search performance",indexing:"Indexing & sitemap",audit:"Technical audit",pages:"Service pages",analytics:"Analytics",realtime:"Realtime analytics",growth:"Growth intelligence",funnel:"Lead funnel",automation:"Reports & alerts",actions:"Action center",reports:"Weekly reports",settings:"Integrations"};
 function connected(){return searchReady}
 function pill(x){const v=String(x??"Unverified"),c=/^(Pass|Connected|Indexed \/ eligible|closed|Live|Ready|Verified)$/i.test(v)?"good":/^(Attention|Not indexed|Not indexed or blocked|open|High|Blocked)$/i.test(v)?"warn":/^(Failed|Critical)$/i.test(v)?"bad":/^(Unverified|Unavailable|Not inspected|Not connected)$/i.test(v)?"":"info";return '<span class="pill '+c+'"><span class="dot"></span>'+safe(v)+'</span>'}
 function ext(u,label){try{const z=new URL(u);if(z.protocol!=="https:"&&z.protocol!=="http:")return safe(label||u);return '<a href="'+safe(z.href)+'" target="_blank" rel="noopener noreferrer">'+safe(label||u)+'</a>'}catch{return safe(label||u)}}
@@ -274,7 +276,7 @@ function adminHome(){
     ["Google Search Console","See the queries and pages bringing visitors to VTAB Square.","Search performance","performance","M21 21l-5-5M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0"],
     ["Google Analytics","Explore GA4 visitors, traffic channels, key events and enquiries.","Analytics overview","analytics","M4 16v4m8-10v10m8-17v17"]
   ];
-  return heading("Admin workspace","Private reports for vtabsquare.com")+
+  return heading("Admin workspace","Private reports for vtabsquare.com",btn("Lead inbox","inbox",""))+
     '<div class="tools">'+cards.map(([title,desc,label,view,path])=>
       '<section class="tool"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="'+path+'"/></svg><h2>'+safe(title)+'</h2><p>'+safe(desc)+'</p>'+
       btn(label,view,"")+(view==="overview"?'<a href="/">Return to website</a>':googleReport(view))+'</section>'
@@ -390,10 +392,36 @@ function automationView(){
   panel("Report delivery",'<p>Capture dated snapshots automatically, then download the native Excel workbook or print this management view to PDF. Weekly and monthly trends are available from matching date ranges; email delivery is not enabled until an authorized notification channel is chosen.</p>');
 }
 
-const views={admin:adminHome,overview,performance,indexing,audit:auditView,pages:pagesView,analytics:analyticsView,realtime:realtimeView,growth:growthView,international:internationalView,organicGrowth:organicGrowthView,funnel:funnelView,automation:automationView,actions:actionsView,reports:reportsView,settings:settingsView};
+function inboxView(){
+  let out=heading("Lead inbox","Contact details shared through Free consultation. Sign-in only helps fill the form.",btn("Refresh inbox","inbox-load",""));
+  if(!inbox)return out+panel("Consultations",loading?"Loading…":"Refresh to view requests.");
+  const rows=inbox.rows.map(row=>{
+    const id=safe(row.id);
+    const contact="<strong>"+safe(row.name||"Name not shared")+"</strong><br>"+safe(row.email)+"<br>"+safe(row.phone||"")+"<br>"+safe(row.company||"");
+    const details='<details><summary>Review contact</summary><div style="max-width:25rem;overflow-wrap:anywhere">'+contact+
+      (row.location?'<p>Shared coordinates '+safe(row.location.lat)+', '+safe(row.location.lon)+' · ±'+safe(row.location.accuracy)+' m</p>':'<p>No device location shared</p>')+
+      '<small>Contact consent · '+safe(dateTime(row.created))+'<br>Remove by '+safe(dateTime(row.expires))+'</small></div></details>';
+    const states=["New","Contacted","Qualified","Closed"].map(x=>'<option'+(x===row.status?' selected':'')+'>'+x+'</option>').join("");
+    return [safe(dateTime(row.created)),pill(row.tier)+" "+safe(row.score)+"/100",safe(row.topic)+"<br>"+safe(row.timeline),details,
+      '<select class="select" aria-label="Request status" data-lead="'+id+'">'+states+'</select>',btn("Remove","lead-remove-"+id)];
+  });
+  return out+'<div class="metrics">'+metric("Requests",fmt(inbox.total),"Last 90 days")+
+    ["Hot","Warm","Cold"].map((k,i)=>metric(k,fmt(inbox.counts[i]),"Follow-up priority")).join("")+'</div>'+
+    panel("Consultation requests",table(["Received","Priority","Project","Contact","Status","Privacy"],rows),
+      "Page "+(inbox.page+1)+" · Showing up to 25 requests. Verify contact details before use.",
+      (inbox.page?btn("Previous","inbox-prev"):"")+((inbox.page+1)*25<inbox.total?btn("Next","inbox-next"):""))+
+    panel("How priority works","<p>Each request starts at 20. A specific project adds 20. A start within 90 days adds 30, or within 30 days adds 60. Hot starts at 80 and Warm at 50. Contact details and location have no effect.</p>")+
+    panel("Anonymous activity","<p>Visitor alerts and aggregate GA4 sessions stay separate. We do not match visits to contact records.</p>", "",btn("View traffic","analytics"));
+}
+function loadInbox(action="list",extra={}){
+  const page=inbox?.page||0;
+  return work("Loading lead inbox",async()=>{const data=await api("leads",{action,page,...extra});if(tab==="inbox")inbox=data});
+}
+const views={inbox:inboxView,admin:adminHome,overview,performance,indexing,audit:auditView,pages:pagesView,analytics:analyticsView,realtime:realtimeView,growth:growthView,international:internationalView,organicGrowth:organicGrowthView,funnel:funnelView,automation:automationView,actions:actionsView,reports:reportsView,settings:settingsView};
 function render(){$("#crumb").textContent=labels[tab];document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));$("#view").innerHTML=views[tab]()}
 function loadSelectedReport(){
   if(loading)return;
+  if(tab==="inbox"&&!inbox)return loadInbox();
   const days=duration;
   if(tab==="analytics"&&gaReady&&!ga)return fetchAnalytics();
   if(tab==="realtime"&&gaReady&&!live)return work("Retrieving GA4 realtime reports",async()=>{live=await api("v2/realtime")});
@@ -403,7 +431,7 @@ function loadSelectedReport(){
 function fetchAnalytics(){
   return work("Retrieving Google Analytics",async()=>{ga=await api("ga",{days:duration})});
 }
-function navigate(t){tab=t;search="";render();window.scrollTo({top:0,behavior:"instant"});loadSelectedReport()}
+function navigate(t){if(t!=="inbox")inbox=null;tab=t;search="";render();window.scrollTo({top:0,behavior:"instant"});loadSelectedReport()}
 function notice(s,err=false){$("#notice").textContent=s;$("#notice").classList.toggle("err",err)}
 async function api(path,body={}){const r=await fetch("./api/"+path,{method:"POST",headers:{"content-type":"application/json","x-vtab-request":"1"},body:JSON.stringify(body)});let j;try{j=await r.json()}catch{throw Error("Session expired or API returned an unexpected response. Reload and sign in.")}if(r.status===401){location.replace("./");throw Error("Sign in again.")}if(!r.ok)throw Error(j.error||"Request failed");return j}
 async function work(label,fn){if(loading)return;const startedOn=tab;loading=true;notice(label+"…");render();try{await fn();notice("Completed · "+dateTime(new Date().toISOString()))}catch(e){notice(e.message,true)}finally{loading=false;render();if(tab!==startedOn)loadSelectedReport()}}
@@ -414,6 +442,8 @@ out+="\nSite-wide indexed page count unavailable via API. Inspected eligible: "+
 function csvCell(v){const s=String(v??"");return '"'+(/^[=+@-]/.test(s)?"'":"")+s.replace(/"/g,'""')+'"'}
 document.addEventListener("click",e=>{const n=e.target.closest("[data-tab]");if(n){navigate(n.dataset.tab);return}const b=e.target.closest("[data-action]");if(!b)return;const a=b.dataset.action;
 if(a in views){navigate(a);return}
+if(a==="inbox-load"||a==="inbox-next"||a==="inbox-prev"){loadInbox("list",{page:(inbox?.page||0)+(a==="inbox-next"?1:a==="inbox-prev"?-1:0)});return}
+if(a.startsWith("lead-remove-")){if(confirm("Permanently remove this request and its contact details?"))loadInbox("erase",{id:a.slice(12)});return}
 if(a==="v4-load")work("Loading organic growth snapshots",async()=>{organicGrowth=await api("v4/growth")});
 if(a==="v4-capture")work("Capturing finalized weekly country and keyword metrics",async()=>{organicGrowth=await api("v4/capture");organicWeek=organicGrowth.weeks[0]?.range.endDate||""});
 if(a==="v4-outreach-save"){const id=$("#outreach-item").value,status=$("#outreach-status").value,publishedUrl=$("#outreach-url").value;work("Saving outreach status",async()=>{organicGrowth=await api("v4/outreach",{id,status,publishedUrl})});return}
@@ -441,7 +471,7 @@ if(a==="logout"){work("Signing out",async()=>{await api("logout");location.repla
 if(a==="csv"){const rows=gsc?.data?.[segment];if(!rows){notice("No verified data to export.",true);return}const content=[["Dimension","Clicks","Impressions","CTR","Position"],...rows.filter(r=>String(r.keys[0]).toLowerCase().includes(search.toLowerCase())).map(r=>[r.keys[0],r.clicks,r.impressions,r.ctr,r.position])].map(r=>r.map(csvCell).join(",")).join("\n");download("VTAB-SEO-"+segment+"-"+gsc.range.endDate+".csv",content,"text/csv")}
 if(a==="download"){const r=markdownReport();if(!r){notice("Run an audit first.",true);return}download("VTAB-SEO-Health-"+audit.finished.slice(0,10)+".md",r,"text/markdown")}
 });
-document.addEventListener("change",e=>{if(e.target.id==="organic-week"){organicWeek=e.target.value;render();return}if(e.target.id==="organic-market"){organicMarket=e.target.value;render();return}if(e.target.id==="international-market"){selectedMarket=e.target.value;international=null;render();return}if(e.target.id==="international-duration"){internationalDays=Number(e.target.value);international=null;render();return}if(e.target.id==="duration"){duration=Number(e.target.value);gsc=null;ga=null;v2=null;crm=null;advice=null;render();if(tab==="analytics")loadSelectedReport();else if(connected())work("Refreshing selected date range",async()=>{gsc=await api("gsc",{days:duration})})}if(e.target.id==="segment"){segment=e.target.value;search="";render()}});
+document.addEventListener("change",e=>{if(e.target.dataset?.lead){loadInbox("status",{id:e.target.dataset.lead,status:e.target.value});return}if(e.target.id==="organic-week"){organicWeek=e.target.value;render();return}if(e.target.id==="organic-market"){organicMarket=e.target.value;render();return}if(e.target.id==="international-market"){selectedMarket=e.target.value;international=null;render();return}if(e.target.id==="international-duration"){internationalDays=Number(e.target.value);international=null;render();return}if(e.target.id==="duration"){duration=Number(e.target.value);gsc=null;ga=null;v2=null;crm=null;advice=null;render();if(tab==="analytics")loadSelectedReport();else if(connected())work("Refreshing selected date range",async()=>{gsc=await api("gsc",{days:duration})})}if(e.target.id==="segment"){segment=e.target.value;search="";render()}});
 document.addEventListener("input",e=>{if(e.target.id==="search"){search=e.target.value;$("#segment-table").innerHTML=gsctable(segment)}});
 render();
 (async()=>{try{const r=await api("status");$("#identity").textContent=r.email||"Private account";searchReady=r.searchReady;gaReady=r.gaReady;gaId=r.gaId||"";googleEmail=r.email||"";systemInfo=r.v2||null;render();loadSelectedReport()}catch(e){notice(e.message,true)}})();

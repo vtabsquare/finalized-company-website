@@ -71,7 +71,7 @@ class Store:
         self.db.commit()
         return True
     def receipt(self,stamp,kind,n):
-        if stamp<self.start or kind not in ('enquiry','booking') or type(n)!=int or n<1:
+        if stamp<self.start or kind not in ('enquiry','booking','consult_hot','consult_warm','consult_cold') or type(n)!=int or n<1:
             return
         old=self.db.execute('SELECT n FROM receipts WHERE stamp=? AND kind=?',(stamp,kind)).fetchone()
         delta=n-(old[0] if old else 0)
@@ -80,6 +80,8 @@ class Store:
         self.db.execute('INSERT OR REPLACE INTO receipts VALUES(?,?,?)',(stamp,kind,n))
         self.add(window(stamp),kind,delta)
         msg='Demo booking confirmed' if kind=='booking' else 'Demo or enquiry request received\nCheck the sales inbox to follow up.'
+        if kind.startswith('consult_'):
+            msg='New consultation · '+kind.split('_')[1].title()+' priority\nReview details in Admin → Lead inbox.'
         self.enqueue(f'VTAB Square • {msg}\nCount: {delta}\n{clock(stamp)}',0)
     def report(self,end,weekly=False):
         days=7 if weekly else 1
@@ -104,6 +106,7 @@ class Store:
         if a['feed_gap']:
             lines.append('Enquiry log coverage incomplete')
         lines.extend(['Recorded requests: '+stat('enquiry'),'Confirmed bookings recorded: '+stat('booking')])
+        lines.append('Consultations · Hot '+stat('consult_hot')+' · Warm '+stat('consult_warm')+' · Cold '+stat('consult_cold'))
         if a['browser']:
             lines.append('Additional browser reports, unverified: '+str(a['browser']))
         lines.append('Target market visits')

@@ -1,5 +1,6 @@
 /** Standalone VTAB SEO server. No Supabase, no Google password, no client-side token. */
 import http from 'node:http';
+import {consultation,providerPage} from './leads.mjs';
 import { randomBytes, createHash, createPublicKey, verify, timingSafeEqual } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import worker, {runScheduled} from './worker.mjs';
@@ -80,10 +81,31 @@ async function read(req){let size=0;const parts=[];for await(const chunk of req)
 function purge(map){const now=Date.now();for(const [key,val] of map)if(val.expiresAt<=now)map.delete(key)}
 export function createSeoServer(env=process.env,fetcher=fetch){
   const cfg=config(env),pending=new Map(),sessions=new Map();
-  return http.createServer(async(req,res)=>{
+  const desk=consultation(env,fetcher);
+  const server=http.createServer(async(req,res)=>{
     let url;try{url=new URL(req.url,cfg.origin)}catch{return json(res,400,{error:'Invalid URL'})}
     if(url.origin!==cfg.origin||!url.pathname.startsWith(ROOT))return json(res,404,{error:'Not found'});
     const path=url.pathname.slice(ROOT.length),method=req.method||'GET';
+    async function leadAction(action,admin=false){
+      if(method!=='POST')return json(res,405,{error:'POST required.'});
+      if(req.headers.origin!==cfg.origin||req.headers[admin?'x-vtab-request':'x-vtab-consult']!=='1'||
+         !/^application\/json(?:;|$)/i.test(req.headers['content-type']||''))return json(res,403,{error:'Invalid origin or headers.'});
+      try{
+        const body=JSON.parse((await read(req)).toString());
+        if(!body||typeof body!=='object'||Array.isArray(body))return json(res,400,{error:'Invalid request.'});
+        return json(res,200,await desk.handle(action,body,admin));
+      }catch(e){
+        return json(res,e.publicStatus||400,{error:e.publicStatus?e.message:'Unable to process this request. Please retry.'});
+      }
+    }
+    if(path.startsWith('consult/')){
+      const action=path.slice(8);
+      if(method==='GET'&&(action==='microsoft'||action==='google')&&desk.config[action]){
+        const page=providerPage(action,desk.config[action]);
+        return html(res,200,page.html,{'content-security-policy':page.csp,'referrer-policy':'strict-origin'});
+      }
+      return leadAction(action);
+    }
     const sessionId=readCookie(req,SESSION);
     purge(pending);purge(sessions);
     const session=sessions.get(sessionId?hash(sessionId):'');
@@ -134,6 +156,7 @@ export function createSeoServer(env=process.env,fetcher=fetch){
     if(path!==''&&!path.startsWith('api/'))return json(res,404,{error:'Not found'});
     if((path===''&&method!=='GET')||(path.startsWith('api/')&&method!=='POST'))return json(res,405,{error:'Method not allowed'});
     if(method==='POST'&&(req.headers.origin!==cfg.origin||req.headers['x-vtab-request']!=='1'))return json(res,403,{error:'Cross-origin request rejected.'});
+    if(path==='api/leads')return leadAction('manage',true);
     if(path==='api/logout'){sessions.delete(hash(sessionId));return json(res,200,{authenticated:false},{'set-cookie':cookie(cfg,SESSION,'',0)})}
     // Limit expensive work per session, without making Google calls for unauthorized users.
     if(session.busy&&path!=='api/status')return json(res,429,{error:'Another SEO request is running. Try again shortly.'});
@@ -148,6 +171,10 @@ export function createSeoServer(env=process.env,fetcher=fetch){
       return send(res,r.status,Buffer.from(await r.arrayBuffer()),{'content-type':contentType});
     }catch{return json(res,502,{error:'SEO operation unavailable. Please retry.'})}finally{if(lock)session.busy=false}
   });
+  const cleanup=setInterval(()=>{try{desk.clean()}catch{console.error('Lead retention check failed')}},3600000);
+  cleanup.unref();
+  server.on('close',()=>clearInterval(cleanup));
+  return server;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   const port=Number(process.env.SEO_PORT||8073);

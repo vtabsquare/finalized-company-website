@@ -1,0 +1,28 @@
+#vt-consult,#vt-offer{box-sizing:border-box;color-scheme:light;background:#fff;color:#11283f;font:15px/1.5 system-ui,sans-serif;border:1px solid #d4dfed;border-radius:18px;box-shadow:0 20px 64px #07142b44;padding:24px;text-align:left}
+#vt-consult{position:fixed;inset:0;margin:auto;width:min(610px,95vw);max-height:92dvh;overscroll-behavior:contain;overflow:auto}
+#vt-consult::backdrop{background:#061428a8}
+#vt-offer{position:fixed;bottom:18px;left:18px;width:min(335px,calc(100vw - 36px));z-index:65;padding:20px}
+:is(#vt-consult,#vt-offer) *{box-sizing:border-box}
+:is(#vt-consult,#vt-offer) .vt-brand{font-weight:750;letter-spacing:.12em;font-size:11px;color:#066b71;padding-right:34px;margin-bottom:8px}
+:is(#vt-consult,#vt-offer) h2{font-size:clamp(21px,4vw,26px);line-height:1.25;font-weight:730;color:#11283f;letter-spacing:-.025em;margin:6px 0}
+:is(#vt-consult,#vt-offer) p{margin:6px 0 14px;color:#465e76;overflow-wrap:anywhere}
+:is(#vt-consult,#vt-offer) :is(button,a,summary){color:#075b9b;background:none;cursor:pointer;font-weight:620;font-size:14px;text-align:left}
+:is(#vt-consult,#vt-offer) [data-close][aria-label]{position:absolute;right:9px;top:9px;border:0;border-radius:50%;width:36px;height:36px;font-size:24px;line-height:1;text-align:center}
+:is(#vt-consult,#vt-offer) .vt-primary{display:block;text-align:center;background:#075d73;color:white;border-radius:10px;width:100%;padding:12px;font-weight:700;font-size:15px}
+:is(#vt-consult,#vt-offer) .vt-primary:hover{background:#064458}
+#vt-consult :disabled{opacity:.65;cursor:wait}
+#vt-consult .vt-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#vt-consult label{display:block;min-width:0;font-size:13px;font-weight:650}
+#vt-consult :is(input:not([type=checkbox]):not([hidden]),select){display:block;width:100%;border:1px solid #afc1d0;border-radius:8px;padding:9px;font-size:16px;font-weight:400;color:#11283f;background:white;margin-top:4px}
+#vt-consult details{padding:12px 0}
+#vt-consult .vt-check{display:flex;gap:10px;align-items:flex-start;font-size:14px}
+#vt-consult input[type=checkbox]{margin-top:3px;width:17px;height:17px;flex:none;accent-color:#075d73}
+#vt-consult .vt-fine{font-size:12px;margin:10px 0}
+#vt-consult .vt-fine a{font-size:inherit}
+#vt-consult .vt-links,#vt-consult .vt-providers{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:14px 0}
+#vt-consult .vt-providers:empty,#vt-status:empty{display:none}
+#vt-consult .vt-providers button{border:1px solid #b3c7d8;border-radius:9px;flex:1 1 160px;padding:10px;text-align:center}
+#vt-consult #vt-status{color:#82450b;font-weight:600}
+#vt-consult code{display:block;overflow-wrap:anywhere;margin:16px 0;font-size:16px;background:#eef5fb;border-radius:8px;padding:12px}
+:is(#vt-consult,#vt-offer) :focus-visible{outline:3px solid #1886ed;outline-offset:2px}
+@media(max-width:540px){#vt-consult{padding:18px}#vt-consult .vt-grid{grid-template-columns:1fr;gap:9px}#vt-offer{bottom:78px;max-height:60dvh;overflow:auto}}

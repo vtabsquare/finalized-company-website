@@ -12,6 +12,7 @@ import { SeoServicePage, SeoServiceSlug } from './components/SeoServicePage';
 import { SeoGuidePage, type GuideSlug } from './components/SeoGuidePage';
 import { seoGuides } from './data/seoGuides.mjs';
 import { migrationFactoryStudy } from './data/organicGrowthContent.mjs';
+import './lib/consultation.css';
 import { AnalyticsConsent } from './components/AnalyticsConsent';
 import { trackGa4Event } from './lib/ga4';
 import { seoServices, hrAnalyticsCaseStudy } from './data/seoServices.mjs';
@@ -235,6 +236,48 @@ export default function App() {
   useEffect(() => {
     trackPageView(currentServiceSlug || caseStudyAttribution || (isInsights ? guideSlug || 'insights' : activeTab));
   }, [activeTab, currentServiceSlug, caseStudyAttribution, isInsights, guideSlug]);
+
+  // Visitors retain access to every public route. Start account and device
+  // prompts only from an explicit action in the optional consultation form.
+  useEffect(() => {
+    const topics: Record<string, string> = {
+      'sql-server-to-databricks-migration':'SQL Server to Databricks',
+      'power-bi-consulting-services':'Power BI consulting',
+      'power-bi-testing-services':'Power BI testing',
+      'qlik-to-power-bi-migration':'Qlik to Power BI',
+      'tableau-to-power-bi-migration':'Tableau to Power BI',
+      'ai-application-development':'AI applications',
+      'custom-software-development':'Custom software',
+    };
+    const topic = topics[currentServiceSlug || ''] || '';
+    const success = () => trackGa4Event('generate_lead');
+    let gone = false;
+    const open = (e: Event) => {
+      void import('./lib/consultation.mjs').then(m => {
+        m.openConsultation({topic, success, withdraw: e.type === 'vtab:withdraw'});
+      });
+    };
+    window.addEventListener('vtab:consult', open);
+    window.addEventListener('vtab:withdraw', open);
+    let seconds = 0;
+    let timer: number | undefined;
+    if (!isDemoModalOpen && !isSandboxModalOpen && !selectedProduct && (currentServiceSlug || (activeTab === 'home' && normalizedPath === '/'))) {
+      timer = window.setInterval(() => {
+        if (document.hidden || document.querySelector('[role="dialog"],dialog[open]')) return;
+        if (++seconds < 30) return;
+        if (document.querySelector('section[aria-label="Optional Google Analytics preferences"]')) return;
+        window.clearInterval(timer);
+        void import('./lib/consultation.mjs').then(m => { if (!gone) m.offer(topic, success); });
+      }, 1000);
+    }
+    return () => {
+      gone = true;
+      window.clearInterval(timer);
+      document.getElementById('vt-offer')?.remove();
+      window.removeEventListener('vtab:consult', open);
+      window.removeEventListener('vtab:withdraw', open);
+    };
+  }, [activeTab, normalizedPath, currentServiceSlug, isDemoModalOpen, isSandboxModalOpen, selectedProduct]);
 
   // Service routes reached through React history don't issue an HTML request.
   // Send only a fixed event name, without the URL, query or form contents.

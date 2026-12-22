@@ -249,6 +249,8 @@ export const Footer: React.FC<FooterProps> = ({ setActiveTab, onOpenDemoModal, o
             {/* Separately authenticated application for staff. */}
             <a href="https://leads.vtabsquare.com/" target="_blank" rel="noopener noreferrer" className="hover:text-blue-500">Staff Login</a>
             <a href="/insights/" className="hover:text-blue-400">Technical Insights</a>
+            <button type="button" className="hover:text-blue-400" onClick={() => window.dispatchEvent(new Event('vtab:consult'))}>Free consultation</button>
+            <button type="button" className="hover:text-blue-400" onClick={() => window.dispatchEvent(new Event('vtab:withdraw'))}>Withdraw a consultation</button>
             {ga4Configured && <button type="button" className="hover:text-blue-400" onClick={() => window.dispatchEvent(new Event('vtab:analytics-preferences'))}>Analytics preferences</button>}
             <a href="#privacy" className="hover:text-slate-300">Privacy Policy</a>
             <a href="#terms" className="hover:text-slate-300">Terms of Service</a>

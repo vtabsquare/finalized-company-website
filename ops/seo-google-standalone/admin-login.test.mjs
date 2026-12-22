@@ -27,6 +27,7 @@ test('private home links use the signed-in Google account and the exact GA4 repo
   const document={querySelector(k){if(!el.has(k))el.set(k,{classList:{toggle(){}}});return el.get(k)},querySelectorAll(){return []},addEventListener(k,f){listeners[k]=f}};
   const ctx=vm.createContext({document,window:{scrollTo(){}},URL,console,Response,fetch:async(url,opts)=>{
     calls.push([url,JSON.parse(opts.body).days]);
+    if(url==='./api/leads')return Response.json({page:0,total:1,counts:[0,1,0],rows:[{name:'<b>Example</b>',email:'person@example.org',id:'test',score:50,tier:'Warm',topic:'Other',timeline:'Within 90 days',created:1,expires:90000,status:'New'}]});
     if(url==='./api/status')return Response.json({email:google.email,gaId:env.SEO_GA_PROPERTY_ID,gaReady:true,searchReady:true});
     if(url==='./api/ga')return Response.json({range:{startDate:'2026-12-01',endDate:'2026-12-07'},totals:{activeUsers:523,sessions:730,screenPageViews:982,keyEvents:7},rows:[],leads:null});
     return Response.json({error:'Unavailable'},{status:403});
@@ -51,6 +52,14 @@ test('private home links use the signed-in Google account and the exact GA4 repo
   await click('admin');await click('performance');
   assert.equal(calls.at(-1)[0],'./api/gsc');
   assert.equal(el.get('#notice').textContent,'Unavailable');
+  await click('inbox');
+  assert.match(view(),/person@example.org/);
+  assert.doesNotMatch(view(),/<b>Example/);
+  assert.match(view(),/&lt;b&gt;Example/);
+  listeners.change({target:{dataset:{lead:'test'},value:'Qualified'}});await settle();
+  assert.equal(calls.at(-1)[0],'./api/leads');
+  await click('admin');
+  assert.equal(vm.runInContext('inbox',ctx),null);
   assert.equal(vm.runInContext('gaId="111111";googleReport("analytics")',ctx),'');
 });
 
