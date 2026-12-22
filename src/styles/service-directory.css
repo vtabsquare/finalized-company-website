@@ -1,0 +1,172 @@
+/* The two collections share the Services section's colour tokens. */
+.vt-directory {
+  --dir-edge: #263955;
+  --dir-rule: #1d2c43;
+  --dir-fill: #0a1427;
+  --dir-service: #55dff8;
+  --dir-insight: #bca7ff;
+  --dir-tint: 34, 211, 238;
+  --dir-accent: var(--dir-service);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 1.25rem;
+  margin-top: 2.5rem;
+}
+.light-mode .vt-directory {
+  --dir-edge: #c9d8ee;
+  --dir-rule: #dfe7f4;
+  --dir-fill: #fff;
+  --dir-service: #036488;
+  --dir-insight: #6336ad;
+}
+.vt-dir-panel {
+  border: 1px solid var(--dir-edge);
+  border-radius: 1.25rem;
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--dir-fill), var(--svc-panel));
+  box-shadow: 0 12px 36px -24px rgba(0, 12, 41, .5);
+}
+#directory-insights {
+  --dir-tint: 153, 119, 255;
+  --dir-accent: var(--dir-insight);
+}
+.vt-dir-head {
+  display: flex;
+  position: relative;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  min-height: 4.125rem;
+  padding: .65rem 1.25rem;
+  background: linear-gradient(110deg, rgba(var(--dir-tint), .14), rgba(var(--dir-tint), .025));
+  border-bottom: 1px solid var(--dir-edge);
+}
+.vt-dir-wave {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 59%;
+  height: 100%;
+  stroke: var(--dir-accent);
+  stroke-width: .85;
+  opacity: .55;
+  mask-image: linear-gradient(90deg, transparent, black 55%, transparent);
+  pointer-events: none;
+}
+.vt-dir-head h2 {
+  position: relative;
+  font-size: clamp(1.125rem, 1.6vw, 1.375rem);
+  line-height: 1.18;
+  font-weight: 700;
+  letter-spacing: -.025em;
+}
+.vt-dir-head a { color: inherit; text-decoration: none; }
+.vt-dir-head a:hover { text-decoration: underline; text-underline-offset: .2em; }
+.vt-dir-head a svg {
+  display: inline-block;
+  vertical-align: middle;
+  width: 1.1rem;
+  height: 1.1rem;
+  color: var(--dir-accent);
+}
+.vt-directory button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .35rem;
+  cursor: pointer;
+  font-weight: 600;
+}
+.vt-dir-head button {
+  position: relative;
+  flex: none;
+  border: 1px solid var(--dir-edge);
+  color: var(--dir-accent);
+  background-color: var(--dir-fill);
+  min-height: 2.25rem;
+  padding: 0 .75rem;
+  font-size: .8125rem;
+  border-radius: 2rem;
+}
+.vt-dir-head button svg { width: 1rem; height: 1rem; }
+.vt-dir-head button:hover, .vt-dir-head button[aria-expanded="true"] { border-color: currentColor; }
+.vt-dir-head button[aria-expanded="true"] svg { transform: rotate(180deg); }
+.vt-dir-panel ul { margin: 0; padding: .25rem .5rem; list-style: none; }
+.vt-dir-panel li + li { border-top: 1px solid var(--dir-rule); }
+.vt-dir-link {
+  display: flex;
+  align-items: center;
+  gap: .85rem;
+  min-height: 3.125rem;
+  padding: .625rem .75rem;
+  border-radius: .625rem;
+  font-size: .9375rem;
+  line-height: 1.4;
+  font-weight: 500;
+  letter-spacing: -.012em;
+  text-decoration: none;
+  color: var(--svc-ink);
+}
+.vt-dir-copy { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.vt-dir-description {
+  display: block;
+  color: var(--svc-muted);
+  margin-top: .25rem;
+  font-size: .875rem;
+  letter-spacing: 0;
+  line-height: 1.55;
+  font-weight: 400;
+}
+.vt-dir-type {
+  flex: none;
+  text-align: center;
+  width: 5.125rem;
+  padding: .28rem 0;
+  border-radius: .4rem;
+  color: var(--dir-accent);
+  background: rgba(var(--dir-tint), .12);
+  font-size: .75rem;
+  font-weight: 600;
+  letter-spacing: .01em;
+}
+.vt-dir-icon, .vt-dir-arrow { flex: none; width: 1.15rem; height: 1.15rem; color: var(--dir-accent); }
+.vt-dir-arrow { width: 1rem; height: 1rem; color: var(--svc-muted); }
+.vt-dir-link:hover, .vt-dir-link:focus-visible {
+  color: var(--dir-accent);
+  background: rgba(var(--dir-tint), .09);
+}
+.vt-directory .vt-dir-link:focus-visible { outline-offset: -2px; outline-color: var(--dir-accent); }
+.vt-dir-link:is(:hover, :focus-visible) .vt-dir-arrow { color: var(--dir-accent); }
+@media (prefers-reduced-motion: no-preference) {
+  .vt-dir-link { transition: color .16s, background-color .16s; }
+  .vt-dir-arrow { transition: transform .16s; }
+  .vt-dir-link:hover .vt-dir-arrow { transform: translate(2px,-2px); }
+}
+.vt-dir-switch { display: none; }
+@media (max-width: 71rem) {
+  .vt-dir-link { font-size: .875rem; gap: .625rem; padding-inline: .5rem; }
+  .vt-dir-head { padding-inline: 1rem; }
+}
+@media (max-width: 56rem) {
+  .vt-directory { grid-template-columns: minmax(0,1fr); gap: .75rem; max-width: 45rem; margin-inline: auto; }
+  .vt-dir-switch {
+    display: flex;
+    padding: .25rem;
+    border: 1px solid var(--dir-edge);
+    background: var(--svc-panel);
+    border-radius: 1rem;
+  }
+  .vt-dir-switch button { flex: 1; min-height: 2.75rem; font-size: .875rem; border-radius: .75rem; color: var(--svc-muted); }
+  .vt-dir-switch svg { width: 1rem; height: 1rem; }
+  .vt-dir-switch button[aria-pressed="true"] { background: rgba(var(--dir-tint), .13); color: var(--dir-service); }
+  .vt-dir-switch button:last-child[aria-pressed="true"] { background: rgba(153,119,255,.14); color: var(--dir-insight); }
+  .vt-directory[data-selected="services"] #directory-insights,
+  .vt-directory[data-selected="insights"] #directory-services { display: none; }
+  .vt-dir-head button { min-height: 2.75rem; }
+}
+@media (max-width: 30rem) {
+  .vt-dir-head { padding: .5rem .75rem; }
+  .vt-dir-wave { opacity: .25; }
+  .vt-dir-link { padding-inline: .25rem; gap: .5rem; }
+  .vt-dir-type { width: 4.5rem; font-size: .6875rem; }
+}

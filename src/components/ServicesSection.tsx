@@ -1,9 +1,8 @@
-import { guideLinks } from '../data/seoGuides.mjs';
+import { ServiceDirectory } from './ServiceDirectory';
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Check } from 'lucide-react';
 import { Product } from '../types';
 import { SERVICES } from '../data/services';
-import { serviceLinks } from '../data/seoServices.mjs';
 import { getValidImageUrl, handleImageError } from '../utils/imageFallback';
 import { ScrollReveal } from './animations/ScrollReveal';
 import { ServiceIcon } from './ServiceIcon';
@@ -136,19 +135,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ products, onSe
             </div>
           </div>
         </div>
-        <section aria-labelledby="service-guide-heading" className="mt-12">
-          <h2 id="service-guide-heading" className="text-2xl sm:text-3xl font-bold mb-5">Explore Our Consulting & Engineering Services</h2>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {serviceLinks.map(link => <a key={link.href} href={link.href} className="group rounded-xl border border-slate-500/25 p-5 hover:border-cyan-400/70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-400 transition-colors">
-              <h3 className="font-bold text-base flex items-start justify-between gap-2">{link.label}<ArrowRight className="w-4 h-4 shrink-0 text-cyan-500 group-hover:translate-x-1 transition-transform" aria-hidden="true" /></h3>
-              <p className="svc-muted text-sm mt-2 leading-relaxed">{link.description}</p>
-            </a>)}
-          </div>
-        </section>
-        <section aria-labelledby="technical-insights-heading" className="mt-10">
-          <h2 id="technical-insights-heading" className="text-2xl font-bold mb-4"><a href="/insights/" className="hover:text-cyan-400">Technical insights</a></h2>
-          <div className="grid sm:grid-cols-2 gap-4">{guideLinks.map(link => <a key={link.href} href={link.href} className="rounded-xl p-4 border border-slate-500/25 hover:border-cyan-400/70"><h3 className="font-semibold">{link.label}</h3><p className="svc-muted text-sm mt-2">{link.description}</p></a>)}</div>
-        </section>
+        <ServiceDirectory />
       </div>
     </section>
   );
