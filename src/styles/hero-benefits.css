@@ -21,12 +21,10 @@
   grid-auto-rows: 1fr;
   min-width: 0;
   margin: 0;
-  border-radius: 1.25rem;
-  border: 1px solid transparent;
-  background:
-    linear-gradient(155deg, #0a1830, #050e21 75%) padding-box,
-    linear-gradient(145deg, #35709e, #263d5c 32%, #433c67 56%, #283955 78%, #335380) border-box;
-  box-shadow: 0 18px 42px -24px #000b, inset 0 1px 0 #ffffff0a;
+  border-radius: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
   overflow: hidden;
 }
 .vt-benefits [data-benefit="automation"] { --tone: 49,189,255; --mark: url('../assets/benefits/automation.svg'); }
@@ -43,7 +41,7 @@
   padding: clamp(.75rem, 1.65svh, 1.125rem) .875rem clamp(.75rem, 1.65svh, 1.125rem) 4.125rem;
   text-align: left;
   overflow-wrap: anywhere;
-  background: radial-gradient(ellipse 8rem 90% at 0% 50%, rgba(var(--tone),.16), transparent);
+  background: transparent;
 }
 .vt-benefits > div::before {
   content: "";
