@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,maximum-scale=1"
+    />
+    <title>ArchiVision | VTAB Square</title>
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg
+          width="34"
+          height="36"
+          viewBox="0 0 36 36"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="3.1"
+          stroke-linejoin="round"
+        >
+          <path d="M3 29V12L18 3l15 9v17l-8-4V16l-7-4-7 4v9l-8 4Z" />
+          <path d="M18 12v20l-7-4m7 4 7-4" /></svg
+        >ArchiVision
+      </div>
+      <span class="divider"></span>
+      <button id="project">
+        <span id="name"></span><i data-lucide="chevron-down"></i>
+      </button>
+      <span id="saved"></span>
+      <div class="space"></div>
+      <div class="history">
+        <button id="undo" title="Undo (Ctrl+Z)"></button
+        ><button id="redo" title="Redo (Ctrl+Y)"></button>
+      </div>
+      <span class="divider hide"></span>
+      <button id="import" class="outline"></button
+      ><button id="export" class="primary"></button>
+    </header>
+    <main>
+      <section id="viewport">
+        <div id="world"></div>
+        <canvas id="plan"></canvas>
+        <div id="labels"></div>
+        <div id="levels" class="float"></div>
+        <nav class="float" id="views"></nav>
+        <button
+          id="panelToggle"
+          class="float"
+          title="Toggle inspector"
+        ></button>
+        <div id="toolbox" class="float"></div>
+        <div id="north">
+          <svg width="54" height="54" viewBox="0 0 54 54">
+            <circle
+              cx="27"
+              cy="27"
+              r="24"
+              fill="white"
+              fill-opacity=".85"
+              stroke="#d4d8de"
+            />
+            <g id="needle">
+              <text
+                x="27"
+                y="14"
+                text-anchor="middle"
+                font-size="10"
+                font-weight="700"
+                fill="#373a4c"
+              >
+                N
+              </text>
+              <path d="M27 17L18 39 27 34" fill="#343954" />
+              <path d="M27 17L36 39 27 34" fill="#969bb2" />
+            </g>
+          </svg>
+        </div>
+        <div id="zoom" class="float"></div>
+        <div id="hint"></div>
+        <div id="walkpad"></div>
+        <div id="notice" role="status"></div>
+      </section>
+      <aside>
+        <div id="inspector"></div>
+        <div id="foot"><button id="help"></button><span>VTAB Square</span></div>
+      </aside>
+    </main>
+    <dialog id="modal"></dialog>
+    <input
+      id="file"
+      hidden
+      type="file"
+      accept=".png,.jpg,.jpeg,.webp,.pdf,.json,.dxf"
+    />
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
