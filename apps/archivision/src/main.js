@@ -1,3 +1,4 @@
+import { openDesigner } from "./designer.js";
 import { tour, generateRooms } from "./tour.js";
 import { dae, geometry } from "./outputs.js";
 import "./app.css";
@@ -60,6 +61,7 @@ import {
   Printer,
   SquareDashed,
   Compass,
+  Sparkles,
 } from "lucide";
 import {
   demo,
@@ -1507,12 +1509,19 @@ async function ocr() {
 function projectMenu() {
   dialog(
     "Project",
-    action(
-      "edit",
-      Settings2,
-      "Project settings",
-      "Rename, change size or set north",
-    ) +
+    (old.length ? action("undoProject", Undo2, "Undo last change") : "") +
+      action(
+        "designWithMira",
+        Sparkles,
+        "Design with Mira",
+        "Review this floor or draft a new concept",
+      ) +
+      action(
+        "edit",
+        Settings2,
+        "Project settings",
+        "Rename, change size or set north",
+      ) +
       action(
         "savecopy",
         Save,
@@ -1530,6 +1539,11 @@ function projectMenu() {
       action("guide", CircleHelp, "How to use VTAB SpaceWalk") +
       '<p class="mt">Only the latest project is autosaved in this browser. Download a copy before switching projects.</p>',
   );
+  on("undoProject", () => {
+    mod.close();
+    history(true);
+  });
+  on("designWithMira", designWithMira);
   on("edit", settings);
   on("savecopy", saveJson);
   on("open", () => importDialog());
@@ -1701,6 +1715,26 @@ for (let [k, i, t, fn] of [
   $(k).innerHTML = icon(i) + (t ? "<span>" + t + "</span>" : "");
   on(k, fn);
 }
+function designWithMira() {
+  openDesigner({
+    p,
+    dialog,
+    mod,
+    esc,
+    saveCopy: (q, draft = false) =>
+      save(
+        JSON.stringify(q, null, 2),
+        draft ? "SpaceWalk-proposal.json" : filename() + ".json",
+        "application/json",
+      ),
+    apply: (q) => {
+      loadProject(parseProject(JSON.stringify(q)), 1);
+      note("Design applied · Undo to restore your previous plan");
+    },
+  });
+}
+$("mira").innerHTML = icon(Sparkles) + "<span>Design with Mira</span>";
+on("mira", designWithMira);
 on("project", projectMenu);
 document.addEventListener("pointerdown", (e) => {
   if (!panel.contains(e.target) && !mod.open) panel.classList.remove("open");

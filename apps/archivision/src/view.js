@@ -2,7 +2,7 @@ import * as T from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { model, dispose } from "./scene.js";
 import { clamp, project } from "./model.js";
-export function viewer(host, select) {
+export function viewer(host, select, preview = false) {
   let renderer;
   try {
     renderer = new T.WebGLRenderer({
@@ -206,6 +206,7 @@ export function viewer(host, select) {
     cam.updateMatrixWorld();
     if (renderer) renderer.render(scene, cam);
     else fallback(cv, cam, g, p, f);
+    if (preview) return;
     let el = document.getElementById("needle");
     el.style.transform =
       "rotate(" +
@@ -318,8 +319,18 @@ export function viewer(host, select) {
     draw();
     requestAnimationFrame(step);
   }
-  window.addEventListener("blur", () => (keys = {}));
+  if (!preview) window.addEventListener("blur", () => (keys = {}));
   return {
+    disposePreview() {
+      if (!preview) return;
+      f = null;
+      ctrl.dispose();
+      dispose(scene);
+      sun.shadow.dispose();
+      renderer?.dispose();
+      renderer?.forceContextLoss();
+      cv.remove();
+    },
     pose() {
       return {
         x: eye.position.x,

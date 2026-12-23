@@ -2,6 +2,17 @@
 
 The studio uses DigitalOcean App Platform with a static sign-in page, a Functions authentication component and a dedicated Neon PostgreSQL project. No cloud AI keys are needed. Plans stay on the user's device. The browser encrypts new autosaves with an account-specific AES-GCM key provided over the signed-in session. Export editable JSON for backup. Downloaded files and old browser data from before sign-in was added may contain plaintext.
 
+## Design with Mira
+
+Select the sparkles button in the studio or choose **Design with Mira** from the project menu. The assistant uses local rules. It has no model API, usage fees or network calls. Clients and administrators use the same studio tools.
+
+- **Current plan** reviews the active floor, stages suitable labelled rooms and proposes a project-wide finish, paint and lighting palette. Existing walls and furniture coordinates stay fixed. Compare the proposal with the original before applying.
+- **New concept** drafts a single rectangular floor with 1–4 bedrooms, 1–3 shared baths and an optional study or pooja room. Use the buildable footprint in feet, excluding setbacks. Try “North-facing 30 × 50 ft, 3 BHK, two baths and a study”, then “Bigger bedrooms” or “Make it coastal”. Check the settings to see which details were recognised. Use 2D to read labels and 3D to orbit.
+- Ask “How big is the kitchen?”, “What can I improve?” or “Compare layouts”. Questions cover a limited set of design topics. The responses use project geometry and approximate furniture bounds.
+- **Save original** and **Save proposal** download separate editable JSON projects. Applying a new concept replaces the autosaved project. Use Undo in the current session to revert.
+
+These are illustrative layouts. The assistant does not check building regulations, site access, structural feasibility, Vastu, door swings or accessible circulation. Review the plan with a qualified local architect before construction.
+
 ## Local development
 
 Use Node.js 22.12 or newer. The local server runs a disposable in-memory database, prints a random local password at startup and binds to loopback only. Open http://127.0.0.1:4173 and use the local-admin ID.

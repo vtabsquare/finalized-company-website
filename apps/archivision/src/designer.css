@@ -1,0 +1,446 @@
+#mira,
+#mi-use,
+#mi-request button {
+  background: #123f38;
+  color: #fff;
+  font-weight: 600;
+}
+#mira {
+  padding: 10px 14px;
+  font-size: 13px;
+  border: 1px solid #284f46;
+}
+#mira svg {
+  color: #f5d59a;
+}
+#mira:hover,
+#mi-use:hover,
+#mi-request button:hover {
+  background: #235649;
+}
+@media (max-width: 1280px) {
+  header #saved {
+    display: none;
+  }
+}
+@media (max-width: 1080px) {
+  #mira span {
+    display: none;
+  }
+  #mira {
+    padding: 9px;
+  }
+}
+@media (max-width: 910px) {
+  header .history,
+  header .divider {
+    display: none;
+  }
+}
+@media (max-width: 540px) {
+  header #import span {
+    display: none;
+  }
+  header #name {
+    max-width: 22vw;
+  }
+}
+@media (max-width: 370px) {
+  header #name {
+    max-width: 15vw;
+  }
+  header #mira,
+  header #export,
+  header #import {
+    padding: 7px;
+  }
+}
+dialog:has(#atelier) {
+  padding: 0;
+  width: min(1100px, 96vw);
+  max-height: 94dvh;
+  overflow: auto;
+  background: #fff;
+  border: 0;
+}
+dialog:has(#atelier) > .between {
+  padding: 11px 20px 11px 24px;
+  border-bottom: 1px solid #e3e9e6;
+  color: #183b36;
+}
+dialog:has(#atelier) > .between h2 {
+  font-size: 18px;
+}
+dialog:has(#atelier) > .body {
+  margin: 0;
+}
+#atelier {
+  display: grid;
+  grid-template-columns: minmax(340px, 39%) minmax(0, 1fr);
+  height: min(78dvh, 805px);
+  min-height: 440px;
+  color: #183b36;
+  line-height: 1.45;
+}
+#atelier [hidden] {
+  display: none !important;
+}
+#atelier p {
+  font-size: 12.5px;
+  color: #586965;
+  line-height: 1.5;
+  margin-top: 5px;
+  overflow-wrap: anywhere;
+}
+#atelier button {
+  font-size: 12px;
+  padding: 7px 11px;
+  line-height: 1.4;
+  gap: 6px;
+}
+#atelier button:hover:not(#mi-use, #mi-request button) {
+  color: #124638;
+  background: #e5efea;
+}
+.consult,
+.proposal {
+  min-width: 0;
+  padding: 20px 22px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.consult {
+  border-right: 1px solid #e1e6e2;
+}
+.mi-intro strong {
+  font-family: Georgia, serif;
+  font-size: 23px;
+  line-height: 1.12;
+  font-weight: 400;
+  letter-spacing: -0.6px;
+}
+#mi-request {
+  position: relative;
+  margin: 14px 0 6px;
+}
+#mi-request textarea {
+  resize: vertical;
+  display: block;
+  min-height: 85px;
+  width: 100%;
+  font:
+    14px/1.5 Inter,
+    Arial,
+    sans-serif;
+  padding: 11px 48px 11px 12px;
+  border: 1px solid #bdcfc7;
+  box-shadow: 0 2px 6px #20373208;
+  border-radius: 11px;
+  color: #183b36;
+}
+#mi-request textarea:focus {
+  outline: 2px solid #388270;
+  outline-offset: 1px;
+}
+#atelier #mi-request button {
+  font: 23px/1 Arial;
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  justify-content: center;
+}
+.mi-prompts,
+.mi-tabs,
+.mi-actions,
+.mi-head,
+.mi-styles,
+.tones,
+#mi-current label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.mi-prompts {
+  flex-wrap: wrap;
+  margin-bottom: 17px;
+}
+#atelier .mi-prompts button {
+  font-size: 11px;
+  color: #2a5448;
+  border: 1px solid #dbe5e0;
+  border-radius: 18px;
+  padding: 5px 8px;
+}
+#atelier #mi-error:not(:empty) {
+  background: #fff5e5;
+  color: #824922;
+  border-radius: 8px;
+  padding: 9px 11px;
+  margin-bottom: 12px;
+}
+.mi-tabs {
+  border-radius: 10px;
+  background: #eef2ef;
+  padding: 4px;
+  gap: 3px;
+}
+.mi-tabs button {
+  flex: auto;
+  justify-content: center;
+  color: #526662;
+}
+.mi-tabs [aria-pressed="true"] {
+  background: #fff;
+  box-shadow: 0 1px 4px #233d3321;
+  color: #153d35;
+  font-weight: 650;
+}
+#mi-current,
+#mi-newfields {
+  margin: 12px 0 19px;
+}
+#mi-current input {
+  accent-color: #123f38;
+  width: 16px;
+  height: 16px;
+}
+#mi-current label {
+  font-size: 13px;
+  font-weight: 540;
+}
+.mi-fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+  margin: 10px 0;
+}
+.mi-fields label {
+  font-weight: 550;
+  font-size: 11.5px;
+}
+#atelier .mi-fields input,
+#atelier .mi-fields select {
+  font:
+    13px Inter,
+    Arial,
+    sans-serif;
+  display: block;
+  padding: 7px 6px;
+  color: #14342f;
+  width: 100%;
+  border: 1px solid #d3dcd7;
+  border-radius: 7px;
+  background: white;
+  margin-top: 3px;
+  height: 35px;
+}
+.mi-kicker {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 1.6px;
+  font-weight: 700;
+  color: #82612c;
+  margin: 0 0 9px;
+}
+#atelier .mi-styles button {
+  border: 1px solid #dce3df;
+  flex: 1;
+  justify-content: center;
+  flex-direction: column;
+  padding: 10px 3px 7px;
+  font-size: 11.5px;
+}
+#atelier .mi-styles [aria-pressed="true"] {
+  border-color: #154d43;
+  box-shadow: inset 0 0 0 1px #154d43;
+  background: #f4faf6;
+}
+.tones {
+  gap: 0;
+  justify-content: center;
+  padding-left: 3px;
+}
+.tones i {
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #0001;
+  margin-left: -3px;
+  border: 1px solid white;
+}
+.mi-advice {
+  margin-top: 19px;
+  padding-top: 16px;
+  border-top: 1px solid #e3e8e4;
+}
+#atelier .mi-advice p {
+  padding-left: 12px;
+  border-left: 2px solid #d6b784;
+  margin-bottom: 10px;
+}
+.proposal {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: #f6f7f4;
+}
+.mi-head,
+.mi-actions {
+  justify-content: space-between;
+}
+.mi-head > div:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.mi-head strong {
+  font-size: 15px;
+  font-weight: 630;
+}
+.mi-head .mi-tabs {
+  flex: none;
+  background: #e5eae5;
+}
+.mi-stage {
+  position: relative;
+  isolation: isolate;
+  flex: 1;
+  min-height: 240px;
+  overflow: hidden;
+  background: radial-gradient(ellipse, #fff, #ebeee9);
+  border: 1px solid #e0e5df;
+  border-radius: 14px;
+}
+#mi-model,
+#mi-plan {
+  position: absolute;
+  inset: 0;
+}
+#mi-model canvas {
+  display: block;
+  cursor: grab;
+}
+#mi-plan {
+  padding: 25px 9px 21px;
+}
+#mi-plan svg {
+  width: 100%;
+  height: 100%;
+}
+#mi-hint {
+  position: absolute;
+  bottom: 5px;
+  left: 0;
+  width: 100%;
+  text-align: center;
+  font-size: 11px;
+  color: #55675f;
+  pointer-events: none;
+}
+#mi-before {
+  position: absolute;
+  top: 9px;
+  left: 9px;
+  background: white;
+  box-shadow: 0 2px 6px #23403514;
+}
+#mi-detail {
+  font-size: 12px;
+}
+#mi-detail summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+#mi-rooms {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px 18px;
+  padding-top: 6px;
+}
+#mi-rooms > div {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid #d9e0db;
+  padding: 4px 0;
+}
+#mi-rooms b {
+  font-weight: 500;
+}
+.mi-actions {
+  margin: 10px 0;
+}
+#atelier .mi-actions button {
+  min-height: 42px;
+  font-size: 13px;
+  justify-content: center;
+  flex: 1;
+}
+#mi-save {
+  border: 1px solid #cfd9d2;
+  background: #fff;
+}
+#atelier .mi-end p:last-child {
+  font-size: 11px;
+}
+@media (max-width: 790px) {
+  #atelier {
+    display: block;
+    height: auto;
+  }
+  .consult,
+  .proposal {
+    overflow: visible;
+    padding: 15px 16px;
+  }
+  .mi-stage {
+    flex: none;
+    height: clamp(255px, 48dvh, 435px);
+  }
+  #mi-rooms {
+    grid-template-columns: 1fr;
+  }
+  #atelier input,
+  #atelier select,
+  #atelier textarea {
+    font-size: 16px;
+  }
+  #atelier .mi-styles button {
+    font-size: 10.5px;
+  }
+  .tones i {
+    width: 16px;
+    height: 16px;
+  }
+  dialog:has(#atelier) > .between {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    background: white;
+    padding: 6px 12px 6px 16px;
+  }
+}
+#atelier #mi-answer:not(:empty) {
+  color: #18453b;
+  background: #edf5f0;
+  padding: 11px 13px;
+  border-radius: 10px;
+  margin: 0 0 13px;
+}
+#mi-download {
+  background: #e0eee8;
+  color: #163e33;
+}
+@media (max-width: 490px) {
+  #atelier .mi-actions button {
+    padding: 7px 5px;
+    white-space: normal;
+    font-size: 12px;
+  }
+  #atelier .mi-fields input,
+  #atelier .mi-fields select {
+    font-size: 14px;
+  }
+}
