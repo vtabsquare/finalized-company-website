@@ -14,6 +14,7 @@ test("Delivery uses a server-configured recipient and requires an accepted messa
       assert.equal(url, "https://api.resend.com/emails");
       assert.equal(redirect, "error");
       assert.equal(headers.Authorization, "Bearer mock");
+      assert.equal(headers["User-Agent"], "VTAB-SpaceWalk/1.0");
       calls.push(JSON.parse(body));
       return {
         ok: true,

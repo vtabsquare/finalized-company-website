@@ -74,6 +74,7 @@ async function send(message) {
     method: "POST",
     headers: {
       Authorization: "Bearer " + key,
+      "User-Agent": "VTAB-SpaceWalk/1.0",
       "Content-Type": "application/json",
     },
     body: JSON.stringify({ ...message, to: [to] }),
