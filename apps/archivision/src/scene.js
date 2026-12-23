@@ -1,3 +1,4 @@
+import {GLTFExporter} from "three/examples/jsm/exporters/GLTFExporter.js";
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { length, spans, clamp } from "./model.js";
@@ -413,9 +414,6 @@ export function dispose(g) {
   resources.forEach((r) => r.dispose());
 }
 export async function glb(p, all = false) {
-  const { GLTFExporter } = await import(
-    "three/examples/jsm/exporters/GLTFExporter.js"
-  );
   const scene = new T.Scene();
   let y = 0;
   for (let f of all ? p.floors : [p.floors[p.active]]) {

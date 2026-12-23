@@ -3,3 +3,6 @@ dist/
 public/ocr/
 .sites-runtime/
 *.log
+.env
+.env.*
+*.pem

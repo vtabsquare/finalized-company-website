@@ -1,0 +1,11 @@
+packages:
+  - name: studio
+    functions:
+      - name: access
+        runtime: nodejs:22
+        web: raw
+        environment:
+          DATABASE_URL: "${DATABASE_URL}"
+        limits:
+          memory: 256
+          timeout: 20000

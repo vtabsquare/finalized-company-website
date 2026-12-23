@@ -1,0 +1,1 @@
+{"name":"studio-access","version":"1.0.0","main":"index.js","private":true,"dependencies":{"@neondatabase/serverless":"1.2.2"}}

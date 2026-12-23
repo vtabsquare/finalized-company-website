@@ -933,3 +933,6 @@ progress{accent-color:var(--accent)}
 @media(max-width:700px){#tourbar{font-size:12px;gap:6px;padding:8px}#tourbar button{padding:7px}}
 @media(min-width:991px){#inspector .block{padding-top:14px;padding-bottom:14px}#inspector .sub{margin-top:13px}#inspector .switch{margin-top:12px}}
 
+#avAccount{font-weight:700;background:#183c38;color:white;border-radius:50%;height:36px;width:36px;flex:none}
+@media(max-width:820px){#saved,.history,header .divider{display:none}#name{max-width:19vw}}
+@media(max-width:480px){#import span{display:none}header{gap:3px;padding:0 7px}#name{max-width:26vw}}

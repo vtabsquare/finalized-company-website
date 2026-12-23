@@ -209,7 +209,7 @@ let base = 1,
   guided = false;
 let stacked = false;
 try {
-  let stored = localStorage.getItem("av-v1");
+  let stored = window.avStorage.restore();
   if (stored) {
     p = parseProject(stored);
     f = p.floors[p.active];
@@ -243,7 +243,7 @@ function persist() {
   $("undo").disabled = !old.length;
   $("redo").disabled = !future.length;
   try {
-    localStorage.setItem("av-v1", JSON.stringify(p));
+    window.avStorage.save(JSON.stringify(p));
     $("saved").innerHTML = icon(CircleCheck) + " Saved locally";
   } catch {
     $("saved").textContent = "Export to save";
