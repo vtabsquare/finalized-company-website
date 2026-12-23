@@ -5,6 +5,8 @@ packages:
         runtime: nodejs:22
         web: raw
         environment:
+          ADMIN_APPROVER: "${ADMIN_APPROVER}"
+          RESEND_API_KEY: "${RESEND_API_KEY}"
           DATABASE_URL: "${DATABASE_URL}"
         limits:
           memory: 256

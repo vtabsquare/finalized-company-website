@@ -47,6 +47,13 @@ const instance = await preview({
               method: req.method,
             },
             sql,
+            async (mail) => {
+              const link = mail.text.match(/#review=[a-f0-9]{64}/)[0];
+              console.log(
+                "Local approval link (development only) http://127.0.0.1:4173/" +
+                  link,
+              );
+            },
           );
           res.writeHead(statusCode, headers).end(JSON.stringify(payload));
         });

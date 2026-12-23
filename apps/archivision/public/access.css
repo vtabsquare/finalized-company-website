@@ -388,3 +388,36 @@ button.go:hover {
     padding: 9px;
   }
 }
+.ticket {
+  border: 1px solid #dce3dc;
+  background: #eff4ef;
+  margin: 24px 0;
+  padding: 18px 22px;
+  border-radius: 15px;
+}
+.ticket small {
+  color: #566e65;
+  font-weight: 600;
+}
+.ticket strong {
+  display: block;
+  font-size: 30px;
+  letter-spacing: 5px;
+  margin: 6px 0 11px;
+  font-variant-numeric: tabular-nums;
+}
+.decisions button {
+  flex: 1;
+  padding: 16px;
+}
+#allow {
+  background: var(--pine);
+  color: white;
+}
+#reject {
+  color: #8e3025;
+  border-color: #e2bdb0;
+}
+#progress {
+  margin: 0 0 18px;
+}

@@ -107,6 +107,101 @@ function bind(callback) {
     }
   };
 }
+function waitForOwner(request) {
+  screen.innerHTML = `<div class="kicker">Admin access</div><h1>Waiting for approval</h1>
+ <p>We sent a request to the owner's Gmail. Keep this page open. Access starts only after approval.</p>
+ <div class="ticket"><small>Request reference</small><strong id="reference"></strong><p id="until"></p></div>
+ <p id="progress" role="status">Checking automatically…</p>
+ <div class="row"><button id="cancelApproval">Cancel sign-in</button></div>`;
+  $("reference").textContent = request.reference;
+  $("until").textContent =
+    "Expires at " + new Date(request.expires).toLocaleTimeString();
+  const bar = $("progress");
+  let paused = false,
+    running = false,
+    timer;
+  const poll = async () => {
+    if (!bar.isConnected || paused || running) return;
+    running = true;
+    try {
+      const u = await api("claim");
+      if (!bar.isConnected || paused) return;
+      if (!u.pending) {
+        channel?.postMessage("signed-in");
+        navigate(u.admin && location.hash === "#admin" ? "admin" : "");
+        return;
+      }
+      bar.textContent = "Checking automatically…";
+    } catch (e) {
+      if (!bar.isConnected || paused) return;
+      if ([403, 410].includes(e.status)) return signin(e.message);
+      bar.textContent = "Connection interrupted. Retrying…";
+    } finally {
+      running = false;
+    }
+    if (bar.isConnected && !paused) timer = setTimeout(poll, 4000);
+  };
+  $("cancelApproval").onclick = async () => {
+    paused = true;
+    clearTimeout(timer);
+    try {
+      await api("logout");
+      signin("Sign-in cancelled.");
+    } catch {
+      bar.textContent = "Could not confirm cancellation. Try cancelling again.";
+    }
+  };
+  timer = setTimeout(poll, 1800);
+}
+async function reviewLogin(secret) {
+  if (channel) channel.onmessage = null;
+  history.replaceState(null, "", "/");
+  screen.innerHTML =
+    '<div class="kicker">Admin access</div><h1>Review sign-in</h1><p id="reviewNote">Checking this request…</p>';
+  const info = $("reviewNote");
+  try {
+    const details = await api("review", { secret });
+    info.textContent =
+      "Approve only if you recognise the request and its reference matches the sign-in screen.";
+    screen.insertAdjacentHTML(
+      "beforeend",
+      `<div class="ticket"><small>Request reference</small><strong id="reference"></strong><p id="device"></p><p id="when"></p></div>
+   <div class="row decisions"><button id="reject">Deny</button><button id="allow">Approve</button></div>${msg}
+   <p class="note">If you do not recognise this request, deny it and change your SpaceWalk password. Never forward this email.</p>`,
+    );
+    $("reference").textContent = details.reference;
+    $("device").textContent = details.device;
+    $("when").textContent =
+      new Date(details.requested).toLocaleString() +
+      " · Expires " +
+      new Date(details.expires).toLocaleTimeString();
+    async function choose(decision) {
+      const buttons = [$("allow"), $("reject")];
+      buttons.forEach((b) => (b.disabled = true));
+      try {
+        const r = await api("decide", { decision, secret });
+        const yes = r.decision === "approved";
+        screen.innerHTML =
+          '<div class="kicker">Admin access</div><h1>' +
+          (yes ? "Sign-in approved" : "Sign-in denied") +
+          "</h1><p>" +
+          (yes
+            ? "Return to the original sign-in screen. You can close this tab."
+            : "This request cannot open the studio. If this was unexpected, change your SpaceWalk password.") +
+          "</p>";
+      } catch (e) {
+        error(e);
+        if (e.status !== 410) buttons.forEach((b) => (b.disabled = false));
+      }
+    }
+    $("allow").onclick = () => choose("approved");
+    $("reject").onclick = () => choose("denied");
+  } catch (e) {
+    info.textContent =
+      e.message + " Open the latest request in Gmail to try again.";
+  }
+}
+
 function signin(note = "") {
   screen.innerHTML =
     '<div class="kicker">Member access</div><h1>Welcome back</h1><p>Sign in to your VTAB SpaceWalk workspace.</p><form method="post">' +
@@ -119,6 +214,7 @@ function signin(note = "") {
   $("msg").textContent = note;
   bind(async (body) => {
     me = await api("login", body);
+    if (me.pending) return waitForOwner(me);
     channel?.postMessage("signed-in");
     if (me.rotate) change();
     else navigate(me.admin && location.hash === "#admin" ? "admin" : "");
@@ -360,8 +456,14 @@ async function start() {
     document.body.textContent = "Open VTAB SpaceWalk in its own tab.";
     return;
   }
+  window.addEventListener("hashchange", () => {
+    if (location.hash.startsWith("#review=")) location.reload();
+  });
+  const review = location.hash.match(/^#review=([a-f0-9]{64})$/);
+  if (review) return reviewLogin(review[1]);
   try {
     me = await api("status");
+    if (me.pending) return waitForOwner(me);
   } catch (e) {
     signin(e.status === 401 ? "" : e.message);
     return;

@@ -1,3 +1,4 @@
+const approval = require("./approval");
 const { neon } = require("@neondatabase/serverless");
 const { verify, hash, token, digest } = require("./password");
 const origin = "https://archivision.vtabsquare.com";
@@ -17,7 +18,7 @@ function reply(statusCode, body, sid) {
       "=" +
       sid +
       "; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=" +
-      (sid ? 28800 : 0);
+      (sid?.startsWith("pending-") ? 300 : sid ? 28800 : 0);
   return { statusCode, headers, body };
 }
 const fail = (status, error) => reply(status, { error });
@@ -55,7 +56,8 @@ async function session(sql, u) {
   if (!saved) return expired();
   return reply(200, summary(u), sid);
 }
-async function handle(http, sql) {
+const approvalReply = ({ status, body, sid }) => reply(status, body, sid);
+async function handle(http, sql, deliver) {
   const h = http?.headers || {};
   if (
     http?.method?.toUpperCase() !== "POST" ||
@@ -77,6 +79,11 @@ async function handle(http, sql) {
     return fail(400, "Invalid request.");
   }
   const { op, password } = data;
+  if (op === "review" || op === "decide")
+    return approvalReply(await approval.review(sql, data));
+  const pending = (h.cookie || "").match(
+    /(?:^|;\s*)__Host-av=pending-([a-f0-9]{64})(?:;|$)/,
+  )?.[1];
   const login = clean(data.login);
   const sid = (h.cookie || "").match(
     /(?:^|;\s*)__Host-av=([a-f0-9]{64})(?:;|$)/,
@@ -86,6 +93,7 @@ async function handle(http, sql) {
     .split(",")[0]
     .trim();
   if (op === "logout") {
+    if (pending) await approval.cancel(sql, digest(pending));
     if (sid) await sql`DELETE FROM av_sessions WHERE digest=${key}`;
     return reply(200, { ok: true }, "");
   }
@@ -108,15 +116,28 @@ async function handle(http, sql) {
       return fail(401, "Incorrect user ID or password.");
     await sql`DELETE FROM av_limits WHERE bucket=${digest("id:" + login)} OR until_time<=now()`;
     await sql`DELETE FROM av_sessions WHERE digest=${key} OR expires<=now() OR touched<now()-interval '30 minutes'`;
+    if (pending) await approval.cancel(sql, digest(pending));
+    if (u.admin) {
+      if (await limited(sql, "approval:" + u.id, 6)) return busy();
+      return approvalReply(
+        await approval.begin(sql, u, h["user-agent"], deliver),
+      );
+    }
     await sql`UPDATE av_accounts SET last_login=now() WHERE id=${u.id}`;
     return session(sql, u);
+  }
+  if (pending) {
+    if (op !== "status" && op !== "claim") return denied();
+    return approvalReply(
+      await approval.check(sql, digest(pending), op === "claim"),
+    );
   }
   if (!sid) return expired();
   const [u] =
     await sql`UPDATE av_sessions s SET touched=now() FROM av_accounts a WHERE s.account=a.id AND s.digest=${key}
  AND a.enabled AND s.version=a.version AND s.expires>now() AND s.touched>now()-interval '30 minutes' RETURNING a.*`;
   if (!u) return expired();
-  if (op === "status") return reply(200, summary(u));
+  if (op === "status" || op === "claim") return reply(200, summary(u));
   if (op === "change") {
     if (
       !passwordOk(password) ||

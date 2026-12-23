@@ -13,9 +13,17 @@ Select the sparkles button in the studio or choose **Design with Mira** from the
 
 These are illustrative layouts. The assistant does not check building regulations, site access, structural feasibility, Vastu, door swings or accessible circulation. Review the plan with a qualified local architect before construction.
 
+## Administrator sign-in approval
+
+A correct administrator password starts a five-minute request. Gmail receives a review link. The owner must compare the request reference and device with the waiting browser and explicitly approve or deny the request. Opening the link never grants access. Do not forward it. The requesting browser alone can redeem an approved request, once. Clients keep the existing login flow. An active session stays valid until sign-out, expiry or an account version change.
+
+On an existing installation, apply api/approvals.sql once as the database owner before deploying. Fresh installations use api/schema.sql, which already includes these tables and grants. Configure ADMIN_APPROVER with the owner's confirmed Gmail address and RESEND_API_KEY with a sending-only key restricted to the verified sending domain. Set both as encrypted variables on the accounts function component at build and run time. Keep email link tracking disabled. Do not set these values on the public static site or commit them. Verify delivery to the confirmed mailbox first. Missing configuration or send errors leave new administrator sign-ins blocked. Restore delivery settings in the hosting console if a mailbox or sender changes. Do not disable the approval check.
+
+After six approval requests in 15 minutes further requests are rate limited. Decisions are recorded in av_audit. Approval links and browser challenges are stored as hashes. For a new origin, update both the application origin and the approval email link host.
+
 ## Local development
 
-Use Node.js 22.12 or newer. The local server runs a disposable in-memory database, prints a random local password at startup and binds to loopback only. Open http://127.0.0.1:4173 and use the local-admin ID.
+Use Node.js 22.12 or newer. The local server runs a disposable in-memory database, prints a random local password at startup and binds to loopback only. Open http://127.0.0.1:4173 and use the local-admin ID. The local terminal prints a development-only review link after password verification. Open it in a second tab, compare the reference and approve to continue. No live emails are sent by the local server.
 
     npm ci --include=dev
     npm ci --prefix api/packages/studio/access
