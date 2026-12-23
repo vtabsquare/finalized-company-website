@@ -37,9 +37,9 @@ const channel =
     ? new BroadcastChannel("av-access")
     : null;
 if (channel) channel.onmessage = () => location.reload();
-const go = (hash) => location.replace("/" + (hash ? "#" + hash : ""));
 const navigate = (hash) => {
-  go(hash);
+  // Commit the destination synchronously before reloading the workspace.
+  history.replaceState(null, "", hash ? "/#" + hash : "/");
   location.reload();
 };
 async function api(op, body = {}) {
@@ -52,8 +52,7 @@ async function api(op, body = {}) {
     signal: AbortSignal.timeout(25000),
   });
   if (response.status === 401 && op !== "login" && op !== "status") {
-    location.replace("/");
-    location.reload();
+    navigate("");
     throw Error("Sign in again.");
   }
   let data;
@@ -185,7 +184,7 @@ function account() {
     "<h1>My account</h1><p>" +
     me.login +
     " · " +
-    (me.admin ? "Administrator" : "Member") +
+    (me.admin ? "Administrator" : "Client") +
     '</p><br><div class="row">' +
     (me.admin ? '<button id="users" class="go">Manage users</button>' : "") +
     '<button id="password">Change password</button></div>';
@@ -201,7 +200,7 @@ function editor(login) {
       ? "Set a temporary password for " +
         login +
         ". All current sessions will expire."
-      : "Assign a unique user ID and a temporary password.") +
+      : "Create a client with studio access only. Assign a unique user ID and a temporary password.") +
     ' The user must choose a new password at sign-in.</p><form method="post">' +
     (login ? "" : loginField) +
     pass("Temporary password", "password", true) +
@@ -238,7 +237,7 @@ async function users(note = "") {
     item.className = "member";
     item.innerHTML =
       "<div><b></b><small>" +
-      (u.admin ? "Administrator" : "Member") +
+      (u.admin ? "Administrator" : "Client") +
       '</small></div><span class="pill ' +
       (!u.enabled ? "off" : u.rotate ? "new" : "") +
       '">' +
