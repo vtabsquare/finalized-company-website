@@ -1527,7 +1527,7 @@ function projectMenu() {
         "Load Palm Grove Villa",
         "Three-level sample house",
       ) +
-      action("guide", CircleHelp, "How to use ArchiVision") +
+      action("guide", CircleHelp, "How to use VTAB SpaceWalk") +
       '<p class="mt">Only the latest project is autosaved in this browser. Download a copy before switching projects.</p>',
   );
   on("edit", settings);
@@ -1543,7 +1543,7 @@ function projectMenu() {
 function help() {
   dialog(
     "Studio guide",
-    '<p><b>1. Import and calibrate</b><br>Choose a clear plan image or PDF. Adjust the purple detection overlay. Use the ruler to click both ends of a known length, then enter its size in decimal feet.</p><p class="mt"><b>2. Edit in 2D</b><br>Click two points with Wall. Hold Shift for diagonals. Use Select to drag objects and wall endpoints. Click a wall with Door or Window to add an opening. Delete removes a selection. Ctrl+Z undoes a change.</p><p class="mt"><b>3. Explore</b><br>Orbit with a drag and pan with the right button. Walkthrough uses full walls and free movement through obstacles. Use the floor menu to switch levels.</p><p class="mt"><b>4. Save</b><br>Export JSON to keep your editable design and source image. GLB uses metres. Dimensions and costs are illustrative until checked.</p><p class="mt">ArchiVision 1.0 · VTAB Square · ' +
+    '<p><b>1. Import and calibrate</b><br>Choose a clear plan image or PDF. Adjust the purple detection overlay. Use the ruler to click both ends of a known length, then enter its size in decimal feet.</p><p class="mt"><b>2. Edit in 2D</b><br>Click two points with Wall. Hold Shift for diagonals. Use Select to drag objects and wall endpoints. Click a wall with Door or Window to add an opening. Delete removes a selection. Ctrl+Z undoes a change.</p><p class="mt"><b>3. Explore</b><br>Orbit with a drag and pan with the right button. Walkthrough uses full walls and free movement through obstacles. Use the floor menu to switch levels.</p><p class="mt"><b>4. Save</b><br>Export JSON to keep your editable design and source image. GLB uses metres. Dimensions and costs are illustrative until checked.</p><p class="mt">VTAB SpaceWalk 1.0 · VTAB Square · ' +
       (view.webgl ? "WebGL" : "Basic software preview") +
       "</p>",
   );
@@ -1646,7 +1646,7 @@ function exportsMenu() {
           let print = document.createElement("div");
           print.id = "printPage";
           print.innerHTML =
-            "<h2>" +
+            '<img src="/vtab-square.webp" width="60" height="50" alt="" /><h2>' +
             esc(p.name) +
             " · " +
             esc(f.name) +
@@ -1654,7 +1654,7 @@ function exportsMenu() {
             round(f.w) +
             " × " +
             round(f.d) +
-            " ft · ArchiVision by VTAB Square</p>";
+            " ft · VTAB SpaceWalk</p>";
           print.append(c);
           document.body.append(print);
           window.print();

@@ -103,8 +103,19 @@ header {
   letter-spacing: -1px;
   font-size: 22px;
 }
-.brand svg {
-  color: var(--accent);
+.brand img {
+  height: auto;
+}
+.brand span {
+  line-height: 1;
+}
+.brand small {
+  display: block;
+  margin: 0 0 4px 1px;
+  font-size: 10px;
+  letter-spacing: 0.25em;
+  font-weight: 750;
+  color: #826532;
 }
 .divider {
   width: 1px;
@@ -755,8 +766,11 @@ dialog .body {
     font-size: 0;
     gap: 0;
   }
-  .brand svg {
-    width: 29px;
+  .brand span {
+    display: none;
+  }
+  .brand img {
+    width: 42px;
   }
   .hide,
   .history {
@@ -885,6 +899,9 @@ dialog .body {
   }
   #printPage {
     display: block;
+  }
+  #printPage img {
+    float: right;
   }
   #printPage canvas {
     max-width: 100%;

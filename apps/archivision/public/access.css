@@ -56,12 +56,26 @@ footer {
   align-items: center;
 }
 .mark {
-  font-size: 27px;
+  font-size: 32px;
+  line-height: 1;
   font-weight: 650;
   gap: 12px;
   letter-spacing: -1px;
 }
-.mark svg,
+.mark img {
+  height: auto;
+}
+.mark small {
+  display: block;
+  font-size: 0.42em;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  margin: 0 0 0.39em 0.14em;
+  color: #f3d9a8;
+}
+.mark span {
+  text-shadow: 0 2px 12px #071b2270;
+}
 .hero .kicker,
 h2 em {
   color: #f3d9a8;
@@ -236,8 +250,17 @@ button.go:hover {
   gap: 20px;
   flex-wrap: wrap;
 }
-.manage .mark svg {
-  color: var(--pine);
+.manage .mark {
+  font-size: 26px;
+}
+.manage .mark img {
+  width: 66px;
+}
+.manage .mark span {
+  text-shadow: none;
+}
+.manage .mark small {
+  color: #826532;
 }
 .manage .quote {
   display: none;
@@ -322,11 +345,14 @@ button.go:hover {
     background-position: center 52%;
     padding: 22px 7%;
   }
-  .mark {
-    font-size: 22px;
+  .mark,
+  .manage .mark {
+    font-size: 24px;
+    gap: 9px;
   }
-  .mark svg {
-    width: 31px;
+  .mark img,
+  .manage .mark img {
+    width: 60px;
   }
   .quote {
     display: none;

@@ -269,7 +269,7 @@ export function parseProject(raw) {
     str = (v) => typeof v === "string" && v.length < 180,
     hex = (v) => /^#[a-f0-9]{6}$/i.test(v);
   const ok = (a) => {
-    if (!a) throw Error("Invalid ArchiVision project");
+    if (!a) throw Error("Invalid VTAB SpaceWalk project");
   };
   ok(
     p.version === 1 &&

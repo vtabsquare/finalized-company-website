@@ -1,4 +1,4 @@
-# VTAB Square ArchiVision
+# VTAB SpaceWalk
 
 The studio uses DigitalOcean App Platform with a static sign-in page, a Functions authentication component and a dedicated Neon PostgreSQL project. No cloud AI keys are needed. Plans stay on the user's device. The browser encrypts new autosaves with an account-specific AES-GCM key provided over the signed-in session. Export editable JSON for backup. Downloaded files and old browser data from before sign-in was added may contain plaintext.
 

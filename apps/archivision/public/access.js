@@ -109,7 +109,7 @@ function bind(callback) {
 }
 function signin(note = "") {
   screen.innerHTML =
-    '<div class="kicker">Member access</div><h1>Welcome back</h1><p>Sign in to your ArchiVision workspace.</p><form method="post">' +
+    '<div class="kicker">Member access</div><h1>Welcome back</h1><p>Sign in to your VTAB SpaceWalk workspace.</p><form method="post">' +
     loginField +
     pass("Password", "password") +
     msg +
@@ -357,7 +357,7 @@ async function start() {
   if (location.hostname.endsWith(".ondigitalocean.app"))
     return location.replace("https://archivision.vtabsquare.com/");
   if (window.top !== window.self) {
-    document.body.textContent = "Open ArchiVision in its own tab.";
+    document.body.textContent = "Open VTAB SpaceWalk in its own tab.";
     return;
   }
   try {
