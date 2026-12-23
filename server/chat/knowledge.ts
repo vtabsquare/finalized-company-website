@@ -10,7 +10,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { Product } from '../../src/types';
-import { PRODUCTS_DATA, WHO_WE_ARE, ACHIEVEMENTS, REASONS, CAREER_ROLES } from '../../src/data/contentData';
+import { agentProducts } from '../../src/data/agentProducts';
+import { WHO_WE_ARE, ACHIEVEMENTS, REASONS, CAREER_ROLES } from '../../src/data/contentData';
 import { applySiteCopy } from '../../src/data/plainSummaries';
 import { storyFor } from '../../src/data/productStories';
 import { SERVICES } from '../../src/data/services';
@@ -377,7 +378,7 @@ export class KnowledgeStore {
       this.products = rows.filter(isShownOnSite).map(fromDatabaseRow);
       this.productsSource = 'cache';
     } else {
-      this.products = PRODUCTS_DATA.filter(isShownOnSite).map(applySiteCopy);
+      this.products = agentProducts().filter(isShownOnSite);
       this.productsSource = 'bundled';
     }
     // Retry sooner than the normal refresh.
