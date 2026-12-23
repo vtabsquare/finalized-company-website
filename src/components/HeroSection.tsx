@@ -273,8 +273,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           {/* Left Gradient Mask for text readability */}
           <div className="absolute inset-0 z-10 vt-hero-shade pointer-events-none" />
           
-          {/* Bottom Gradient Mask - Subtle */}
-          <div className="absolute bottom-0 left-0 right-0 h-48 z-10 bg-gradient-to-t from-[#030712] via-[#030712]/60 to-transparent pointer-events-none" />
+          {/* Fade bright video frames behind the benefit captions. */}
+          <div className="absolute bottom-0 left-0 right-0 z-10 vt-hero-fade pointer-events-none" />
           
           {/* Video Player pushed to the right, full opacity */}
           <div 
@@ -336,7 +336,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       )}
 
       {/* Main Content Area */}
-      <div className="relative z-10 flex-1 flex flex-col justify-center w-full mx-auto px-4 sm:px-6 lg:px-8 pt-3 pb-8 sm:pt-5 sm:pb-12 md:pt-6">
+      <div className="relative z-10 flex-1 flex flex-col justify-center w-full mx-auto px-4 sm:px-6 lg:px-8 pt-3 pb-5 sm:pt-5 md:pt-6">
         <div className="vt-hero-stage">
           <div className="vt-intro text-left">
             <div className="fx-enter" style={{ animationDelay: '0.09s' }}>
@@ -376,7 +376,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               </button>
             </div>
           </div>
-          <HeroBenefits />
         </div>
 
         {/* Mobile Video Container (shown only on small screens) */}
@@ -412,7 +411,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             ))}
           </div>
         </div>
-
+        <HeroBenefits />
       </div>
 
       <div className="relative z-10 w-full pb-6 sm:pb-8 md:pb-10 mt-auto overflow-hidden border-t border-white/5 bg-black/20 pt-6">

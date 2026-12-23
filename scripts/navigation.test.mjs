@@ -78,13 +78,13 @@ test('section titles, accelerator search and business examples match the navigat
   assert.match(hub,/\['Infinite', 'Enterprise', 'Power\.'\]/);
 });
 
-test('five illustrated benefits follow the hero actions before the mobile video and service links',()=>{
+test('five illustrated benefits sit below the service links and stats, above technologies',()=>{
   const hero=readFileSync('src/components/HeroSection.tsx','utf8');
   const benefits=readFileSync('src/components/HeroBenefits.tsx','utf8');
   const style=readFileSync('src/styles/hero-benefits.css','utf8');
   assert.equal(hero.split('<HeroBenefits />').length,2);
   let previous=-1;
-  for(const part of ['hero-explore-services-btn','hero-schedule-demo-btn','<HeroBenefits />','Play company video','Popular VTAB Square services']){
+  for(const part of ['hero-explore-services-btn','hero-schedule-demo-btn','Play company video','Popular VTAB Square services','vt-stat-row','<HeroBenefits />','Technologies we work with']){
     const position=hero.indexOf(part);
     assert.ok(position>previous,part);
     previous=position;
@@ -105,14 +105,12 @@ test('five illustrated benefits follow the hero actions before the mobile video 
   assert.match(style,/\.vt-benefits\s*\{[^}]*grid-template-columns: minmax\(0, 1fr\)/);
 });
 
-test('desktop hero places the benefits left of the headline and returns to one column on small screens',()=>{
-  const hero=readFileSync('src/components/HeroSection.tsx','utf8');
+test('benefits use five columns on wide screens with a transparent, borderless background',()=>{
   const style=readFileSync('src/styles/hero-benefits.css','utf8');
-  assert.match(hero,/<div className="vt-hero-stage">\s*<div className="vt-intro text-left">[\s\S]*?<HeroBenefits \/>\s*<\/div>/);
-  assert.match(style,/\.vt-hero-stage\s*\{[^}]*grid-template-columns: minmax\(0, 1fr\)/);
-  const desktop=style.split('@media (min-width: 56rem) {')[1].split('@media')[0];
-  assert.match(desktop,/\.vt-hero-stage\s*\{[^}]*grid-template-columns: clamp\([^)]+\) minmax\(0, 1fr\)/);
-  assert.match(desktop,/\.vt-benefits\s*\{\s*grid-column: 1; grid-row: 1;/);
-  assert.match(desktop,/\.vt-intro\s*\{\s*grid-column: 2;\s*grid-row: 1;/);
+  const base=style.match(/\.vt-benefits\s*\{([^}]+)\}/)[1];
+  assert.match(base,/background:\s*transparent;/);
+  assert.match(base,/border:\s*0;/);
+  assert.match(base,/box-shadow:\s*none;/);
+  assert.match(style,/@media \(min-width: 45rem\)\s*\{\s*\.vt-benefits\s*\{[^}]*grid-template-columns: repeat\(5, minmax\(0, 1fr\)\)/);
   assert.doesNotMatch(style,/position:\s*(fixed|sticky)/);
 });

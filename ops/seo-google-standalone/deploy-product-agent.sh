@@ -8,7 +8,9 @@ SITE=https://www.vtabsquare.com
 REV=$(git rev-parse --verify "$1^{commit}")
 SOURCE=cf591bffa6c45d2609fd905eeb42ed9c3c7d8792
 BASE=$(git rev-parse --verify "$SOURCE^")
-[[ $EUID == 0 && $(git rev-parse "$REV^") == "$SOURCE" ]]
+AGENT=e5aed0842560da191f268a227e5d76d0f692d7be
+PARENT=$(git rev-parse --verify "$REV^")
+[[ $EUID == 0 && ( "$REV" == "$AGENT" || "$PARENT" == "$AGENT" ) ]]
 [[ -d node_modules && -s dist/index.html && ! -L dist && ! -L dist/assets ]]
 exec 9>/run/vtab-visitor-upgrade.lock
 flock -n 9 || { echo 'Another deployment is running.'; exit 1; }
@@ -41,6 +43,14 @@ mkdir "$STAGE"
 # Rebuild the last deployment with the same source set used by deploy-left-benefits.sh.
 git archive "$BASE" -- . ':(exclude)ops/seo-google-standalone/deploy-left-benefits.sh' ':(exclude)ops/seo-google-standalone/deploy-hero-benefits.sh' ':(exclude)ops/seo-google-standalone/deploy-showcase.sh' ':(exclude)ops/seo-google-standalone/deploy-directory.sh' ':(exclude)ops/seo-google-standalone/deploy-enterprise.sh' ':(exclude)ops/seo-google-standalone/deploy-navigation.sh' | tar -x -C "$STAGE"
 ln -s "$REPO/node_modules" "$STAGE/node_modules"
+stage_agent(){
+  git -C "$REPO" archive "$AGENT" src/components/AiChatBot.tsx src/components/agent src/components/ProductVideoStreamingPlayer.tsx src/data/agentProducts.ts src/styles/hero-benefits.css server/chat/knowledge.ts scripts/agent.test.mjs | tar -x -C "$STAGE"
+}
+if [[ "$PARENT" == "$AGENT" ]]; then
+  # Reproduce exactly the source set used by the original agent rollout.
+  stage_agent
+  BASE=$AGENT
+fi
 for name in .env .env.local .env.production .env.production.local; do
   if [[ -f "$REPO/$name" ]]; then cp -p -- "$REPO/$name" "$STAGE/$name"; fi
 done
@@ -51,7 +61,7 @@ build(){
   cmp dist/sitemap.xml "$DIST/sitemap.xml"
 }
 entry(){ grep -oE '/assets/index-[A-Za-z0-9_-]+\.js' "$1" | sed -n '1p'; }
-echo 'Matching the public release before deploying the agent...'
+echo 'Checking the current public release...'
 old=$(entry "$DIST/index.html")
 [[ -n "$old" && -s "$DIST$old" ]]
 download / home
@@ -77,7 +87,12 @@ suffix=re.sub(rb'\s+',b'',live[len(built):])
 if suffix and suffix!=b'/*VTAB-BorderlessBusinessBenefits*/.vt-benefits{background:transparent!important;border:none!important;border-radius:0!important;box-shadow:none!important;}.vt-benefits>div{background:transparent!important;}.vt-benefits>div::before{display:none!important;}':
     sys.exit("Unexpected added CSS. Stopped.")
 PYTHON
-git -C "$REPO" archive "$REV" src/components/AiChatBot.tsx src/components/agent src/components/ProductVideoStreamingPlayer.tsx src/data/agentProducts.ts src/styles/hero-benefits.css server/chat/knowledge.ts scripts/agent.test.mjs | tar -x
+if [[ "$PARENT" == "$AGENT" ]]; then
+  cmp "$WORK/previous.css" "dist$before"
+  git -C "$REPO" archive "$REV" src/components/HeroSection.tsx src/components/HeroBenefits.tsx src/styles/hero-benefits.css scripts/navigation.test.mjs | tar -x
+else
+  stage_agent
+fi
 echo 'Testing and building VTAB AI Agent...'
 build
 tests=(scripts/agent.test.mjs scripts/service-directory.test.mjs scripts/seo-build.test.mjs scripts/organic-content.test.mjs scripts/navigation.test.mjs)
@@ -107,6 +122,11 @@ style=$(grep -oE '/assets/index-[A-Za-z0-9_-]+\.css' dist/index.html | sed -n '1
 grep -Fq '.vt-showcase-toggle' "dist$style"
 grep -Fq '.vt-spotlight' "dist$style"
 grep -Fq '.vt-benefits' "dist$style"
+if [[ "$PARENT" == "$AGENT" ]]; then
+  grep -Fq 'Defer server upgrades' "dist$new"
+  grep -Fq 'Route invoices' "dist$new"
+  grep -Fq 'repeat(5,minmax(0,1fr))' "dist$style"
+fi
 grep -Fq '.vt-hero-stage' "dist$style"
 grep -Fq '.va-dialog' "dist$style"
 grep -Fq 'ai-bot-launcher-btn' "dist$new"
@@ -145,5 +165,9 @@ for chunk in dist/assets/{Agent,productStories,PortfolioSection,Vtab365HomeSecti
   cmp "$WORK/chunk" "$chunk"
 done
 check_public
-echo 'VTAB AGENT STATIC RELEASE VERIFIED'
+if [[ "$PARENT" == "$AGENT" ]]; then
+  echo 'VTAB COMPACT BENEFITS VERIFIED'
+else
+  echo 'VTAB AGENT STATIC RELEASE VERIFIED'
+fi
 echo "Previous website backed up in $BACKUP"

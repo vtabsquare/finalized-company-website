@@ -2,11 +2,11 @@ import React from 'react';
 import '../styles/hero-benefits.css';
 
 const benefits = [
-  { art: 'automation', title: 'Process automation', text: 'Route invoices to the right approver automatically.' },
-  { art: 'quality', title: 'Quality checks', text: 'Catch missing data before a migration goes live.' },
-  { art: 'time', title: 'Time savings', text: 'Reuse Power BI tests to speed up report reviews.' },
-  { art: 'opex', title: 'OpEx savings', text: 'Schedule cloud jobs to cut idle computing costs.' },
-  { art: 'capex', title: 'CapEx savings', text: 'Use spare capacity to defer new server purchases.' },
+  { art: 'automation', title: 'Process automation', text: 'Route invoices' },
+  { art: 'quality', title: 'Quality checks', text: 'Flag missing data' },
+  { art: 'time', title: 'Time savings', text: 'Reuse Power BI tests' },
+  { art: 'opex', title: 'OpEx savings', text: 'Cut idle cloud costs' },
+  { art: 'capex', title: 'CapEx savings', text: 'Defer server upgrades' },
 ];
 
 export function HeroBenefits() {
