@@ -83,7 +83,7 @@ export const CatalogueGrid: React.FC<CatalogueGridProps> = ({
         </div>
       </ScrollReveal>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {visible.map((product, index) => (
           <React.Fragment key={product.id}>
             <ScrollReveal animation="fade-up" delay={0.06 * (index % 3)} className="h-full">

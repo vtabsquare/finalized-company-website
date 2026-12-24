@@ -1,0 +1,126 @@
+/* Shrink the artwork and headings. Grow with the copy, including at larger text sizes. */
+.vt-catalogue-card {
+  --card-bg: #060d1e;
+  --card-heading: #f7fbff;
+  --card-text: #c4d1e3;
+  --card-accent: #55e1fa;
+  --card-line: #adc8f021;
+  --card-badge: #42ccff10;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  height: 100%;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--card-text);
+  background: var(--card-bg);
+  border: 1px solid var(--card-line);
+  border-radius: .75rem;
+  box-shadow: 0 10px 26px #0002;
+  overflow-wrap: anywhere;
+}
+.vt-catalogue-card[data-light="true"] {
+  --card-bg: #fff;
+  --card-heading: #101e36;
+  --card-text: #42546c;
+  --card-accent: #0757a3;
+  --card-line: #dae4ee;
+  --card-badge: #edf6ff;
+  box-shadow: 0 5px 20px #143d6614;
+}
+.vt-card-cover {
+  position: relative;
+  flex: none;
+  height: clamp(7.5rem, 12vw, 9rem);
+  overflow: hidden;
+}
+.vt-card-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+.vt-card-cover::after {
+  content: "";
+  position: absolute;
+  inset: 65% 0 0;
+  background: linear-gradient(transparent, var(--card-bg));
+}
+.vt-card-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: .625rem 1rem .75rem;
+}
+.vt-card-meta, .vt-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: .35rem .5rem;
+}
+.vt-card-meta {
+  color: var(--card-accent);
+  font-size: .6875rem;
+  line-height: 1.35;
+  font-weight: 650;
+}
+.vt-card-meta span, .vt-card-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  min-width: 0;
+}
+.vt-card-meta svg, .vt-card-actions svg { flex: none; }
+.vt-card-impact {
+  padding: .225rem .5rem;
+  border-radius: .5rem;
+  background: var(--card-badge);
+}
+.vt-catalogue-card h3 {
+  margin: .4375rem 0 .3125rem;
+  color: var(--card-heading);
+  font-size: 1.0625rem;
+  line-height: 1.22;
+  font-weight: 750;
+  letter-spacing: -.015em;
+  text-wrap: pretty;
+}
+.vt-catalogue-card p {
+  margin: 0 0 .75rem;
+  font-size: .84375rem;
+  line-height: 1.45;
+  color: var(--card-text);
+}
+.vt-card-actions {
+  margin-top: auto;
+  padding-top: .5rem;
+  border-top: 1px solid var(--card-line);
+}
+.vt-card-actions button {
+  min-height: 2.75rem;
+  justify-content: center;
+  border-radius: .625rem;
+  font-size: .8125rem;
+  font-weight: 700;
+  cursor: pointer;
+  color: var(--card-accent);
+}
+.vt-card-actions button:last-child {
+  padding: .5rem .875rem;
+  color: #fff;
+  background: linear-gradient(115deg, #0866b3, #2255d8 52%, #5238d8);
+}
+.vt-card-actions button:focus-visible {
+  outline: 2px solid var(--card-accent);
+  outline-offset: 3px;
+}
+.vt-card-actions button:first-child:hover { text-decoration: underline; }
+.vt-card-actions button:last-child:hover { filter: brightness(1.1); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .vt-card-cover img { transition: transform .35s ease; }
+  .vt-catalogue-card:hover .vt-card-cover img { transform: scale(1.035); }
+}
+@media (max-width: 24rem) {
+  .vt-card-content { padding-inline: .75rem; }
+}
